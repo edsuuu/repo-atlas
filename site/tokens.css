@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light;
+  --paper: #F4F0E6;
+  --paper-2: #EAE4D6;
+  --ink: #1D2530;
+  --ink-2: #4A5565;
+  --line: #C9C0AC;
+  --line-strong: #8A8068;
+  --accent: #0B5F5F;
+  --dep-in: #6D3894;
+  --warn: #8A4B00;
+  --ground-a: #E9E4D9;
+  --ground-b: #DED8CA;
+  --heat-1: #DDB84E;
+  --heat-2: #D98F3C;
+  --heat-3: #C4622B;
+  --heat-4: #9F361C;
+  --heat-5: #6E1D10;
+  --lang-1: #0072B2;
+  --lang-2: #D55E00;
+  --lang-3: #009E73;
+  --lang-4: #CC79A7;
+  --lang-5: #E69F00;
+  --lang-6: #56B4E9;
+  --lang-7: #8A6D00;
+  --lang-other: #8C8C8C;
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-1: 12px;
+  --t-2: 13px;
+  --t-3: 15px;
+  --t-4: 20px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --radius: 2px;
+  --focus: 2px solid var(--accent);
+  --fly: 600ms;
+  --fly-ease: cubic-bezier(.2, .7, .2, 1);
+  --ui: 160ms;
+  --ui-ease: ease-out;
+}
+
+[data-theme="noite"] {
+  color-scheme: dark;
+  --paper: #12161C;
+  --paper-2: #1A2029;
+  --ink: #E8E2D4;
+  --ink-2: #A9B0BC;
+  --line: #2E3744;
+  --line-strong: #6B7686;
+  --accent: #4FC4C0;
+  --dep-in: #C39BE6;
+  --warn: #F0B45A;
+  --ground-a: #1B222C;
+  --ground-b: #242D39;
+  --heat-1: #3D4756;
+  --heat-2: #6E5A44;
+  --heat-3: #A86F38;
+  --heat-4: #DD8E3A;
+  --heat-5: #FFC061;
+  --lang-7: #F0E442;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="papel"]) {
+    color-scheme: dark;
+    --paper: #12161C;
+    --paper-2: #1A2029;
+    --ink: #E8E2D4;
+    --ink-2: #A9B0BC;
+    --line: #2E3744;
+    --line-strong: #6B7686;
+    --accent: #4FC4C0;
+    --dep-in: #C39BE6;
+    --warn: #F0B45A;
+    --ground-a: #1B222C;
+    --ground-b: #242D39;
+    --heat-1: #3D4756;
+    --heat-2: #6E5A44;
+    --heat-3: #A86F38;
+    --heat-4: #DD8E3A;
+    --heat-5: #FFC061;
+    --lang-7: #F0E442;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fly: 0ms;
+    --ui: 0ms;
+  }
+}
