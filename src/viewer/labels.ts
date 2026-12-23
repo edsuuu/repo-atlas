@@ -68,7 +68,7 @@ export function showTip(tip: HTMLElement, model: Model, node: number, x: number,
 
 function coversOf(container: HTMLElement): DOMRect[] {
   const origin = container.getBoundingClientRect();
-  return [...container.parentElement!.querySelectorAll('.cartouche, .walk:not([hidden]), .stop:not([hidden])')].map((cover) => {
+  return [...container.parentElement!.querySelectorAll('.legend, .walk:not([hidden]), .stop:not([hidden])')].map((cover) => {
     const { left, top, width, height } = cover.getBoundingClientRect();
     return new DOMRect(left - origin.left, top - origin.top, width, height);
   });

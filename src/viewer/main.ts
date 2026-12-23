@@ -36,7 +36,7 @@ const rects = layoutCity(model);
 const heights = buildingHeights(model);
 const fileHeights = heights.filter((_height, node) => !repoMap.nodes[node].dir);
 const legend = find<HTMLDetailsElement>('#legend');
-const legendBody = find('#legend .cartouche-body');
+const legendBody = find('#legend .legend-body');
 const themeButton = find('#theme');
 const canvas = find<HTMLCanvasElement>('#city');
 const searchInput = find<HTMLInputElement>('#search');
@@ -44,7 +44,7 @@ const sidebar = find('#sidebar');
 const treeButton = find('#tree-toggle');
 const help = find<HTMLDialogElement>('#help');
 const tip = find('#tip');
-// Abaixo desta largura o mapa divide a tela só com o índice: a árvore abre por cima e a cartela começa fechada.
+// Abaixo desta largura o mapa divide a tela só com o índice: a árvore abre por cima e a legenda começa fechada.
 const roomy = matchMedia('(min-width: 1200px)');
 const state = createState(model);
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
@@ -70,7 +70,7 @@ let trail: Trail | null = null;
 applyTheme(systemNight.matches ? 'noite' : 'papel');
 // Os painéis entram antes da cena: o tamanho do canvas já sai certo para o primeiro enquadramento.
 showSidebar(roomy.matches);
-// A cartela só começa aberta quando sobra ao lado dela largura para a cidade inteira.
+// A legenda só começa aberta quando sobra ao lado dela largura para a cidade inteira.
 legend.open = true;
 const legendRoom = legend.offsetWidth + legend.offsetLeft * 2;
 legend.open = roomy.matches && canvas.clientWidth - legendRoom >= canvas.clientHeight;

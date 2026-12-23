@@ -107,13 +107,13 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 </section>
 
 <section>
-  <h2>Aviso, dica, nomes e cartela</h2>
+  <h2>Aviso, dica, nomes e legenda</h2>
   <p>O nome de bairro fica na borda da frente, sobre a rua, para não cobrir os prédios. O halo tem a cor do papel.</p>
   <div class="sheets" data-sample="map"></div>
   <pre>&lt;p class="notice" role="status"&gt;Histórico parcial&lt;/p&gt;
 &lt;div class="tip"&gt;crates/editor/src/editor.rs &lt;small&gt;2.710 commits&lt;/small&gt;&lt;/div&gt;
 &lt;div class="place" data-kind="regiao | bairro | arquivo"&gt;crates&lt;/div&gt;
-&lt;details class="cartouche" open&gt;&lt;summary&gt;…&lt;/summary&gt;&lt;div class="cartouche-body"&gt;…&lt;/div&gt;&lt;/details&gt;</pre>
+&lt;details class="legend" open&gt;&lt;summary&gt;…&lt;/summary&gt;&lt;div class="legend-body"&gt;…&lt;/div&gt;&lt;/details&gt;</pre>
 </section>
 
 <section>
@@ -293,10 +293,10 @@ caminho: um trecho novo por --walk, em ritmo constante</pre>
   <div class="tip">crates/editor/src/editor.rs<small>2.710 commits</small></div>
   <h3>Nomes</h3>
   <div class="row"><span class="place" data-kind="regiao">crates</span><span class="place" data-kind="bairro">editor</span><span class="place" data-kind="arquivo">editor.rs</span></div>
-  <h3>Cartela</h3>
-  <details class="cartouche" open>
+  <h3>Legenda</h3>
+  <details class="legend" open>
     <summary>Legenda</summary>
-    <div class="cartouche-body">
+    <div class="legend-body">
       <dl>
         <dt class="glyph" data-glyph="area"></dt><dt>Área</dt><dd>linhas</dd>
         <dt class="glyph" data-glyph="altura"></dt><dt>Altura</dt><dd>commits</dd>
@@ -307,8 +307,8 @@ caminho: um trecho novo por --walk, em ritmo constante</pre>
       </ul>
     </div>
   </details>
-  <h3>Cartela fechada</h3>
-  <details class="cartouche"><summary>Legenda</summary><div class="cartouche-body"></div></details>
+  <h3>Legenda fechada</h3>
+  <details class="legend"><summary>Legenda</summary><div class="legend-body"></div></details>
 </template>
 
 <script>

@@ -42,7 +42,7 @@ export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string, icon
 <div id="labels" aria-hidden="true"></div>
 <div id="tip" class="tip" hidden></div>
 <nav id="walk" class="walk" aria-label="Passeio" hidden><ol></ol><button id="walk-restart" class="button" type="button">Recomeçar</button></nav>
-<details id="legend" class="cartouche"><summary>Legenda</summary><div class="cartouche-body"></div></details>
+<details id="legend" class="legend"><summary>Legenda</summary><div class="legend-body"></div></details>
 </main>
 <details id="panel" class="panel" open><summary>Índice</summary><div id="panel-body"><p class="panel-note">Montando o índice…</p></div></details>
 </div>
