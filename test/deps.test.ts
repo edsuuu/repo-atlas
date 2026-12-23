@@ -190,7 +190,8 @@ test('hostile text and manifests neither crash nor hang', { timeout: 60_000 }, (
     const start = performance.now();
     assert.deepEqual(findDeps(files), []);
     const elapsed = performance.now() - start;
-    if (elapsed > 3000) {
+    // Folga para máquina carregada: um caso de 0,6 s passa de 3 s com 16 processos disputando 8 núcleos. As travadas corrigidas passavam de 25 s.
+    if (elapsed > 10_000) {
       slow.push(`${file.path} (${file.text!.slice(0, 20)}…): ${Math.round(elapsed)} ms`);
     }
   }
