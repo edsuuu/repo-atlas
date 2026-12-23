@@ -14,6 +14,7 @@ QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido
 | `GPU=1 ESCALA=1 MIDIA=1 ZED_REPO=ZED npx playwright test --grep "@gpu\|@midia"` | 0 | 5 passam |
 | T10: o primeiro comando de novo | 0 | unidade: 90 passam, 0 pulados. Navegador: 74 passam, 5 pulados (os `@gpu` e `@midia`, que rodam no segundo comando). Duas rodadas anteriores falharam só em limites de tempo do `@zed` (leitura do Git em 10,8 s para 10 s, dependências em 3,6 s para 3 s), com a carga da máquina entre 40 e 76. A que passou de ponta a ponta esperou a carga cair para 20. Nenhum limite mudou |
 | T10: o segundo comando de novo | 0 | 5 passam |
+| T10, depois da revisão: os dois comandos de novo | 0 | unidade: 91 passam, 0 pulados. Navegador: 74 passam, 5 pulados, que passam no segundo comando. A rodada anterior falhou só no limite de tempo das dependências do `@zed` (3,05 s para 3 s), com carga perto de 30; esta começou com carga 14. Nenhum limite mudou |
 
 ## Critérios
 
@@ -101,6 +102,16 @@ Conferência parcial no WebKit do macOS (`WKWebView` fora da tela): a página ab
 | 4. `--since` inválido | corrigido | `test/cli.test.ts`: 10 datas recusadas e 10 aceitas |
 | 5. Pergunta 2, o que está vivo | melhorado | "Mais vivas", 1 clique: `crates/editor` 49, `crates/agent_ui` 47, `crates/project` 40. O terminal leva 0,1 s, conta arquivos em vez de commits e põe no topo `crates/gpui`, que já não existe. Para esta pergunta o mapa agora dá a ordem; quem quer outro período ainda precisa do terminal |
 | 6. Pergunta 6, quem mais mexeu | limite no README | o terminal continua ganhando. O README traz o comando |
+
+**Defeito achado na revisão: "Mais vivas" escondia a pasta mais viva.** Uma pasta com mais da metade dos commits recentes era sempre trocada pelas subpastas, e o trabalho nos arquivos soltos dela sumia. Corrigido em `liveFolders`, com teste em `test/answers.test.ts` que falhava antes.
+
+| Repositório | Antes | Depois |
+|---|---|---|
+| canivete (25 commits recentes) | `tests` 9, `php` 8, `src` 8… sem `docs` | `docs` 14, `tests` 9, `php` 8, `src` 8… |
+| exemplo com 30 commits em `src/main.ts` | `docs` 3, `src/assets` 1 | `src` 30, `docs` 3 |
+| Zed | `crates/editor` 49, `crates/agent_ui` 47, `crates/project` 40 | igual, as dez linhas |
+
+A demo foi gerada de novo com o código corrigido. A tela do Zed não mudou, então os prints e o vídeo são os mesmos.
 
 Os prints e o vídeo (27,6 s) foram gravados de novo. Abri os seis prints e 9 quadros do vídeo: nenhum mostra caminho local, autor ou ramo.
 
