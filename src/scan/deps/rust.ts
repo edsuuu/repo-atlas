@@ -23,7 +23,7 @@ const PATH_HEAD = /(?:(?<![\w:>])(::)\s*|(?<![\w:$#]))([A-Za-z_]\w*)::\s*(?=[\w{
 const PATH_TOKEN = /\s*(?:([A-Za-z_]\w*)(?:(::\s*(?=[\w{*]))|\s+as\s+(\w+))?|([{},*]))/y;
 // Limites contra texto hostil: nenhum módulo de verdade chega perto, e sem eles um caminho enorme custa o quadrado do tamanho.
 const MAX_DEPTH = 32;
-const MAX_PATH_LENGTH = 1000;
+const MAX_PATH_LENGTH = 500;
 const USE = /\buse\s[\w\s:{},*]*/g;
 const DEPENDENCY_TABLES = ['dependencies', 'dev-dependencies', 'build-dependencies'];
 const TARGET_TABLES = ['bin', 'test', 'example', 'bench'];
