@@ -75,7 +75,8 @@ createTree(find('#tree'), model, state, (node) => {
   go(node);
   if (!roomy.matches && !atlas.nodes[node].dir) {
     showSidebar(false);
-    canvas.focus();
+    // Sem mapa, o que sobra para ler o arquivo é o painel.
+    (rig === null ? find('#panel h2') : canvas).focus();
   }
 });
 try {
@@ -92,6 +93,9 @@ try {
   notices.push('Não foi possível desenhar o mapa: este navegador está sem WebGL 2');
   legend.hidden = true;
   find('#color').hidden = true;
+  // Sem mapa o canvas não pode ser uma parada do Tab que não faz nada.
+  canvas.removeAttribute('tabindex');
+  canvas.setAttribute('aria-hidden', 'true');
 }
 find('#notice').textContent = notices.join(' · ');
 state.subscribe(() => {
