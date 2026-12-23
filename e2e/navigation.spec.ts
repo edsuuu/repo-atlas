@@ -105,6 +105,25 @@ test('the search says when nothing matches and follows the arrows', async ({ pag
   expect(problems).toEqual([]);
 });
 
+test('the search list stays inside the window at every width', async ({ page }) => {
+  await openMap(page, makeMap(makeRepo(commits)));
+  // Nome curto e nome que quebra o cabeçalho: o campo muda de lugar conforme a linha em que cai.
+  for (const name of ['zed', 'um-repositorio-com-nome-bem-comprido-de-verdade-mesmo']) {
+    await page.locator('#title').evaluate((title, text) => {
+      title.textContent = text;
+    }, name);
+    for (const width of [320, 375, 540, 640, 700, 768, 899, 900, 1024, 1200, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [query, shown] of [['x.ts', '#results'], ['nada-disso', '#results-status']]) {
+        await page.locator('#search').fill(query);
+        const box = (await page.locator(shown).boundingBox())!;
+        expect.soft(box.x, `${name} ${width}px ${shown} left`).toBeGreaterThanOrEqual(0);
+        expect.soft(box.x + box.width, `${name} ${width}px ${shown} right`).toBeLessThanOrEqual(width);
+      }
+    }
+  }
+});
+
 test('the tree opens, closes and selects with the keyboard', async ({ page }) => {
   await openMap(page, makeMap(makeRepo(commits)));
   const rows = page.getByRole('treeitem');

@@ -37,9 +37,11 @@ h1 {
   font-family: var(--font-mono);
 }
 
+/* A margem automática mantém o campo à direita quando o cabeçalho quebra: a lista abre para a esquerda dele. */
 .finder {
   position: relative;
   width: 240px;
+  margin-left: auto;
 }
 
 .finder .results {
@@ -149,6 +151,7 @@ h1 {
 
 @media (max-width: 899px) {
   header {
+    position: relative;
     justify-content: space-between;
     gap: var(--s-1) var(--s-2);
     padding: var(--s-1) var(--s-3);
@@ -165,7 +168,17 @@ h1 {
   }
 
   .finder {
+    position: static;
     flex: 1 1 200px;
+  }
+
+  /* O campo pode terminar no meio do cabeçalho: a lista passa a medir pela janela, logo abaixo dele. */
+  .finder .results {
+    top: auto;
+    right: var(--s-3);
+    left: var(--s-3);
+    width: auto;
+    margin-top: var(--s-1);
   }
 
   .trail {
