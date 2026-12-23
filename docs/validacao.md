@@ -12,7 +12,7 @@ QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido
 |---|---|---|
 | `ESCALA=1 ZED_REPO=ZED npm run check` | 0 | unidade: 87 passam, 0 pulados. Navegador: 63 passam, 3 pulados (2 `@gpu` e 1 `@midia`, que rodam no comando abaixo) |
 | `GPU=1 ESCALA=1 MIDIA=1 ZED_REPO=ZED npx playwright test --grep "@gpu\|@midia"` | 0 | 5 passam |
-| T10: o primeiro comando de novo | 0 | unidade: 90 passam, 0 pulados. Navegador: 74 passam, 5 pulados (os `@gpu` e `@midia`, que rodam no segundo comando). Uma rodada anterior falhou só em dois limites de tempo, com a carga da máquina acima de 40; nenhum limite mudou |
+| T10: o primeiro comando de novo | 0 | unidade: 90 passam, 0 pulados. Navegador: 74 passam, 5 pulados (os `@gpu` e `@midia`, que rodam no segundo comando). Duas rodadas anteriores falharam só em limites de tempo do `@zed` (leitura do Git em 10,8 s para 10 s, dependências em 3,6 s para 3 s), com a carga da máquina entre 40 e 76. A que passou de ponta a ponta esperou a carga cair para 20. Nenhum limite mudou |
 | T10: o segundo comando de novo | 0 | 5 passam |
 
 ## Critérios
@@ -33,7 +33,7 @@ QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido
 | 10 | Acessível | `e2e/a11y.spec.ts`, `test/tokens.test.ts`, testes de `reducedMotion` e sem WebGL | Todos passam. Leitor de tela não testado | passou | Os testes de acessibilidade passam. **passou** |
 | 11 | Privado e seguro | `e2e/offline.spec.ts`, `test/git.test.ts`, `test/cli.test.ts`; à mão, repositório de `hostileConfig` com commit assinado | Nada executou pelo produto; o controle (`git log` comum) executou. Com `--share` o HTML não tem caminho, autor nem ramo; sem ele, tem os três e avisa | passou | Os testes passam; `--share` sem caminho, autor nem ramo no HTML novo e na demo. **passou** |
 | 12 | Erros claros | `CLI` em pasta sem Git, repositório vazio, sem `git` no PATH, `--depth 1` e `--since` | Uma frase e saída 2 nos três erros; mapa e aviso de histórico parcial nos outros. Clone sem árvores e sem blobs: `test/cli.test.ts`. Ver defeito 4 | passou | Os três erros e o clone raso iguais. `--since` com `bobagem`, `2024-13-45` e `6 meses atrás`: uma frase e saída 2. **passou** |
-| 13 | 100 mil arquivos | `e2e/scale.spec.ts` com `ESCALA=1` e `GPU=1` | HTML em 21,4 s (limite 60), 14,9 MB, página pronta em 1,0 s, mediana de 16,7 ms por quadro | passou | HTML em 20,9 s, 16,0 MB, página pronta em 0,9 s, mediana de 16,7 ms. **passou** |
+| 13 | 100 mil arquivos | `e2e/scale.spec.ts` com `ESCALA=1` e `GPU=1` | HTML em 21,4 s (limite 60), 14,9 MB, página pronta em 1,0 s, mediana de 16,7 ms por quadro | passou | HTML em 20,5 s, 16,0 MB, página pronta em 0,9 s, mediana de 16,7 ms. **passou** |
 | 14 | Entregue | README num clone limpo; `site/index.html` no Chrome; leitura de `.github/` | README funciona. Página com a demo, 6 prints de 1440×900 e vídeo tocando, sem erro. Licença e arquivos de comunidade presentes. O CI chama `npm run check`, o mesmo daqui; **no GitHub ele nunca rodou**, depende da publicação | passou | Demo, 6 prints e vídeo gravados de novo; README com os limites novos. O README num clone limpo não foi refeito, porque os passos não mudaram. O CI continua sem rodar no GitHub. **passou** |
 
 ### README do zero
@@ -102,7 +102,7 @@ Conferência parcial no WebKit do macOS (`WKWebView` fora da tela): a página ab
 | 5. Pergunta 2, o que está vivo | melhorado | "Mais vivas", 1 clique: `crates/editor` 49, `crates/agent_ui` 47, `crates/project` 40. O terminal leva 0,1 s, conta arquivos em vez de commits e põe no topo `crates/gpui`, que já não existe. Para esta pergunta o mapa agora dá a ordem; quem quer outro período ainda precisa do terminal |
 | 6. Pergunta 6, quem mais mexeu | limite no README | o terminal continua ganhando. O README traz o comando |
 
-Os prints e o vídeo (28 s) foram gravados de novo. Abri os seis prints e 9 quadros do vídeo: nenhum mostra caminho local, autor ou ramo.
+Os prints e o vídeo (27,6 s) foram gravados de novo. Abri os seis prints e 9 quadros do vídeo: nenhum mostra caminho local, autor ou ramo.
 
 **O clone do Zed mudou durante a T10.** Um `git log` de investigação, rodado à mão sem as proteções do produto, buscou objetos pela rede e o `.git` foi de 184 para 258 packs. Nada foi apagado. Detalhes em `docs/decisoes/T10.md`.
 
