@@ -1,0 +1,40 @@
+# repo-atlas: decisões das revisões do plano
+
+Este arquivo registra o que cada revisão do plano pediu, o que foi aceito, o que foi rejeitado e por quê. Decisões tomadas durante a implementação ficam em `docs/decisoes/T<n>.md`, um arquivo por tarefa.
+
+## Revisão de 22/12/2026: plano reprovado, 11 pontos
+
+Cada ponto foi conferido antes de mexer nos documentos. Os comandos rodaram com git 2.54, Node 24.15 e cargo, em repositórios criados numa pasta temporária própria e, no Zed, só com leitura. Os números estão em `docs/arquitetura.md`, seção "Conferido na revisão do plano reprovado".
+
+| # | Ponto | Veredito | O que foi feito |
+|---|---|---|---|
+| 1 | `log.showSignature` com `gpg.program` executa programa; `log.showRoot=false` perde o commit inicial | Procede. Reproduzido: o `log` do plano executava o script | `--no-show-signature` e `-c log.showRoot=true` no comando. O comando e o teste foram para a T1, com controle (sem a opção, o script roda). A frase da arquitetura agora cita só o que foi testado |
+| 2 | `use super::` em `mod tests { … }` cria aresta falsa para o arquivo pai | Procede. Medido: 544 de 1.763 arquivos `.rs` do Zed só têm `super::`/`self::` em módulo embutido (o revisor achou 550 com outro script) | Regra na tabela de dependências, casos obrigatórios na T3, conferência `@zed` e critério 5e |
+| 3 | Hífen em nome de crate, nome do próprio crate, `./x.js` para `x.ts`, entrada de pacote interno | Procede, com uma correção no exemplo (ver rejeitados) | Quatro regras na tabela de dependências e um grupo de casos para cada uma na T3 |
+| 4 | T4 valida altura e cor sem dados; `heightOf(0, 0)` dá `NaN` | Procede. `NaN` conferido no Node | A atividade foi para a T1, de que a T4 depende. `heightOf` com `maxCommits` 0 devolve 1,5; quantil por posto médio. Testes na T4 e mapa sem atividade aberto no navegador na T4 e na T7 |
+| 5 | "Parcial" contraditório: o Zed é `blob:none` e tem histórico inteiro | Procede. Conferido com clones `blob:none`, `tree:0` e `--depth 1` | "Parcial" virou "sem árvores" no critério 12, no foco da revisão e nos testes. Teste `@zed`: `partial === false` |
+| 6 | Critérios 5b e 5c circulares | Procede | Gabarito é o `cargo metadata --no-deps --offline`: 247 pacotes, 2.282 pares. Decisão 17 da arquitetura |
+| 7 | `ls-files -z` repete caminho em conflito de mescla | Procede. Reproduzido: `a.txt` três vezes | `--deduplicate` na arquitetura, no critério 3, na prova da T1 e em teste |
+| 8 | HTML padrão vaza caminho e nomes sem aviso; `--share` mantém o ramo | Procede | Aviso no `stderr`, frase do objetivo ajustada, `branch: ''` com `--share`, teste na T7 |
+| 9 | "Mais rápido que no terminal" sem medição | Procede | Critério 8g e tabela "Mapa contra terminal" na T9. A frase do objetivo diz que a medida é em passos, não em tempo de pessoa |
+| 10 | T9 sem saída quando acha defeito; Firefox e WebKit presos ao `channel: 'chrome'` | Procede | T10 criada; a prova da T9 não exige mais zero falhas; `PW_BROWSER` na T1 |
+| 11 | Teste de 100 mil arquivos em todo `npm run check` | Procede | Arquivo inteiro `@escala`, ligado por `ESCALA=1`, só na T7, T9 e T10 |
+
+### Rejeitado ou feito de outro jeito
+
+1. **Exemplo do ponto 3: `crates/zed/src/main.rs` linha 80 (`use zed::{`).** Rejeitado como exemplo; a regra foi aceita. O pacote `zed` não tem lib (o `cargo metadata` lista só dois binários e o script de build), e a linha 6 do mesmo arquivo declara `mod zed;`. Ali `zed::` é o módulo local, e a aresta para `zed.rs` já vem do `mod zed;`. Se a regra fosse escrita como o revisor descreveu ("aceitar o nome do próprio pacote apontando para a raiz da lib"), esse arquivo ganharia uma aresta para uma lib que não existe. Por isso a regra exige que o pacote tenha lib e que o arquivo esteja fora dela, e um `mod nome` no próprio arquivo ganha do nome de crate. O caso de verdade existe em 24 pacotes do Zed; o exemplo usado no teste é `crates/project/tests/integration/project_tests.rs` linha 60 (`use project::{`).
+
+2. **Ponto 2, resolução completa de `super::` descendo pelos módulos embutidos.** Rejeitada em favor da versão curta que o próprio revisor aceitou: dentro de `mod nome { … }`, `super::`, `self::` e `mod x;` não geram aresta. Motivo: a regra do projeto é "na dúvida, sem aresta", e o único caso que a versão curta perde é `super::super::x` saindo do arquivo, raro. Está marcado com `ponytail:` na arquitetura, com o caminho de melhoria.
+
+3. **Ponto 4, "fazer a T4 depender de T1 e T2".** A intenção foi atendida, a forma não: a T2 deixou de existir. O limite é de 9 tarefas e o ponto 10 pede uma tarefa nova. A atividade do Git (T2 antiga) foi fundida na T1, que já ia receber o comando `log` seguro e o teste de configuração hostil pelo ponto 1. A T4 depende da T1 e por isso só começa com commits e datas prontos; a T3 segue em paralelo com a T4. O caminho crítico não muda, porque a T2 já ficaria antes da T4. Custo: a T1 ficou maior e subiu de sonnet para opus (risco 11 do plano).
+
+4. **Ponto 10, numeração.** As tarefas são T1 e T3 a T10, com um buraco no lugar da T2. Renumerar trocaria o número de todas as referências que o revisor e os três documentos usam (T3, T4, T7, T9) sem ganho.
+
+5. **Ponto 6, alcance do gabarito.** O `cargo metadata` cobre os 247 pacotes do workspace. Os 6 pacotes de `tooling/lints` ficam de fora dele (não são membros) e continuam cobertos pelo critério 5d. Os 2.267 pares do protótipo contra 2.282 dão 99,3%, não 99,5%; o número foi corrigido onde aparecia como referência.
+
+6. **Ponto 8, nome da pasta raiz.** `--share` continua levando `repo.name` e os nomes de pastas e arquivos: são o próprio mapa. Quem publica um mapa publica a árvore de nomes; isso está dito na seção de segurança.
+
+### Achado a mais, fora dos 11 pontos
+
+- **Clone sem árvores com o filtro escondido.** Se alguém apaga `partialclonefilter` do `.git/config`, a ferramenta não percebe que faltam árvores e o `git log` termina com `fatal: unable to read tree`, saída 128. Antes isso não tinha comportamento definido. Agora: atividade zero, `partial: true`, aviso, mapa gerado (tabela de falhas e teste na T1). No mesmo ensaio, sem `GIT_NO_LAZY_FETCH=1` o Git executou a URL `ext::` do remoto; com a variável, não.
+- **Controles vazios.** `--no-ext-diff` e `--no-textconv` não fecham nada com `--name-only`: sem elas o Git também não chamou os programas. Ficam como precaução, e o teste de configuração hostil exige controle nos casos em que a proteção faz diferença (`core.fsmonitor` no `ls-files`, assinatura no `log`, remoto `ext::`).
