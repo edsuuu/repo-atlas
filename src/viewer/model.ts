@@ -23,3 +23,28 @@ export function buildModel(atlas: Atlas): Model {
   }
   return { atlas, paths, end, children };
 }
+
+// Nome igual, depois começo do nome, meio do nome e por fim o caminho. No empate: mais commits, caminho mais curto, ordem de caminho.
+export function search(model: Model, query: string, limit = 20): number[] {
+  const wanted = query.trim().toLowerCase();
+  if (wanted === '') {
+    return [];
+  }
+  const { nodes } = model.atlas;
+  const found: { node: number; rank: number }[] = [];
+  for (let node = 1; node < nodes.length; node += 1) {
+    const name = nodes[node].name.toLowerCase();
+    if (name === wanted) {
+      found.push({ node, rank: 0 });
+    } else if (name.startsWith(wanted)) {
+      found.push({ node, rank: 1 });
+    } else if (name.includes(wanted)) {
+      found.push({ node, rank: 2 });
+    } else if (model.paths[node].toLowerCase().includes(wanted)) {
+      found.push({ node, rank: 3 });
+    }
+  }
+  const byPath = (first: number, second: number) => model.paths[first].length - model.paths[second].length || (model.paths[first] < model.paths[second] ? -1 : 1);
+  found.sort((first, second) => first.rank - second.rank || nodes[second.node].commits - nodes[first.node].commits || byPath(first.node, second.node));
+  return found.slice(0, limit).map(({ node }) => node);
+}
