@@ -41,7 +41,8 @@ h1 {
 /* A margem automática mantém o campo à direita quando o cabeçalho quebra: a lista abre para a esquerda dele. */
 .finder {
   position: relative;
-  width: 240px;
+  flex: 100 1 150px;
+  max-width: 240px;
   margin-left: auto;
 }
 
@@ -191,6 +192,17 @@ header .notice:not(:empty) {
     padding: 0 var(--s-2);
   }
 
+  /* "Teclas" sobe para a linha do nome, em vez de cair sozinha numa linha só dela. */
+  #tree-toggle,
+  #title {
+    order: -2;
+  }
+
+  #help-button {
+    order: -1;
+    margin-left: auto;
+  }
+
   #summary {
     flex-basis: 100%;
     order: 1;
@@ -199,6 +211,7 @@ header .notice:not(:empty) {
   .finder {
     position: static;
     flex: 1 1 200px;
+    max-width: none;
   }
 
   /* O campo pode terminar no meio do cabeçalho: a lista passa a medir pela janela, logo abaixo dele. */

@@ -106,7 +106,7 @@ async function scan({ folder, since, share, editor }: Options): Promise<Atlas> {
   }
   assertRepository(folder);
   if (since !== null && !isPastDate(folder, since)) {
-    throw new UsageError(`não entendi a data "${since}" em --since. Use uma data passada no formato do git: 2024-01-31 ou "6 months ago".`);
+    throw new UsageError(`não entendi a data "${since}" em --since, ou ela não é anterior a hoje. Use, por exemplo, 2024-01-31 ou "6 months ago".`);
   }
   const files = listFiles(folder);
   if (files.length === 0) {

@@ -249,3 +249,7 @@ Os prints e o vídeo (27,6 s) foram gravados de novo. Abri os seis prints e 9 qu
 **O clone do Zed mudou durante a T10.** Um `git log` de investigação, rodado à mão sem as proteções do produto, buscou objetos pela rede e o `.git` foi de 184 para 258 packs. Nada foi apagado. Detalhes em `docs/decisoes/T10.md`.
 
 Continuam sem teste: Firefox, WebKit, leitor de tela, toque, CI no GitHub, `npm ci` baixando do registro, o clique em "Abrir no editor" e a abertura no navegador de verdade.
+
+## Depois da validação final
+
+Os três defeitos da última rodada foram corrigidos: o texto da página sobre a cor vale nos dois temas, "Teclas" não cai mais sozinha para outra linha, e a recusa de `--since` diz que a data precisa ser anterior a hoje. Conferido na página a 1440 e 375 px. No celular, a legenda fechada ainda cobre um canto da cidade.
