@@ -15,7 +15,7 @@ type Box = { x: number; z: number; width: number; depth: number };
 export function layoutCity(model: Model): Float32Array {
   const { nodes } = model.atlas;
   const streetCost = new Float64Array(nodes.length).fill(1);
-  let rects = new Float32Array();
+  let rects: Float32Array = new Float32Array();
   for (let pass = 0; pass < PASSES; pass += 1) {
     rects = placeNodes(model, weigh(model, streetCost), streetCost);
   }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
-const css = ['site/tokens.css', 'src/viewer/viewer.css'].map((file) => readFileSync(file, 'utf8')).join('\n');
+const css = ['site/tokens.css', 'site/components.css', 'src/viewer/viewer.css'].map((file) => readFileSync(file, 'utf8')).join('\n');
 
 const viewer = await build({
   entryPoints: ['src/viewer/main.ts'],
