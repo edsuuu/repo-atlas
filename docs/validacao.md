@@ -1,6 +1,6 @@
 # Validação da v1
 
-## Validação final, 23/12/2026, sobre `db0a04a`
+## Validação final, 23/12/2026, sobre `e58af2e`
 
 QA num clone novo, pelo README, depois das correções do Git antigo e do Pages. Mac M2 dividido com outros times (carga entre 8 e 28), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. `CLI` é `node dist/cli.js`. O QA não corrigiu nada.
 
@@ -71,7 +71,7 @@ Firefox, Safari, leitor de tela, toque, Linux, Windows, CI e Pages no GitHub, cl
 
 # Histórico: primeira validação final
 
-QA sobre o commit `1b73914`, num clone novo, pelo README. Mac M2 dividido com outros times (carga entre 12 e 42), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. `CLI` é `node dist/cli.js`. O QA não corrigiu nada.
+QA sobre o commit `3d0578a`, num clone novo, pelo README. Mac M2 dividido com outros times (carga entre 12 e 42), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. `CLI` é `node dist/cli.js`. O QA não corrigiu nada.
 
 **Resultado: os 14 critérios passaram, com dois defeitos fora deles, abaixo.** O que não foi testado está no fim desta seção.
 
@@ -131,7 +131,7 @@ Firefox, Safari, leitor de tela, toque, Linux, Windows, CI e Pages no GitHub, cl
 
 # Histórico: T9 e T10
 
-QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido com outros times (carga entre 15 e 25), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. O QA não corrigiu nada.
+QA da T9 em 23/12/2026, sobre o commit `208fadb`. Mac M2 com 8 núcleos dividido com outros times (carga entre 15 e 25), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. O QA não corrigiu nada.
 
 **Resultado da T9: 13 critérios passaram e 1 falhou (o 9).** Há 6 itens em "Defeitos para a T10".
 
