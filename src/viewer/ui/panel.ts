@@ -5,6 +5,7 @@ import type { Model } from '../model.ts';
 export type Panel = { show(node: number, groups: { out: Grouped; in: Grouped }): void };
 
 type Ranking = 'hubs' | 'hot' | 'big';
+type DepList = { section: HTMLElement; list: HTMLElement; rest: Grouped; total: number };
 
 const SHORT_LIST = 5;
 const TOP_FOLDERS = 3;
@@ -98,13 +99,15 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
     fact('Linhas', format(lines));
     fact('Commits', format(commits));
     fact('Alterado', last === 0 ? 'sem data' : new Date(last * 1000).toLocaleDateString('pt-BR'));
+    const files = nodes.slice(node, model.end[node] + 1).filter((child) => !child.dir);
+    // Sem nenhum arquivo com leitor, lista vazia não quer dizer que não há dependência.
+    const isUnread = !files.some((file) => LANGS_WITH_DEPS.includes(langs[file.lang]));
     if (dir) {
-      fact('Arquivos', format(nodes.slice(node, model.end[node] + 1).filter((child) => !child.dir).length));
+      fact('Arquivos', format(files.length));
     } else {
-      fact('Importado por', format(used[node]));
+      fact('Importado por', isUnread && used[node] === 0 ? 'não lido' : format(used[node]));
     }
-    const isUnread = !dir && !LANGS_WITH_DEPS.includes(langs[lang]);
-    const emptyOut = isUnread ? 'As dependências não são lidas em arquivos desta linguagem.' : 'Não importa nada de fora daqui.';
+    const unread = `As dependências não são lidas ${dir ? 'nas linguagens desta pasta' : 'em arquivos desta linguagem'}.`;
     const many = groups.out.length + groups.in.length > MAX_ARCS ? ` O mapa desenha os ${MAX_ARCS} arcos mais fortes.` : '';
 
     return [
@@ -113,8 +116,10 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
       facts,
       ...(dir ? [] : [editorLink(node)]),
       authorSection(node),
-      depSection('out', 'Depende de', groups.out, emptyOut),
-      depSection('in', 'É usado por', groups.in, 'Ninguém de fora importa o que está aqui.'),
+      ...depSections(
+        depSection('out', 'Depende de', groups.out, isUnread ? unread : 'Nenhuma importação para fora daqui foi encontrada.'),
+        depSection('in', 'É usado por', groups.in, isUnread ? unread : 'Nenhuma importação vinda de fora foi encontrada.'),
+      ),
       element('p', 'panel-note', `O número é a quantidade de importações entre arquivos. É uma aproximação.${many}`),
     ];
   }
@@ -129,31 +134,44 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
     return element('p', 'panel-action', link);
   }
 
-  function depSection(side: 'out' | 'in', title: string, groups: Grouped, emptyText: string): HTMLElement {
+  function depRow([group, count]: Grouped[number]): HTMLElement {
+    return item(entry(group, nodes[group].dir ? `${model.paths[group]}/` : model.paths[group], format(count)));
+  }
+
+  function depSection(side: 'out' | 'in', title: string, groups: Grouped, emptyText: string): DepList {
     const wire = element('span', 'wire');
     wire.setAttribute('aria-hidden', 'true');
-    const section = element('section', 'panel-section', element('h3', '', wire, title, element('span', 'count', format(groups.length))));
+    const heading = element('h3', '', wire, title);
+    const list = element('ul', 'index');
+    list.dataset.list = side;
+    const section = element('section', 'panel-section', heading);
     section.dataset.side = side;
     if (groups.length === 0) {
       section.append(element('p', 'panel-note', emptyText));
-      return section;
+    } else {
+      heading.append(element('span', 'count', format(groups.length)));
+      list.append(...groups.slice(0, SHORT_LIST).map(depRow));
+      section.append(list);
     }
-    const list = element('ul', 'index');
-    list.dataset.list = side;
-    const rows = ([group, count]: Grouped[number]) => item(entry(group, nodes[group].dir ? `${model.paths[group]}/` : model.paths[group], format(count)));
-    list.append(...groups.slice(0, SHORT_LIST).map(rows));
-    section.append(list);
-    if (groups.length > SHORT_LIST) {
-      const more = element('button', 'button', `Mostrar todos (${format(groups.length)})`);
+    return { section, list, rest: groups.slice(SHORT_LIST), total: groups.length };
+  }
+
+  // Um botão só abre as duas direções: assim a resposta inteira custa um clique.
+  function depSections(...sides: DepList[]): HTMLElement[] {
+    const cut = sides.filter(({ rest }) => rest.length > 0);
+    if (cut.length > 0) {
+      const more = element('button', 'button', `Mostrar todos (${cut.map(({ total }) => format(total)).join(' e ')})`);
       more.type = 'button';
       more.addEventListener('click', () => {
-        list.append(...groups.slice(SHORT_LIST).map(rows));
+        for (const { list, rest } of cut) {
+          list.append(...rest.map(depRow));
+        }
         more.remove();
-        list.querySelectorAll('button')[SHORT_LIST].focus();
+        cut[0].list.querySelectorAll('button')[SHORT_LIST].focus();
       });
-      section.append(more);
+      cut[cut.length - 1].section.append(more);
     }
-    return section;
+    return sides.map(({ section }) => section);
   }
 
   function authorSection(node: number): HTMLElement {

@@ -20,7 +20,28 @@ const commits: FixtureCommit[] = [
   { author: 'Bia', date: '2024-02-01T10:00:00Z', files: { 'b/hub.ts': "import '../c/z';\n2\n" } },
 ];
 
+// Só web/x.ts é lido: Java e C não têm leitor de importação.
+const unread: FixtureCommit[] = [{
+  author: 'Ana', date: '2024-01-01T10:00:00Z',
+  files: {
+    'app/A.java': 'import lib.Hub;\n', 'app/a.c': '#include "../lib/h.h"\n', 'lib/Hub.java': 'class Hub {}\n', 'lib/h.h': '1\n',
+    'web/x.ts': "import './x.css';\n", 'web/x.css': 'a {}\n',
+  },
+}];
+// hub importa 6 pastas e 7 pastas importam hub: as duas listas passam do resumo.
+const numbered = (count: number, file: (index: number) => [path: string, text: string]) => Object.fromEntries(Array.from({ length: count }, (_item, index) => file(index)));
+const crowded: FixtureCommit[] = [{
+  author: 'Ana', date: '2024-01-01T10:00:00Z',
+  files: {
+    'hub/h.ts': Array.from({ length: 6 }, (_item, index) => `import '../d${index}/o';\n`).join(''),
+    ...numbered(6, (index) => [`d${index}/o.ts`, '1\n']),
+    ...numbered(7, (index) => [`s${index}/i.ts`, "import '../hub/h';\n"]),
+  },
+}];
+
 const panel = (page: Page) => page.locator('#panel');
+const side = (page: Page, direction: 'out' | 'in') => page.locator(`#panel [data-side="${direction}"]`);
+const select = (page: Page, path: string) => page.evaluate((wanted) => window.repoAtlas.state.select(window.repoAtlas.model.paths.indexOf(wanted)), path);
 const list = (page: Page, name: string) => page.locator(`#panel [data-list="${name}"] .entry`);
 const pathsOf = (entries: Locator) => entries.evaluateAll((elements) => elements.map((element) => (element as HTMLElement).dataset.path!));
 const valuesOf = (entries: Locator) => entries.locator('.entry-value').allTextContents();
@@ -63,7 +84,7 @@ test('a selection shows both directions, and each item selects its target with t
   await expect(panel(page).getByRole('heading', { level: 2 })).toBeFocused();
   expect(await pathsOf(list(page, 'out'))).toEqual(['b']);
   await expect(panel(page).getByRole('link', { name: 'Abrir no editor' })).toHaveCount(0);
-  await expect(panel(page)).toContainText('Ninguém de fora importa');
+  await expect(side(page, 'in')).toContainText('Nenhuma importação vinda de fora foi encontrada');
 
   await page.keyboard.press('Escape');
   expect(await selectedPath(page)).toBe('');
@@ -74,11 +95,52 @@ test('a selection shows both directions, and each item selects its target with t
 
 test('empty cases are said in words, and hostile names stay text', async ({ page }) => {
   const problems = await openMap(page, `${makeMap(makeRepo(commits))}#p=LEIA.md`);
-  await expect(panel(page)).toContainText('As dependências não são lidas em arquivos desta linguagem');
-  await expect(panel(page)).toContainText('Ninguém de fora importa');
+  for (const direction of ['out', 'in'] as const) {
+    await expect(side(page, direction)).toContainText('As dependências não são lidas em arquivos desta linguagem');
+  }
   await page.evaluate((path) => window.repoAtlas.state.select(window.repoAtlas.model.paths.indexOf(path)), hostile);
   await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(hostile);
   await expect(page.locator('img')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('a folder or a file in a language without a reader never claims there is no dependency', async ({ page }) => {
+  const problems = await openMap(page, makeMap(makeRepo(unread)));
+  const fact = panel(page).locator('.facts div').filter({ hasText: 'Importado por' }).locator('dd');
+  for (const [path, reason] of [['app', 'nas linguagens desta pasta'], ['lib', 'nas linguagens desta pasta'], ['lib/h.h', 'em arquivos desta linguagem']]) {
+    await select(page, path);
+    for (const direction of ['out', 'in'] as const) {
+      await expect(side(page, direction)).toContainText(`As dependências não são lidas ${reason}`);
+      await expect(side(page, direction).locator('.count')).toHaveCount(0);
+    }
+  }
+  await expect(fact).toHaveText('não lido');
+
+  // Quem não tem leitor ainda pode ser importado por quem tem: o que foi achado aparece.
+  await select(page, 'web/x.css');
+  await expect(fact).toHaveText('1');
+  expect(await pathsOf(list(page, 'in'))).toEqual(['web/x.ts']);
+  await expect(side(page, 'out')).toContainText('não são lidas em arquivos desta linguagem');
+
+  // Pasta mista: nada foi achado, o que não prova que não existe.
+  await select(page, 'web');
+  await expect(side(page, 'out')).toContainText('Nenhuma importação para fora daqui foi encontrada');
+  await expect(side(page, 'in')).toContainText('Nenhuma importação vinda de fora foi encontrada');
+  expect(problems).toEqual([]);
+});
+
+test('one button shows both lists whole', async ({ page }) => {
+  const problems = await openMap(page, `${makeMap(makeRepo(crowded))}#p=hub`);
+  await expect(list(page, 'out')).toHaveCount(5);
+  await expect(list(page, 'in')).toHaveCount(5);
+  const more = panel(page).getByRole('button', { name: /^Mostrar todos/ });
+  await expect(more).toHaveText('Mostrar todos (6 e 7)');
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await expect(list(page, 'out')).toHaveCount(6);
+  await expect(list(page, 'in')).toHaveCount(7);
+  await expect(more).toHaveCount(0);
+  await expect(list(page, 'out').nth(5)).toBeFocused();
   expect(problems).toEqual([]);
 });
 
@@ -214,7 +276,7 @@ test.describe('@zed', () => {
     }
   });
 
-  test('8c: crates/editor shows what it depends on and who depends on it', async ({ page }) => {
+  test('8c: crates/editor shows the whole list of what it depends on and who depends on it', async ({ page }) => {
     await openMap(page, url);
     await act(() => tree(page, 'crates', 1).click());
     await act(() => tree(page, 'editor', 2).click());
@@ -224,16 +286,16 @@ test.describe('@zed', () => {
     await expect(panel(page)).toContainText('aproximação');
     expect(await arcs(page)).toBe(40);
 
-    // Conferência das listas inteiras; não faz parte da resposta.
-    const more = panel(page).getByRole('button', { name: /^Mostrar todos/ });
-    while (await more.count() > 0) {
-      await more.first().click();
+    await act(() => panel(page).getByRole('button', { name: /^Mostrar todos/ }).click());
+    for (const direction of ['out', 'in'] as const) {
+      const wanted = groups('crates/editor', direction);
+      expect(await pathsOf(list(page, direction))).toEqual(wanted.map(([path]) => path));
+      expect(await valuesOf(list(page, direction))).toEqual(wanted.map(([, value]) => format(value)));
     }
-    for (const side of ['out', 'in'] as const) {
-      const wanted = groups('crates/editor', side);
-      expect(await pathsOf(list(page, side))).toEqual(wanted.map(([path]) => path));
-      expect(await valuesOf(list(page, side))).toEqual(wanted.map(([, value]) => format(value)));
-    }
+  });
+
+  test('an item of the list of crates/editor takes the person to that crate', async ({ page }) => {
+    await openMap(page, `${url}#p=crates%2Feditor`);
     await act(() => panel(page).locator('[data-list="out"] [data-path="crates/project"]').click());
     expect(await selectedPath(page)).toBe('crates/project');
   });
