@@ -42,3 +42,8 @@ Cada ponto foi conferido antes de mexer nos documentos. Os comandos rodaram com 
 ## T6: o painel disputava espaço com o mapa
 
 O plano não previa que a coluna do painel apertasse o mapa a ponto de quebrar o critério 9 (10 nomes de bairro). Mudaram a largura da árvore, o enquadramento inicial e quando a árvore e a legenda começam abertas. Detalhes e arquivos fora da lista do plano em `docs/decisoes/T6.md`.
+
+## T7: o que mudou no plano
+
+- **`git log -z` saiu das "primeiras tarefas" da T8 e entrou na T7.** O plano exige que nome hostil conte atividade, e arquivo com aspas, barra invertida ou caractere de controle no nome aparecia com zero commits, sem aviso.
+- **Nenhum teste `@escala` pulado** vale para os dois comandos da prova somados: o primeiro roda sem `GPU=1`, então o teste `@escala @gpu` aparece como pulado nele e roda no segundo.
