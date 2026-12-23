@@ -173,6 +173,11 @@ header .notice:not(:empty) {
   overflow: auto;
 }
 
+/* Fechada, a legenda ocupa só o título e não cobre o canto da cidade. */
+#legend:not([open]) {
+  width: auto;
+}
+
 @media (max-width: 899px) {
   header {
     position: relative;

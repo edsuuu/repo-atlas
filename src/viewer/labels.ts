@@ -6,7 +6,9 @@ type Point = { x: number; y: number };
 type Label = { element: HTMLElement; width: number; height: number };
 type Candidate = { node: number; width: number; area: number };
 
-const MIN_WIDTH = 90;
+const MIN_WIDTH = 48;
+// O nome pode passar um pouco do bairro, por cima da rua: quem impede nome sobre nome é a conferência de encosto.
+const OVERHANG = 1.2;
 const DETAIL_WIDTH = 360;
 const GAP = 4;
 const TIP_GAP = 14;
@@ -26,7 +28,7 @@ export function updateLabels(container: HTMLElement, model: Model, rects: Float3
   const visible = new Set<number>();
   for (const { node, width } of findCandidates(model, rects, view, project)) {
     const label = labels.get(node) ?? createLabel(container, model, node);
-    if (label.width > width) {
+    if (label.width > width * OVERHANG) {
       continue;
     }
     for (const anchor of anchorsOf(model, rects, heights, node, project)) {

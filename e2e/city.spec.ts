@@ -104,6 +104,32 @@ test.describe('@zed', () => {
     expect(problems).toEqual([]);
   });
 
+  for (const [width, height] of [[1024, 768], [1200, 800], [1280, 720], [1366, 650], [1366, 768], [1536, 730], [1920, 1080], [2560, 1300]]) {
+    test(`the overview names ten places and shows the whole city in ${width} x ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openMap(page, url);
+      const labels = await visibleLabels(page);
+      expect(labels.length).toBeGreaterThanOrEqual(10);
+      expect(crossings(labels)).toEqual([]);
+      const hidden = await page.evaluate(() => {
+        const { city, model, rects } = window.repoAtlas;
+        const map = document.querySelector('#city')!.getBoundingClientRect();
+        const legend = document.querySelector('#legend')!.getBoundingClientRect();
+        return model.paths.filter((_path, node) => {
+          const [x, z, sizeX, sizeZ, ground] = rects.subarray(node * 5);
+          return [[x, z], [x + sizeX, z], [x, z + sizeZ], [x + sizeX, z + sizeZ]].some(([cornerX, cornerZ]) => {
+            const point = city!.pinHead.clone().set(cornerX, ground, cornerZ).project(city!.camera);
+            const left = map.left + (point.x + 1) * map.width / 2;
+            const top = map.top + (1 - point.y) * map.height / 2;
+            const isUnderLegend = left > legend.left && left < legend.right && top > legend.top && top < legend.bottom;
+            return Math.abs(point.x) > 1 || Math.abs(point.y) > 1 || isUnderLegend;
+          });
+        });
+      });
+      expect(hidden).toEqual([]);
+    });
+  }
+
   test('names stay clear of each other and of the legend up close', async ({ page }) => {
     await openMap(page, url);
     await page.mouse.move(420, 260);

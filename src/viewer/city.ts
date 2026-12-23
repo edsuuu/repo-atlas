@@ -29,16 +29,16 @@ const FIELD_OF_VIEW = 40;
 const HOME_DIRECTION = new Vector3(0, 0.82, 0.57).normalize();
 const HOME_ASPECT = 1.15;
 const HOME_DISTANCE = CITY_SIDE * 1.5;
-const HOME_TARGET = new Vector3(0, 0, 35);
-const LEGEND_SHIFT = 150;
-const LEGEND_ASPECT = 1.3;
+const HOME_TARGET = new Vector3(0, 0, 80);
+// Quanto da altura do mapa a borda da frente da cidade ocupa na largura, na distância inicial.
+const HOME_FRONT = 1.11;
 const SUN_DIRECTION = new Vector3(0.5, 1, 0.8).normalize();
 const SUN_LIGHT = 2;
 // Sol e céu somam PI no telhado: a cor de cima do prédio sai igual à do token e à da legenda.
 const SKY_LIGHT = Math.PI - SUN_LIGHT * SUN_DIRECTION.y;
 
 export function createCity(
-  canvas: HTMLCanvasElement, model: Model, rects: Float32Array, heights: Float32Array, onRender: (camera: PerspectiveCamera) => void,
+  canvas: HTMLCanvasElement, model: Model, rects: Float32Array, heights: Float32Array, legendRoom: number, onRender: (camera: PerspectiveCamera) => void,
 ): City {
   const { nodes } = model.atlas;
   const renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -165,9 +165,12 @@ export function createCity(
     camera.updateProjectionMatrix();
     if (!isPlaced) {
       isPlaced = true;
+      // Com a legenda aberta, a cidade cabe no que sobra à direita dela: recua o que faltar e anda meia legenda para o lado.
+      const recoil = Math.max(1, (HOME_ASPECT * clientHeight) / (clientWidth - legendRoom));
+      const unitsPerPixel = (CITY_SIDE * recoil) / (HOME_FRONT * clientHeight);
       controls.target.copy(HOME_TARGET);
-      controls.target.x = camera.aspect >= LEGEND_ASPECT ? -LEGEND_SHIFT : 0;
-      camera.position.copy(HOME_DIRECTION).multiplyScalar(HOME_DISTANCE * Math.max(1, HOME_ASPECT / camera.aspect)).add(controls.target);
+      controls.target.x = (-legendRoom / 2) * unitsPerPixel;
+      camera.position.copy(HOME_DIRECTION).multiplyScalar(HOME_DISTANCE * recoil).add(controls.target);
     }
     requestRender();
   }

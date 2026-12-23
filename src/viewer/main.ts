@@ -49,7 +49,7 @@ const systemNight = matchMedia('(prefers-color-scheme: dark)');
 
 document.title = `${atlas.repo.name} · repo-atlas`;
 find('#title').textContent = atlas.repo.name;
-find('#summary').textContent = `arquivos: ${format(fileHeights.length)} · linhas: ${format(atlas.nodes[0].lines)} · commits: ${format(atlas.repo.commits)}`;
+find('#summary').textContent = `arquivos: ${format(fileHeights.length)} · linhas: ${format(atlas.nodes[0].lines)} · commits: ${format(atlas.nodes[0].commits)}`;
 
 const notices: string[] = [];
 if (atlas.repo.partial) {
@@ -67,8 +67,10 @@ let arcs: Arcs | null = null;
 applyTheme(systemNight.matches ? 'noite' : 'papel');
 // Os painéis entram antes da cena: o tamanho do canvas já sai certo para o primeiro enquadramento.
 showSidebar(roomy.matches);
-// A cartela só começa aberta quando o mapa é largo o bastante para a cidade sair de baixo dela.
-legend.open = roomy.matches && canvas.clientWidth >= canvas.clientHeight * 1.3;
+// A cartela só começa aberta quando sobra ao lado dela largura para a cidade inteira.
+legend.open = true;
+const legendRoom = legend.offsetWidth + legend.offsetLeft * 2;
+legend.open = roomy.matches && canvas.clientWidth - legendRoom >= canvas.clientHeight;
 const panel = createPanel(find('#panel-body'), model, go);
 createTopbar(model, state, go);
 createTree(find('#tree'), model, state, (node) => {
@@ -81,7 +83,7 @@ createTree(find('#tree'), model, state, (node) => {
 });
 try {
   const labels = find('#labels');
-  const city = createCity(canvas, model, rects, heights, (camera) => updateLabels(labels, model, rects, camera, heights));
+  const city = createCity(canvas, model, rects, heights, legend.open ? legendRoom : 0, (camera) => updateLabels(labels, model, rects, camera, heights));
   rig = createCamera(city, canvas, rects);
   arcs = createArcs(city, model, rects, heights);
   bindPointer(city);
