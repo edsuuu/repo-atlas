@@ -48,3 +48,8 @@ O plano não previa que a coluna do painel apertasse o mapa a ponto de quebrar o
 - **`git log -z` saiu das "primeiras tarefas" da T8 e entrou na T7.** O plano exige que nome hostil conte atividade, e arquivo com aspas, barra invertida ou caractere de controle no nome aparecia com zero commits, sem aviso.
 - **O teste de 200 ms do layout saiu do `npm run check` comum.** Virou `@escala`, com limite de 1 s; o de texto hostil passou de 3 s para 10 s por caso. Os dois caíam só por carga da máquina (`docs/decisoes/T7.md`).
 - **Nenhum teste `@escala` pulado** vale para os dois comandos da prova somados: o primeiro roda sem `GPU=1`, então o teste `@escala @gpu` aparece como pulado nele e roda no segundo.
+
+## Validação final de 23/12/2026: dois pontos corrigidos
+
+- **`GIT_ALLOW_PROTOCOL` vazio em todo comando Git.** A proteção contra remoto hostil dependia só de `GIT_NO_LAZY_FETCH`, que um Git antigo ignora. A alternativa era conferir a versão e recusar a antiga; ficou a variável porque fecha o caminho em vez de confiar no número da versão, e a ferramenta não precisa de transporte nenhum.
+- **Pages em dois jobs, `build` e `deploy`,** pela regra do programa. O fluxo ainda não rodou no GitHub.

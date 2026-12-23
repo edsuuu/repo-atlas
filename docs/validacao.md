@@ -49,7 +49,7 @@ Os 6 prints e o `tour.mp4` (27,6 s, 1440×900) já estavam em `site/media/` e ap
 
 ### Defeitos para o dev
 
-1. **O Pages publica num job só.** Passos: abrir `.github/workflows/pages.yml`. Esperado, pela regra do programa: `upload-pages-artifact` e `deploy-pages` em jobs separados, com `needs`. Obtido: os dois no job `deploy`. No mesmo formato, a publicação de outro projeto falhou duas vezes em sete.
+1. **O Pages publica num job só.** Passos: abrir `.github/workflows/pages.yml`. Esperado, pela regra do programa: `upload-pages-artifact` e `deploy-pages` em jobs separados, com `needs`. Obtido: os dois no job `deploy`. No mesmo formato, a publicação de outro projeto falhou duas vezes em sete. **Corrigido depois:** jobs `build` e `deploy`; falta rodar no GitHub.
 2. **O botão "Teclas" cai sozinho para uma segunda linha na página.** Passos: abrir `site/index.html` a 1440 px. Esperado: a barra do mapa em uma linha. Obtido: "Teclas" fica sozinho embaixo, na primeira dobra, e o mapa perde essa altura. A 375 px acontece o mesmo, e a caixa "Legenda" cobre um canto da cidade. Não derruba critério.
 
 Observação: o limite de 3 s do `findDeps` cai quando a máquina está carregada. Só roda com `ZED_REPO` definido, então não afeta o CI.
