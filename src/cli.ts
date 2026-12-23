@@ -14,6 +14,7 @@ import { git, GitError } from './scan/git.ts';
 declare const VERSION: string;
 declare const VIEWER_JS: string;
 declare const VIEWER_CSS: string;
+declare const ICON: string;
 
 const EDITORS: Editor[] = ['vscode', 'zed', 'cursor'];
 const HELP = `repostroll [caminho]            mapa 3D de um repositório Git (padrão: pasta atual)
@@ -152,7 +153,7 @@ function writeHtml(repoMap: RepoMap, out: string | null): string {
     ? join(mkdtempSync(join(tmpdir(), 'repostroll-')), `${repoMap.repo.name}-${repoMap.repo.head}.html`)
     : resolve(out);
   try {
-    writeFileSync(file, renderHtml(repoMap, VIEWER_JS, VIEWER_CSS));
+    writeFileSync(file, renderHtml(repoMap, VIEWER_JS, VIEWER_CSS, ICON));
   } catch (error) {
     throw new UsageError(`não consegui gravar ${file}: ${(error as Error).message}`, { cause: error });
   }

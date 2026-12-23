@@ -327,6 +327,100 @@ kbd {
   letter-spacing: .28em;
 }
 
+/* Placa de parada: a mesma no mapa, na faixa do passeio e na página. */
+.stop,
+.walk li::before {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  font: 700 var(--t-1)/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop.is-here {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.stop[hidden],
+.walk[hidden] {
+  display: none;
+}
+
+/* Faixa do passeio: paradas em ordem, ligadas pelo mesmo tracejado do chão. */
+.walk {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-2);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.walk ol {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  list-style: none;
+  counter-reset: stop;
+  scrollbar-width: none;
+}
+
+.walk li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  counter-increment: stop;
+}
+
+.walk li::before {
+  content: counter(stop);
+}
+
+.walk li + li {
+  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 10px) left center / 24px 3px no-repeat;
+  padding-left: 26px;
+}
+
+.walk li button {
+  max-width: 22ch;
+  min-height: 28px;
+  padding: 0 var(--s-2) 0 var(--s-1);
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--t-1)/1.4 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.walk li button:hover,
+.walk li button[data-state~="hover"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.walk li button:focus-visible,
+.walk li button[data-state~="focus"] {
+  outline-offset: -2px;
+}
+
+.walk li button[aria-current] {
+  font-weight: 700;
+}
+
 .cartouche {
   width: 264px;
   padding: var(--s-1);
@@ -435,10 +529,9 @@ kbd {
   outline-offset: -2px;
 }
 
-/* Cabeça de página de atlas: fio duplo embaixo do nome do lugar. */
 .panel-head {
   padding-bottom: var(--s-3);
-  border-bottom: 3px double var(--ink);
+  border-bottom: 2px solid var(--ink);
   overflow-wrap: anywhere;
 }
 
@@ -529,14 +622,14 @@ kbd {
 /* Amostra do arco que aparece no mapa: cheio para o que sai, tracejado para o que entra. */
 .wire {
   width: 24px;
-  border-top: 3px solid var(--accent);
+  border-top: 3px solid var(--ink);
 }
 
 [data-side="in"] .wire {
   border-top: 3px dashed var(--dep-in);
 }
 
-/* Índice remissivo: nome, pontilhado e número, como no fim de um atlas impresso. */
+/* Índice: nome, pontilhado e número. */
 .index {
   margin: var(--s-1) 0 0;
   padding: 0;

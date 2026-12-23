@@ -13,7 +13,7 @@ const repoMap = buildRepoMap({
 const viewer = 'const price = "$& $1 $`";';
 
 test('renderHtml escapes markup in names', () => {
-  const html = renderHtml(repoMap, viewer, 'body{}');
+  const html = renderHtml(repoMap, viewer, 'body{}', 'data:,');
   assert.equal(html.includes(evil), false);
   assert.equal(html.includes('<!--'), false);
   const json = html.match(/<script type="application\/json" id="repo-map">(.*?)<\/script>/s)?.[1];
@@ -21,7 +21,7 @@ test('renderHtml escapes markup in names', () => {
 });
 
 test('csp carries the script hash', () => {
-  const html = renderHtml(repoMap, viewer, 'body{}');
+  const html = renderHtml(repoMap, viewer, 'body{}', 'data:,');
   const script = html.match(/<script>(.*?)<\/script>/s)?.[1];
   assert.equal(script, viewer);
   const hash = createHash('sha256').update(viewer).digest('base64');

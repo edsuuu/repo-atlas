@@ -43,6 +43,7 @@
   --radius: 2px;
   --fly: 600ms;
   --fly-ease: cubic-bezier(.2, .7, .2, 1);
+  --walk: 1100ms;
   --ui: 160ms;
   --ui-ease: ease-out;
 }
@@ -99,6 +100,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --fly: 0ms;
+    --walk: 0ms;
     --ui: 0ms;
   }
 }

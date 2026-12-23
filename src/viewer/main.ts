@@ -8,10 +8,12 @@ import { layoutCity } from './layout.ts';
 import { buildModel, type Model } from './model.ts';
 import { buildingHeights, type ColorMode } from './scales.ts';
 import { createState, readHash, type State, writeHash } from './state.ts';
+import { createTrail, type Trail } from './trail.ts';
 import { renderLegend } from './ui/legend.ts';
 import { createPanel } from './ui/panel.ts';
 import { createTopbar } from './ui/topbar.ts';
 import { createTree } from './ui/tree.ts';
+import { createWalk } from './ui/walk.ts';
 
 type Theme = 'papel' | 'noite';
 type Stats = { instances: number; arcs: number; frameMs: number[]; heightRange: [min: number, max: number] };
@@ -64,6 +66,7 @@ let rig: CameraRig | null = null;
 let shownMode: ColorMode | null = null;
 let shownNode = -1;
 let arcs: Arcs | null = null;
+let trail: Trail | null = null;
 applyTheme(systemNight.matches ? 'noite' : 'papel');
 // Os painéis entram antes da cena: o tamanho do canvas já sai certo para o primeiro enquadramento.
 showSidebar(roomy.matches);
@@ -73,6 +76,7 @@ const legendRoom = legend.offsetWidth + legend.offsetLeft * 2;
 legend.open = roomy.matches && canvas.clientWidth - legendRoom >= canvas.clientHeight;
 const panel = createPanel(find('#panel-body'), model, go);
 createTopbar(model, state, go);
+createWalk(find('#walk'), model, state, go);
 createTree(find('#tree'), model, state, (node) => {
   go(node);
   if (!roomy.matches && !repoMap.nodes[node].dir) {
@@ -83,9 +87,13 @@ createTree(find('#tree'), model, state, (node) => {
 });
 try {
   const labels = find('#labels');
-  const city = createCity(canvas, model, rects, heights, legend.open ? legendRoom : 0, (camera) => updateLabels(labels, model, rects, camera, heights));
+  const city = createCity(canvas, model, rects, heights, legend.open ? legendRoom : 0, (camera) => {
+    trail?.placeSigns(camera);
+    updateLabels(labels, model, rects, camera, heights);
+  });
   rig = createCamera(city, canvas, rects);
   arcs = createArcs(city, model, rects, heights);
+  trail = createTrail(city, labels, model, rects);
   bindPointer(city);
   window.repostroll.city = city;
   window.repostroll.stats.instances = city.instances;
@@ -105,12 +113,12 @@ state.subscribe(() => {
   showState();
 });
 showState();
-restoreHash();
+restoreHash(false);
 
 systemNight.addEventListener('change', () => applyTheme(systemNight.matches ? 'noite' : 'papel'));
 legend.addEventListener('toggle', () => window.repostroll.city?.requestRender());
 themeButton.addEventListener('click', () => applyTheme(theme === 'papel' ? 'noite' : 'papel'));
-addEventListener('hashchange', restoreHash);
+addEventListener('hashchange', () => restoreHash(true));
 treeButton.addEventListener('click', () => showSidebar(Boolean(sidebar.hidden)));
 find('#help-button').addEventListener('click', () => help.showModal());
 document.addEventListener('keydown', handleKey);
@@ -121,6 +129,7 @@ function applyTheme(next: Theme): void {
   themeButton.textContent = next === 'papel' ? 'Tema escuro' : 'Tema claro';
   window.repostroll.city?.repaint();
   arcs?.repaint();
+  trail?.repaint();
 }
 
 function showState(): void {
@@ -131,6 +140,7 @@ function showState(): void {
     panel.show(shownNode, groups);
     window.repostroll.stats.arcs = arcs?.show(shownNode, groups) ?? 0;
   }
+  trail?.show(state.walk, state.selected);
   if (shownMode !== state.colorMode) {
     shownMode = state.colorMode;
     renderLegend(legendBody, model, shownMode);
@@ -138,12 +148,15 @@ function showState(): void {
   }
 }
 
-function restoreHash(): void {
+function restoreHash(animate: boolean): void {
   const wanted = readHash(location.hash, model);
+  if (wanted.walk.length > 0) {
+    state.setWalk(wanted.walk);
+  }
   state.setColorMode(wanted.colorMode);
   state.select(wanted.selected);
   if (wanted.selected > 0) {
-    rig?.frame(wanted.selected, false);
+    rig?.frame(wanted.selected, animate);
   }
 }
 

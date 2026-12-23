@@ -28,6 +28,16 @@ export function isMerged(model: Model, node: number): boolean {
   return dir && parent > 0 && model.children[parent].length === 1;
 }
 
+// Chão da pasta com a metade da rua que cabe a ela: desfaz o recuo do insetBox. As quadras vizinhas se encostam no meio da rua.
+export function cellOf(model: Model, rects: Float32Array, node: number): [x: number, z: number, width: number, depth: number] {
+  const [x, z, width, depth, ground] = rects.subarray(node * RECT_SIZE, (node + 1) * RECT_SIZE);
+  if (node === 0 || !model.repoMap.nodes[node].dir || isMerged(model, node)) {
+    return [x, z, width, depth];
+  }
+  const inset = Math.min(streetOf(ground / GROUND_STEP) / 2, (Math.min(width, depth) * MAX_INSET) / (1 - MAX_INSET * 2));
+  return [x - inset, z - inset, width + inset * 2, depth + inset * 2];
+}
+
 function weigh(model: Model, streetCost: Float64Array): Float64Array {
   const { nodes } = model.repoMap;
   const weights = new Float64Array(nodes.length);
@@ -67,9 +77,12 @@ function placeNodes(model: Model, weights: Float64Array, streetCost: Float64Arra
   return rects;
 }
 
+function streetOf(level: number): number {
+  return Math.max(MIN_STREET, TOP_STREET / 2 ** (level - 1));
+}
+
 function insetBox(cell: Box, level: number): Box {
-  const street = Math.max(MIN_STREET, TOP_STREET / 2 ** (level - 1));
-  const inset = Math.min(street / 2, Math.min(cell.width, cell.depth) * MAX_INSET);
+  const inset = Math.min(streetOf(level) / 2, Math.min(cell.width, cell.depth) * MAX_INSET);
   return { x: cell.x + inset, z: cell.z + inset, width: cell.width - inset * 2, depth: cell.depth - inset * 2 };
 }
 

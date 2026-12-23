@@ -1,0 +1,61 @@
+import { expect, type Page, test } from '@playwright/test';
+import { type FixtureCommit, makeRepo } from '../test/fixtures.ts';
+import { makeMap, openMap } from './helpers.ts';
+
+const commits: FixtureCommit[] = [
+  { author: 'Ana', date: '2024-01-01T10:00:00Z', files: { 'a/x.ts': '1\n2\n3\n', 'a/y.ts': '1\n2\n', 'b/z.ts': '1\n2\n', 'c/k.ts': '1\n2\n3\n' } },
+];
+const WALK = '#w=a%2Fx.ts&w=b%2Fz.ts&w=c';
+
+const signs = (page: Page) => page.locator('#labels .stop:not([hidden])');
+
+async function visit(page: Page, name: string): Promise<void> {
+  await page.keyboard.press('/');
+  await page.keyboard.type(name);
+  await page.keyboard.press('Enter');
+}
+
+test('each new place becomes a numbered stop, and the strip goes back and restarts', async ({ page }) => {
+  const problems = await openMap(page, makeMap(makeRepo(commits)));
+  const strip = page.getByRole('navigation', { name: 'Passeio' });
+  await visit(page, 'x.ts');
+  await expect(strip, 'uma parada só não é caminho').toBeHidden();
+
+  await visit(page, 'z.ts');
+  await expect(strip.locator('li')).toHaveText(['x.ts', 'z.ts']);
+  await expect(signs(page).filter({ hasText: '2' }), 'a placa da parada nova está no quadro').toHaveCount(1);
+  await expect(strip.locator('[aria-current]')).toHaveText('z.ts');
+
+  await page.keyboard.press('Escape');
+  await expect(strip.locator('li'), 'subir não é parada').toHaveCount(2);
+  await strip.getByRole('button', { name: 'x.ts' }).click();
+  await expect(page.locator('#panel h2')).toHaveText('x.ts');
+  await expect(strip.locator('li'), 'voltar não corta o caminho').toHaveCount(2);
+
+  await strip.getByRole('button', { name: 'Recomeçar' }).click();
+  await expect(strip).toBeHidden();
+  await expect(signs(page)).toHaveCount(0);
+  await expect(page.locator('#city')).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+for (const [width, height] of [[375, 812], [768, 1024], [1024, 768], [1440, 900]]) {
+  test(`the strip and the legend leave every stop of a shared walk in sight at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openMap(page, makeMap(makeRepo(commits)) + WALK);
+    await expect(signs(page)).toHaveText(['1', '2', '3']);
+    const covers = [(await page.locator('#walk').boundingBox())!, (await page.locator('#legend').boundingBox())!];
+    for (const sign of await signs(page).all()) {
+      const box = (await sign.boundingBox())!;
+      const isCovered = covers.some((cover) => box.x < cover.x + cover.width && cover.x < box.x + box.width && box.y < cover.y + cover.height && cover.y < box.y + box.height);
+      expect(isCovered, `parada ${await sign.textContent()}`).toBe(false);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('with reduced motion the whole path is there at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openMap(page, makeMap(makeRepo(commits)) + WALK);
+  expect(await signs(page).count()).toBe(3);
+});

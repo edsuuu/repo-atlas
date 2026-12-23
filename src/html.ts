@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { RepoMap } from './repo-map.ts';
 
 // Nome de arquivo é dado hostil: o JSON não leva nenhum "<" e só o script com este hash pode executar.
-export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string): string {
+export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string, icon: string): string {
   const hash = createHash('sha256').update(viewerJs).digest('base64');
   const json = JSON.stringify(repoMap).replaceAll('<', '\\u003c');
   return `<!DOCTYPE html>
@@ -12,7 +12,7 @@ export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string): str
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>repostroll</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="${icon}">
 <style>${css}</style>
 </head>
 <body>
@@ -41,6 +41,7 @@ export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string): str
 <canvas id="city" tabindex="0" aria-label="Mapa 3D do repositório. Setas ou W A S D andam, Q e E giram, mais e menos aproximam, Enter enquadra"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div id="tip" class="tip" hidden></div>
+<nav id="walk" class="walk" aria-label="Passeio" hidden><ol></ol><button id="walk-restart" class="button" type="button">Recomeçar</button></nav>
 <details id="legend" class="cartouche"><summary>Legenda</summary><div class="cartouche-body"></div></details>
 </main>
 <details id="panel" class="panel" open><summary>Índice</summary><div id="panel-body"><p class="panel-note">Montando o índice…</p></div></details>
@@ -56,6 +57,7 @@ export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string): str
 <dt><kbd>/</kbd></dt><dd>buscar</dd>
 <dt><kbd>?</kbd></dt><dd>esta lista</dd>
 </dl>
+<p>Cada lugar novo que você seleciona vira uma parada do passeio, e o caminho até ela aparece nas ruas.</p>
 <p>Na árvore, as setas andam entre as linhas, abrem e fecham pastas, e <kbd>Enter</kbd> leva ao arquivo.</p>
 <form method="dialog"><button class="button">Fechar</button></form>
 </dialog>

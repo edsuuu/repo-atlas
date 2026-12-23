@@ -30,7 +30,6 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-/* Sem espaço para a frase, o resumo desce para a linha de baixo em vez de virar uma coluna. */
 #summary {
   flex: 1 0 auto;
   margin: 0;
@@ -166,6 +165,19 @@ header .notice:not(:empty) {
   left: 0;
 }
 
+.stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#walk {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  max-width: calc(100% - var(--s-3) * 2);
+}
+
 #legend {
   position: absolute;
   bottom: var(--s-4);
@@ -177,6 +189,13 @@ header .notice:not(:empty) {
 /* Fechada, a legenda ocupa só o título e não cobre o canto da cidade. */
 #legend:not([open]) {
   width: auto;
+}
+
+/* Os totais também estão na linha de baixo e no índice: sem espaço, saem daqui antes de quebrar o cabeçalho e cortar a busca. */
+@media (max-width: 1099px) {
+  #summary {
+    display: none;
+  }
 }
 
 @media (max-width: 899px) {
@@ -203,11 +222,6 @@ header .notice:not(:empty) {
     margin-left: auto;
   }
 
-  #summary {
-    flex-basis: 100%;
-    order: 1;
-  }
-
   .finder {
     position: static;
     flex: 1 1 200px;
@@ -221,6 +235,29 @@ header .notice:not(:empty) {
     left: var(--s-3);
     width: auto;
     margin-top: var(--s-1);
+  }
+
+  /* No estreito a faixa ocupa uma linha só dela: por cima, taparia as primeiras paradas. */
+  #walk {
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 46px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  #walk-restart {
+    margin-left: auto;
+  }
+
+  #map:has(#walk:not([hidden])) > :is(#city, #labels, #tip) {
+    top: 46px;
+  }
+
+  #map:has(#walk:not([hidden])) > #city {
+    height: calc(100% - 46px);
   }
 
   .trail {

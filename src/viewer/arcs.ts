@@ -28,7 +28,8 @@ export function createArcs(city: City, model: Model, rects: Float32Array, height
 
   function repaint(): void {
     const styles = getComputedStyle(document.documentElement);
-    outMaterial.color = new Color(styles.getPropertyValue('--accent').trim());
+    // Tinta, e não petróleo: petróleo é o que marca a pessoa no mapa (alfinete e caminho).
+    outMaterial.color = new Color(styles.getPropertyValue('--ink').trim());
     inMaterial.color = new Color(styles.getPropertyValue('--dep-in').trim());
     haloMaterial.color = new Color(styles.getPropertyValue('--paper').trim());
     city.requestRender();
