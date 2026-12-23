@@ -12,7 +12,7 @@ Feita pelo próprio dev, depois da validação da v1. Mac M2 dividido com outros
 | `ESCALA=1 ZED_REPO=ZED npx playwright test` | 0 | 81 passam, 5 pulados (`@gpu` e `@midia`, abaixo) |
 | `GPU=1 ESCALA=1 ZED_REPO=ZED npx playwright test --grep @gpu` | 0 | 2 passam |
 | `GPU=1 MIDIA=1 ZED_REPO=ZED npx playwright test media` | 0 | 2 passam: seis prints e o vídeo |
-| `ESCALA=1 ZED_REPO=ZED npm test` | 1 | 98 passam e 1 falha na melhor rodada: `findDeps` levou 3.065 ms, com limite de 3.000. Com a máquina mais carregada, foi de 3.871 a 8.038 ms, e `activity` também passou do limite de 10 s (10,8 e 11,0 s; em outras duas rodadas, dentro). As falhas são só de tempo, e `src/scan/` é igual ao da validação da v1, em que os 92 testes de unidade passaram. Falta repetir com a máquina livre |
+| `ESCALA=1 ZED_REPO=ZED npm test` | 0 | 99 passam, 0 pulados, com carga 3. Com a máquina disputada (carga de 8 a 149), as rodadas anteriores falharam só em limites de tempo: `findDeps` levou de 3,1 a 8,0 s, com limite de 3, e a leitura da atividade levou até 11,0 s, com limite de 10 |
 
 ### Página, mapa e design system
 
