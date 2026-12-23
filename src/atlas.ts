@@ -8,6 +8,7 @@ export type AtlasNode = {
   lines: number;
   bytes: number;
   commits: number;
+  recent: number;
   last: number;
   authors: [author: number, commits: number][];
 };
@@ -20,6 +21,7 @@ export type Atlas = {
     branch: string;
     scannedAt: number;
     commits: number;
+    recentSince: number;
     since: string | null;
     partial: boolean;
     root: string | null;
@@ -33,10 +35,11 @@ export type Atlas = {
 
 export type ScannedFile = { path: string; lines: number; bytes: number; lang: string; text: string | null };
 
-export type PathActivity = { commits: number; last: number; authors: Map<number, number> };
+export type PathActivity = { commits: number; recent: number; last: number; authors: Map<number, number> };
 
 export type Activity = {
   commits: number;
+  recentSince: number;
   partial: boolean;
   error: string | null;
   authors: string[];
@@ -80,6 +83,7 @@ export function buildAtlas(input: BuildInput): Atlas {
       lines: file?.lines ?? 0,
       bytes: file?.bytes ?? 0,
       commits: activity?.commits ?? 0,
+      recent: activity?.recent ?? 0,
       last: activity?.last ?? 0,
       authors: input.share ? [] : topAuthors(activity, input.activity.authors),
     }) - 1;
@@ -119,6 +123,7 @@ export function buildAtlas(input: BuildInput): Atlas {
       branch: input.share ? '' : input.branch,
       scannedAt: Math.floor(Date.now() / 1000),
       commits: input.activity.commits,
+      recentSince: input.activity.recentSince,
       since: input.since,
       partial: input.activity.partial,
       root: input.share ? null : input.root,

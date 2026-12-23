@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Atlas } from '../src/atlas.ts';
-import { editorUrl, groupDeps, importers, rankings, topFolders } from '../src/viewer/answers.ts';
+import { editorUrl, groupDeps, importers, liveFolders, rankings, topFolders } from '../src/viewer/answers.ts';
 import type { Model } from '../src/viewer/model.ts';
 import { type FakeFile, modelOf } from './models.ts';
 
@@ -52,6 +52,14 @@ test('rankings stop at ten files and break ties by path', () => {
 test('topFolders lists only folders of the root, biggest first', () => {
   const model = modelOf({ 'a/x': 2, 'b/c/y': 10, 'solto': 99 });
   assert.deepEqual(topFolders(model).map((node) => model.paths[node]), ['b', 'a']);
+});
+
+test('liveFolders opens the folder that holds most of the recent work and orders the rest', () => {
+  const model = modelOf({
+    'crates/a/x': { recent: 5 }, 'crates/b/y': { recent: 9 }, 'crates/c/z': { recent: 0, commits: 99 }, 'docs/d': { recent: 2 }, 'solto': { recent: 3 },
+  });
+  assert.deepEqual(liveFolders(model).map((node) => model.paths[node]), ['crates/b', 'crates/a', 'docs']);
+  assert.deepEqual(liveFolders(modelOf({ 'a/x': 1, 'y': 1 })), []);
 });
 
 test('editorUrl links only to a known editor and a known root', () => {

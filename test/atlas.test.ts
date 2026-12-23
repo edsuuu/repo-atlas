@@ -4,12 +4,12 @@ import { type Activity, type BuildInput, buildAtlas, type ScannedFile } from '..
 
 const file = (path: string, lines: number, lang = 'TypeScript'): ScannedFile => ({ path, lines, bytes: lines * 10, lang, text: null });
 const activity: Activity = {
-  commits: 9, partial: false, error: null, authors: ['Ana', 'Bia', 'Caio', 'Davi'],
+  commits: 9, recentSince: 20, partial: false, error: null, authors: ['Ana', 'Bia', 'Caio', 'Davi'],
   byPath: new Map([
-    ['', { commits: 9, last: 50, authors: new Map([[0, 1], [1, 4], [2, 2], [3, 2]]) }],
-    ['src', { commits: 3, last: 40, authors: new Map([[1, 3]]) }],
-    ['src/a.ts', { commits: 2, last: 30, authors: new Map([[1, 2]]) }],
-    ['apagado.ts', { commits: 1, last: 10, authors: new Map([[0, 1]]) }],
+    ['', { commits: 9, recent: 9, last: 50, authors: new Map([[0, 1], [1, 4], [2, 2], [3, 2]]) }],
+    ['src', { commits: 3, recent: 3, last: 40, authors: new Map([[1, 3]]) }],
+    ['src/a.ts', { commits: 2, recent: 2, last: 30, authors: new Map([[1, 2]]) }],
+    ['apagado.ts', { commits: 1, recent: 1, last: 10, authors: new Map([[0, 1]]) }],
   ]),
 };
 const input: BuildInput = {
@@ -37,6 +37,7 @@ test('buildAtlas copies activity and keeps the three top authors', () => {
   const { nodes, repo } = buildAtlas(input);
   assert.equal(repo.commits, 9);
   assert.deepEqual([nodes[0].commits, nodes[0].last], [9, 50]);
+  assert.deepEqual([repo.recentSince, nodes[0].recent], [20, 9]);
   assert.deepEqual(nodes[0].authors, [[1, 4], [2, 2], [3, 2]]);
   assert.deepEqual([nodes[7].commits, nodes[7].last, nodes[7].authors], [0, 0, []]);
 });

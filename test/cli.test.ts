@@ -127,6 +127,20 @@ test('shallow clones and --since warn about partial history', () => {
   }
 });
 
+test('--since refuses a date that git would silently read as something else', () => {
+  const repo = makeRepo(commits);
+  const wrong = ['bobagem', 'ontem', '6 meses atrás', '6 mnths ago', '2024-13-45', '2024-02-31', '2024-02-31T10:00:00Z', 'a week ago', 'now', '2090-01-01'];
+  for (const since of wrong) {
+    const { status, stdout, stderr } = run([repo, '--json', '--since', since]);
+    assert.deepEqual([status, stdout], [2, ''], since);
+    assert.match(stderr, /^erro: não entendi a data [^\n]+--since[^\n]+\n$/, since);
+  }
+  const right = ['2024-01-15', '2024-01-15T10:00:00Z', '15/01/2024', 'Mon, 15 Jan 2024 10:00:00 GMT', '6 months ago', '3.weeks.ago', '1 year 2 months ago', 'last friday', 'yesterday', '1705312800'];
+  for (const since of right) {
+    assert.equal(run([repo, '--json', '--since', since]).status, 0, since);
+  }
+});
+
 test('a clone without blobs has the whole history and does not warn', () => {
   const { atlas, stderr } = readAtlas(cloneRepo(makeRepo(commits), ['--filter=blob:none']));
   assert.equal(atlas.repo.partial, false);

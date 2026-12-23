@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import type { Atlas } from '../src/atlas.ts';
-import { cloneRepo, type FixtureCommit, makeRepo, tempFolder } from '../test/fixtures.ts';
+import { cloneRepo, type FixtureCommit, makeRepo, rawGit, tempFolder } from '../test/fixtures.ts';
 import { makeMap, nextFrames, openMap, runCli } from './helpers.ts';
 
 const zed = process.env.ZED_REPO;
@@ -61,6 +61,25 @@ test('the root panel says where to start, and the ranking changes with one click
   expect((await pathsOf(list(page, 'ranking'))).slice(0, 2)).toEqual(['a/x.ts', 'b/hub.ts']);
   await expect(panel(page)).toContainText('aproximação');
   expect(await arcs(page)).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test('the page shows one total of commits, even with commits that touch no file', async ({ page }) => {
+  const repo = makeRepo(commits);
+  rawGit(repo, ['commit', '-q', '--allow-empty', '-m', 'vazio']);
+  await openMap(page, makeMap(repo));
+  await expect(page.locator('#summary')).toContainText('commits: 2');
+  await expect(page.locator('#facts')).toContainText('2 commits');
+});
+
+test('the live folders are one click away', async ({ page }) => {
+  const problems = await openMap(page, makeMap(makeRepo(commits)));
+  await panel(page).getByText('Mais vivas').click();
+  expect(await pathsOf(list(page, 'folders'))).toEqual(['b']);
+  expect(await valuesOf(list(page, 'folders'))).toEqual(['1']);
+  await expect(panel(page)).toContainText('Commits desde 02/01/2024');
+  await panel(page).getByText('Mais linhas').click();
+  expect(await pathsOf(list(page, 'folders'))).toEqual(['a', 'b', 'c']);
   expect(problems).toEqual([]);
 });
 
@@ -201,7 +220,7 @@ test.describe('@zed', () => {
   test.skip(zed === undefined, 'defina ZED_REPO');
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  const git = (args: string[]) => execFileSync('git', ['-C', zed!, ...args], { encoding: 'utf8', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
+  const git = (args: string[]) => execFileSync('git', ['-C', zed!, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
 
   let atlas: Atlas;
   let url: string;
@@ -263,6 +282,26 @@ test.describe('@zed', () => {
     expect(await pathsOf(folders)).toEqual(biggest.slice(0, 3).map((node) => node.path));
     await expect(folders.first()).toContainText(`${format(biggest[0].lines)} linhas`);
     expect(problems).toEqual([]);
+  });
+
+  test('the live folders match git, in one click', async ({ page }) => {
+    await openMap(page, url);
+    await act(() => panel(page).getByText('Mais vivas').click());
+    const counts = new Map<string, number>();
+    const log = git(['log', '--no-merges', '--no-renames', '--name-only', '--format=%x01%at', 'HEAD', '--']);
+    for (const commit of log.split('\x01').slice(1)) {
+      const [date, ...files] = commit.split('\n').filter((line) => line !== '');
+      if (Number(date) < atlas.repo.recentSince) {
+        continue;
+      }
+      for (const folder of new Set(files.map((file) => file.split('/').slice(0, file.startsWith('crates/') ? 2 : 1).join('/')))) {
+        counts.set(folder, (counts.get(folder) ?? 0) + 1);
+      }
+    }
+    // O mapa só tem pastas que ainda existem.
+    const wanted = best([...counts].filter(([path]) => atlas.nodes[paths.indexOf(path)]?.dir));
+    expect(await pathsOf(list(page, 'folders'))).toEqual(wanted.map(([path]) => path));
+    expect(await valuesOf(list(page, 'folders'))).toEqual(wanted.map(([, value]) => format(value)));
   });
 
   test('8b: the ten most changed files, without lockfiles, match git', async ({ page }) => {

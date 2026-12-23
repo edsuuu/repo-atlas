@@ -8,7 +8,7 @@ const evil = '</script><script>alert(1)</script>';
 const atlas = buildAtlas({
   name: evil, head: 'abc', branch: 'main', root: '/repo', editor: 'vscode', since: null, share: false, deps: [],
   files: [{ path: `${evil}.js`, lines: 1, bytes: 1, lang: 'JavaScript', text: null }, { path: '<!--<script>.js', lines: 1, bytes: 1, lang: 'JavaScript', text: null }],
-  activity: { commits: 0, partial: false, error: null, authors: [], byPath: new Map() },
+  activity: { commits: 0, recentSince: 0, partial: false, error: null, authors: [], byPath: new Map() },
 });
 const viewer = 'const price = "$& $1 $`";';
 

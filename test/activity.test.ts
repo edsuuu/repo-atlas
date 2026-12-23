@@ -84,6 +84,12 @@ test('log.showRoot=false still counts the first commit', async () => {
   assert.equal(activity.byPath.get('a/y.ts')?.commits, 1);
 });
 
+test('recent counts the 30 days before HEAD', async () => {
+  const activity = await readActivity(makeRepo(threeCommits), null);
+  assert.equal(activity.recentSince, seconds('2024-01-31T10:00:00Z'));
+  assert.deepEqual(['', 'a', 'a/x.ts', 'a/y.ts', 'b'].map((path) => activity.byPath.get(path)?.recent), [2, 1, 1, 0, 1]);
+});
+
 test('since cuts history and marks partial', async () => {
   const activity = await readActivity(makeRepo(threeCommits), '2024-01-15');
   assert.equal(activity.commits, 2);

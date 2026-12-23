@@ -1,10 +1,11 @@
-import { editorUrl, type Grouped, importers, rankings, topFolders } from '../answers.ts';
+import { editorUrl, type Grouped, importers, liveFolders, rankings, topFolders } from '../answers.ts';
 import { MAX_ARCS } from '../arcs.ts';
 import type { Model } from '../model.ts';
 
 export type Panel = { show(node: number, groups: { out: Grouped; in: Grouped }): void };
 
 type Ranking = 'hubs' | 'hot' | 'big';
+type FolderOrder = 'lines' | 'live';
 type DepList = { section: HTMLElement; list: HTMLElement; rest: Grouped; total: number };
 
 const SHORT_LIST = 5;
@@ -14,6 +15,7 @@ const RANKINGS: [Ranking, label: string, hint: string][] = [
   ['hot', 'Mais alterados', 'Com mais commits'],
   ['big', 'Maiores', 'Com mais linhas'],
 ];
+const FOLDER_ORDERS: [FolderOrder, label: string][] = [['lines', 'Mais linhas'], ['live', 'Mais vivas']];
 const LANGS_WITH_DEPS = ['Rust', 'TypeScript', 'JavaScript', 'Python', 'Go', 'PHP'];
 
 const format = (value: number) => value.toLocaleString('pt-BR');
@@ -24,6 +26,7 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
   const ranked = rankings(model);
   const used = importers(model);
   let ranking: Ranking = 'hubs';
+  let folderOrder: FolderOrder = 'lines';
 
   function show(node: number, groups: { out: Grouped; in: Grouped }): void {
     const hadFocus = container.contains(document.activeElement);
@@ -49,18 +52,10 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
         return item(entry(node, nodes[node].name, format(values[ranking](node)), folder));
       }));
     };
-    const choice = element('fieldset', 'switch', element('legend', 'visually-hidden', 'Ordem dos arquivos'));
-    for (const [key, label] of RANKINGS) {
-      const radio = element('input', '');
-      radio.type = 'radio';
-      radio.name = 'ranking';
-      radio.checked = key === ranking;
-      radio.addEventListener('change', () => {
-        ranking = key;
-        fill();
-      });
-      choice.append(element('label', '', radio, label));
-    }
+    const choice = switchOf('Ordem dos arquivos', RANKINGS, ranking, (key) => {
+      ranking = key;
+      fill();
+    });
     fill();
 
     return [
@@ -73,15 +68,38 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
   }
 
   function folderSection(): HTMLElement {
-    const folders = topFolders(model).slice(0, TOP_FOLDERS);
     const list = element('ol', 'index');
+    const hint = element('p', 'panel-note');
     list.dataset.list = 'folders';
-    list.append(...folders.map((node) => {
-      const share = nodes[0].lines === 0 ? 0 : Math.round((nodes[node].lines / nodes[0].lines) * 100);
-      return item(entry(node, nodes[node].name, share === 0 ? '<1%' : `${share}%`, `${format(nodes[node].lines)} linhas`));
-    }));
-    const empty = folders.length === 0 ? [element('p', 'panel-note', 'Nenhuma pasta: todos os arquivos estão na raiz.')] : [];
-    return element('section', 'panel-section', element('h3', '', 'Pastas com mais linhas'), ...empty, list);
+    const fill = () => {
+      const isLive = folderOrder === 'live';
+      const folders = isLive ? liveFolders(model) : topFolders(model).slice(0, TOP_FOLDERS);
+      list.replaceChildren(...folders.map((node) => item(isLive ? entry(node, model.paths[node], format(nodes[node].recent)) : linesEntry(node))));
+      hint.textContent = folderHint(isLive, folders.length === 0);
+      hint.hidden = hint.textContent === '';
+    };
+    const choice = switchOf('Ordem das pastas', FOLDER_ORDERS, folderOrder, (key) => {
+      folderOrder = key;
+      fill();
+    });
+    fill();
+    return element('section', 'panel-section', element('h3', '', 'Pastas'), choice, hint, list);
+  }
+
+  function linesEntry(node: number): HTMLElement {
+    const share = nodes[0].lines === 0 ? 0 : Math.round((nodes[node].lines / nodes[0].lines) * 100);
+    return entry(node, nodes[node].name, share === 0 ? '<1%' : `${share}%`, `${format(nodes[node].lines)} linhas`);
+  }
+
+  function folderHint(isLive: boolean, isEmpty: boolean): string {
+    if (nodes[0].commits === 0 && isLive) {
+      return 'Este mapa não tem histórico de commits.';
+    }
+    if (isLive) {
+      const since = new Date(repo.recentSince * 1000).toLocaleDateString('pt-BR');
+      return isEmpty ? `Nenhuma pasta com commits desde ${since}.` : `Commits desde ${since} (30 dias)`;
+    }
+    return isEmpty ? 'Nenhuma pasta: todos os arquivos estão na raiz.' : '';
   }
 
   function emptyRanking(key: Ranking): string {
@@ -193,7 +211,7 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
     if (!repo.partial) {
       return [];
     }
-    return [element('p', 'panel-note', `Commits, datas e autores contam só os commits lidos (${format(repo.commits)}).`)];
+    return [element('p', 'panel-note', `Commits, datas e autores contam só os commits lidos (${format(nodes[0].commits)}).`)];
   }
 
   // Item clicável: seleciona o alvo e leva a câmera até ele.
@@ -209,6 +227,19 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
   }
 
   return { show };
+}
+
+function switchOf<Key extends string>(title: string, options: [Key, label: string, ...rest: string[]][], current: Key, choose: (key: Key) => void): HTMLElement {
+  const choice = element('fieldset', 'switch', element('legend', 'visually-hidden', title));
+  for (const [key, label] of options) {
+    const radio = element('input', '');
+    radio.type = 'radio';
+    radio.name = title;
+    radio.checked = key === current;
+    radio.addEventListener('change', () => choose(key));
+    choice.append(element('label', '', radio, label));
+  }
+  return choice;
 }
 
 function head(kicker: string, title: string, path = ''): HTMLElement {

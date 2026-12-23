@@ -56,6 +56,18 @@ export function topFolders(model: Model): number[] {
   return model.children[0].filter((node) => nodes[node].dir).sort((first, second) => nodes[second].lines - nodes[first].lines);
 }
 
+// Uma pasta com mais da metade do trabalho recente não responde nada ("crates"): entram as filhas no lugar dela.
+export function liveFolders(model: Model): number[] {
+  const { nodes } = model.atlas;
+  const subfolders = (node: number) => model.children[node].filter((child) => nodes[child].dir && nodes[child].recent > 0);
+  const byRecent = (folders: number[]) => largestFirst(model, new Map(folders.map((node) => [node, nodes[node].recent]))).map(([node]) => node);
+  let folders = byRecent(subfolders(0));
+  while (folders.length > 0 && nodes[folders[0]].recent * 2 > nodes[0].recent && subfolders(folders[0]).length > 0) {
+    folders = byRecent([...subfolders(folders[0]), ...folders.slice(1)]);
+  }
+  return folders.slice(0, TOP);
+}
+
 // O esquema do link vem só da lista: o atlas é dado, e um "javascript:" nele não pode virar link.
 export function editorUrl(repo: Atlas['repo'], path: string): string | null {
   if (repo.root === null || !['vscode', 'zed', 'cursor'].includes(repo.editor)) {

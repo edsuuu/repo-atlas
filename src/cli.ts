@@ -6,7 +6,7 @@ import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { type Atlas, buildAtlas, type Editor } from './atlas.ts';
 import { renderHtml } from './html.ts';
-import { readActivity } from './scan/activity.ts';
+import { isPastDate, readActivity } from './scan/activity.ts';
 import { findDeps } from './scan/deps.ts';
 import { listFiles } from './scan/files.ts';
 import { git, GitError } from './scan/git.ts';
@@ -105,6 +105,9 @@ async function scan({ folder, since, share, editor }: Options): Promise<Atlas> {
     throw new UsageError(`pasta não encontrada: ${folder}`);
   }
   assertRepository(folder);
+  if (since !== null && !isPastDate(folder, since)) {
+    throw new UsageError(`não entendi a data "${since}" em --since. Use uma data passada no formato do git: 2024-01-31 ou "6 months ago".`);
+  }
   const files = listFiles(folder);
   if (files.length === 0) {
     throw new UsageError(`nenhum arquivo versionado em ${folder}. Use git add e git commit antes de gerar o mapa.`);
