@@ -1,0 +1,26 @@
+name: Defeito
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Falha de segurança não vai aqui. Veja SECURITY.md. Tire da mensagem caminhos e nomes que não queira publicar.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      description: O comando usado e, se puder, um repositório pequeno ou público.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Sistema, navegador, versões do Node e do Git
+    validations:
+      required: true

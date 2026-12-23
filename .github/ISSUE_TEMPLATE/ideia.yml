@@ -1,0 +1,18 @@
+name: Ideia
+description: Algo que o mapa deveria fazer
+labels: [enhancement]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Que pergunta sobre um repositório você quer responder?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: Como você responde hoje
+  - type: textarea
+    id: idea
+    attributes:
+      label: O que você imaginou
