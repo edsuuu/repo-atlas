@@ -239,8 +239,9 @@ test.describe('@zed', () => {
     };
     for (const [key, x, z] of [['w', 0, -1], ['ArrowUp', 0, -1], ['s', 0, 1], ['ArrowDown', 0, 1], ['a', -1, 0], ['ArrowLeft', -1, 0], ['d', 1, 0], ['ArrowRight', 1, 0]] as const) {
       const moved = await press(key);
-      expect(Math.sign(Math.round(moved.x)), key).toBe(x);
-      expect(Math.sign(Math.round(moved.z)), key).toBe(z);
+      // Somar zero troca -0 por 0, que o toBe distingue.
+      expect(Math.sign(Math.round(moved.x)) + 0, key).toBe(x);
+      expect(Math.sign(Math.round(moved.z)) + 0, key).toBe(z);
     }
     expect((await press('q')).turn).toBeLessThan(-0.2);
     expect((await press('e')).turn).toBeGreaterThan(0.2);

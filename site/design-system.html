@@ -25,6 +25,7 @@ pre { margin: var(--s-3) 0 0; padding: var(--s-3); overflow-x: auto; border-left
 .state { display: grid; gap: var(--s-1); justify-items: start; }
 .state > small { color: var(--ink-2); font-size: var(--t-1); }
 .stack { max-width: 320px; }
+.sheet .results { width: auto; }
 .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; font: var(--t-1)/1.4 var(--font-mono); }
 .colors span { display: block; height: 40px; margin-bottom: var(--s-1); border: 1px solid var(--line-strong); background: var(--swatch); }
 .plan { position: relative; display: grid; grid-template-columns: 3fr 2fr; gap: 14px; padding: 14px; background: var(--ground-a); }
@@ -102,6 +103,16 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 &lt;div class="tip"&gt;crates/editor/src/editor.rs &lt;small&gt;2.710 commits&lt;/small&gt;&lt;/div&gt;
 &lt;div class="place" data-kind="regiao | bairro | arquivo"&gt;crates&lt;/div&gt;
 &lt;details class="cartouche" open&gt;&lt;summary&gt;…&lt;/summary&gt;&lt;div class="cartouche-body"&gt;…&lt;/div&gt;&lt;/details&gt;</pre>
+</section>
+
+<section>
+  <h2>Índice</h2>
+  <p>O painel é o índice remissivo do atlas: cabeça de página com fio duplo, nome, pontilhado e número. O fio cheio e o tracejado são os mesmos dos arcos no mapa: o que a seleção importa e quem a importa.</p>
+  <div class="sheets" data-sample="panel"></div>
+  <pre>&lt;div class="panel-head"&gt;&lt;p class="kicker"&gt;Pasta&lt;/p&gt;&lt;h2&gt;editor&lt;/h2&gt;&lt;/div&gt;
+&lt;section class="panel-section" data-side="in"&gt;&lt;h3&gt;&lt;span class="wire"&gt;&lt;/span&gt;É usado por&lt;span class="count"&gt;57&lt;/span&gt;&lt;/h3&gt;
+  &lt;ul class="index"&gt;&lt;li&gt;&lt;button class="entry" type="button"&gt;&lt;span class="entry-line"&gt;&lt;span class="entry-name"&gt;crates/vim/&lt;/span&gt;&lt;span class="entry-leader"&gt;&lt;/span&gt;&lt;span class="entry-value"&gt;93&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/section&gt;</pre>
 </section>
 
 <section>
@@ -191,6 +202,25 @@ transition: background-color var(--ui) var(--ui-ease);</pre>
   <dialog class="keys" open aria-label="Exemplo de teclas" style="position: static; margin: 0">
     <dl><dt><kbd>Enter</kbd></dt><dd>enquadrar a seleção</dd><dt><kbd>Esc</kbd></dt><dd>subir para a pasta de cima</dd></dl>
   </dialog>
+</template>
+
+<template id="panel">
+  <div class="panel-head"><p class="kicker">Pasta</p><h2>editor</h2><p class="panel-path">crates/editor</p></div>
+  <dl class="facts"><div><dt>Linhas</dt><dd>195.015</dd></div><div><dt>Commits</dt><dd>5.166</dd></div></dl>
+  <section class="panel-section" data-side="out">
+    <h3><span class="wire"></span>Depende de<span class="count">40</span></h3>
+    <ul class="index">
+      <li><button class="entry" type="button"><span class="entry-line"><span class="entry-name">normal</span><span class="entry-leader"></span><span class="entry-value">84</span></span></button></li>
+      <li><button class="entry" type="button" data-state="hover"><span class="entry-line"><span class="entry-name">mouse</span><span class="entry-leader"></span><span class="entry-value">71</span></span></button></li>
+      <li><button class="entry" type="button" data-state="focus"><span class="entry-line"><span class="entry-name">foco</span><span class="entry-leader"></span><span class="entry-value">53</span></span></button></li>
+      <li><button class="entry" type="button"><span class="entry-line"><span class="entry-name">um_nome_de_arquivo_bem_comprido_que_quebra_de_linha.rs</span><span class="entry-leader"></span><span class="entry-value">1</span></span><small>crates/um_crate_com_nome_longo/src</small></button></li>
+    </ul>
+    <button class="button" type="button">Mostrar todos (40)</button>
+  </section>
+  <section class="panel-section" data-side="in">
+    <h3><span class="wire"></span>É usado por<span class="count">0</span></h3>
+    <p class="panel-note">Ninguém de fora importa o que está aqui.</p>
+  </section>
 </template>
 
 <template id="map">

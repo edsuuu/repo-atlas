@@ -43,6 +43,7 @@ export function renderHtml(atlas: Atlas, viewerJs: string, css: string): string 
 <div id="tip" class="tip" hidden></div>
 <details id="legend" class="cartouche"><summary>Legenda</summary><div class="cartouche-body"></div></details>
 </main>
+<details id="panel" class="panel" open><summary>Índice</summary><div id="panel-body"><p class="panel-note">Montando o índice…</p></div></details>
 </div>
 <dialog id="help" class="keys" aria-labelledby="help-title">
 <h2 id="help-title">Teclas</h2>

@@ -1,4 +1,6 @@
 import type { Atlas } from '../atlas.ts';
+import { groupDeps } from './answers.ts';
+import { type Arcs, createArcs } from './arcs.ts';
 import { type CameraRig, createCamera } from './camera.ts';
 import { type City, createCity } from './city.ts';
 import { showTip, updateLabels } from './labels.ts';
@@ -7,11 +9,12 @@ import { buildModel, type Model } from './model.ts';
 import { buildingHeights, type ColorMode } from './scales.ts';
 import { createState, readHash, type State, writeHash } from './state.ts';
 import { renderLegend } from './ui/legend.ts';
+import { createPanel } from './ui/panel.ts';
 import { createTopbar } from './ui/topbar.ts';
 import { createTree } from './ui/tree.ts';
 
 type Theme = 'papel' | 'noite';
-type Stats = { instances: number; frameMs: number[]; heightRange: [min: number, max: number] };
+type Stats = { instances: number; arcs: number; frameMs: number[]; heightRange: [min: number, max: number] };
 
 declare global {
   interface Window {
@@ -39,15 +42,14 @@ const sidebar = find('#sidebar');
 const treeButton = find('#tree-toggle');
 const help = find<HTMLDialogElement>('#help');
 const tip = find('#tip');
-const narrow = matchMedia('(max-width: 899px)');
+// Abaixo desta largura o mapa divide a tela só com o índice: a árvore abre por cima e a cartela começa fechada.
+const roomy = matchMedia('(min-width: 1200px)');
 const state = createState(model);
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
 
 document.title = `${atlas.repo.name} · repo-atlas`;
 find('#title').textContent = atlas.repo.name;
 find('#summary').textContent = `arquivos: ${format(fileHeights.length)} · linhas: ${format(atlas.nodes[0].lines)} · commits: ${format(atlas.repo.commits)}`;
-// Com a árvore ao lado, a cartela aberta só não cobre a cidade a partir desta largura.
-legend.open = matchMedia('(min-width: 1200px)').matches;
 
 const notices: string[] = [];
 if (atlas.repo.partial) {
@@ -55,18 +57,23 @@ if (atlas.repo.partial) {
 }
 
 const heightRange = fileHeights.reduce<[number, number]>(([min, max], height) => [Math.min(min, height), Math.max(max, height)], [Infinity, 0]);
-window.repoAtlas = { model, rects, city: null, state, stats: { instances: 0, frameMs: [], heightRange } };
+window.repoAtlas = { model, rects, city: null, state, stats: { instances: 0, arcs: 0, frameMs: [], heightRange } };
 
 let theme: Theme = 'papel';
 let rig: CameraRig | null = null;
 let shownMode: ColorMode | null = null;
+let shownNode = -1;
+let arcs: Arcs | null = null;
 applyTheme(systemNight.matches ? 'noite' : 'papel');
 // Os painéis entram antes da cena: o tamanho do canvas já sai certo para o primeiro enquadramento.
-showSidebar(!narrow.matches);
+showSidebar(roomy.matches);
+// A cartela só começa aberta quando o mapa é largo o bastante para a cidade sair de baixo dela.
+legend.open = roomy.matches && canvas.clientWidth >= canvas.clientHeight * 1.3;
+const panel = createPanel(find('#panel-body'), model, go);
 createTopbar(model, state, go);
 createTree(find('#tree'), model, state, (node) => {
   go(node);
-  if (narrow.matches && !atlas.nodes[node].dir) {
+  if (!roomy.matches && !atlas.nodes[node].dir) {
     showSidebar(false);
     canvas.focus();
   }
@@ -75,6 +82,7 @@ try {
   const labels = find('#labels');
   const city = createCity(canvas, model, rects, heights, (camera) => updateLabels(labels, model, rects, camera, heights));
   rig = createCamera(city, canvas, rects);
+  arcs = createArcs(city, model, rects, heights);
   bindPointer(city);
   window.repoAtlas.city = city;
   window.repoAtlas.stats.instances = city.instances;
@@ -106,10 +114,17 @@ function applyTheme(next: Theme): void {
   document.documentElement.dataset.theme = next;
   themeButton.textContent = next === 'papel' ? 'Tema escuro' : 'Tema claro';
   window.repoAtlas.city?.repaint();
+  arcs?.repaint();
 }
 
 function showState(): void {
   window.repoAtlas.city?.highlight(state.selected === 0 ? -1 : state.selected);
+  if (shownNode !== state.selected) {
+    shownNode = state.selected;
+    const groups = groupDeps(model, shownNode);
+    panel.show(shownNode, groups);
+    window.repoAtlas.stats.arcs = arcs?.show(shownNode, groups) ?? 0;
+  }
   if (shownMode !== state.colorMode) {
     shownMode = state.colorMode;
     renderLegend(legendBody, model, shownMode);

@@ -67,7 +67,7 @@ test('the controls work with the keyboard alone', async ({ page }) => {
   await expect(page.locator('#city')).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#legend')).not.toHaveAttribute('open');
+  await expect(page.locator('#legend')).toHaveAttribute('open');
 });
 
 test.describe('@zed', () => {

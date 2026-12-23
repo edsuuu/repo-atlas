@@ -8,6 +8,7 @@ import type { Model } from './model.ts';
 import { type ColorMode, recencyStops, topLangs } from './scales.ts';
 
 export type City = {
+  scene: Scene;
   camera: PerspectiveCamera;
   controls: MapControls;
   instances: number;
@@ -26,7 +27,7 @@ const PIN_HEIGHT = 125;
 const PIN_SCALE = 0.007;
 const FIELD_OF_VIEW = 40;
 const HOME_DIRECTION = new Vector3(0, 0.82, 0.57).normalize();
-const HOME_ASPECT = 1.5;
+const HOME_ASPECT = 1.15;
 const HOME_DISTANCE = CITY_SIDE * 1.5;
 const HOME_TARGET = new Vector3(0, 0, 35);
 const LEGEND_SHIFT = 150;
@@ -175,7 +176,7 @@ export function createCity(
   new ResizeObserver(resize).observe(canvas);
   repaint();
 
-  return { camera, controls, instances: buildings.count, frameMs, pinHead: marker.head, setColorMode, repaint, pick, highlight, requestRender };
+  return { scene, camera, controls, instances: buildings.count, frameMs, pinHead: marker.head, setColorMode, repaint, pick, highlight, requestRender };
 }
 
 function createBoxes(count: number): InstancedMesh<BoxGeometry, MeshLambertMaterial> {

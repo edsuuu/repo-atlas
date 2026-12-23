@@ -14,6 +14,8 @@
   outline-offset: 2px;
 }
 
+.entry:focus-visible,
+.entry[data-state~="focus"],
 .tree-row:focus-visible,
 .tree-row[data-state~="focus"],
 .list-item:focus-visible,
@@ -414,4 +416,177 @@ kbd {
 
 .glyph[data-glyph="altura"]::after {
   height: 16px;
+}
+
+.panel > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--s-2) var(--s-4);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  font: 600 var(--t-1)/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.panel > summary:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Cabeça de página de atlas: fio duplo embaixo do nome do lugar. */
+.panel-head {
+  padding-bottom: var(--s-3);
+  border-bottom: 3px double var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font: 600 var(--t-4)/1.25 var(--font-mono);
+}
+
+.kicker,
+.panel-path {
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--t-1)/1.5 var(--font-mono);
+}
+
+.kicker {
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.panel-note {
+  margin: var(--s-2) 0 0;
+  color: var(--ink-2);
+  font-size: var(--t-1);
+}
+
+.panel-note code {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.panel-action {
+  margin: var(--s-3) 0 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-2) var(--s-4);
+  margin: var(--s-3) 0 0;
+  font-family: var(--font-mono);
+}
+
+.facts dt {
+  color: var(--ink-2);
+  font-size: var(--t-1);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: var(--t-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-section {
+  margin-top: var(--s-4);
+}
+
+.panel-section h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1);
+  padding-bottom: var(--s-1);
+  border-bottom: 1px solid var(--line-strong);
+  font-size: var(--t-2);
+}
+
+.panel-section .switch {
+  margin-top: var(--s-2);
+}
+
+.panel-section .switch label {
+  padding: 0 var(--s-2);
+  white-space: nowrap;
+}
+
+.panel-section > .button {
+  margin-top: var(--s-2);
+}
+
+.count {
+  margin-left: auto;
+  color: var(--ink-2);
+  font: var(--t-1)/1.4 var(--font-mono);
+}
+
+/* Amostra do arco que aparece no mapa: cheio para o que sai, tracejado para o que entra. */
+.wire {
+  width: 24px;
+  border-top: 3px solid var(--accent);
+}
+
+[data-side="in"] .wire {
+  border-top: 3px dashed var(--dep-in);
+}
+
+/* Índice remissivo: nome, pontilhado e número, como no fim de um atlas impresso. */
+.index {
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: var(--s-1);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--t-2)/1.4 var(--font-mono);
+  text-align: left;
+}
+
+button.entry {
+  cursor: pointer;
+}
+
+button.entry:hover,
+.entry[data-state~="hover"] {
+  background: var(--ground-b);
+}
+
+.entry-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.entry-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.entry-leader {
+  flex: 1 0 var(--s-4);
+  border-bottom: 2px dotted var(--line-strong);
+}
+
+.entry-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.entry small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-1);
+  overflow-wrap: anywhere;
 }
