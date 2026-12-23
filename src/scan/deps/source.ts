@@ -1,9 +1,12 @@
 import { posix } from 'node:path';
 import type { ScannedFile } from '../../atlas.ts';
 
+// Nenhum caminho de verdade chega perto. Sem o corte, um caminho enorme num manifesto é copiado a cada importação que passa por ele.
+export const MAX_PATH_LENGTH = 500;
+
 // A raiz do repositório é a pasta '', sem ponto nem barra sobrando.
 export function joinPath(...parts: string[]): string {
-  const path = posix.join(...parts).replace(/\/$/, '');
+  const path = posix.join(...parts.map((part) => part.slice(0, MAX_PATH_LENGTH))).replace(/\/$/, '');
   return path === '.' ? '' : path;
 }
 

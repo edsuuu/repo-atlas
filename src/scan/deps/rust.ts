@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 import type { ExtractorFactory } from '../deps.ts';
-import { byFolder, folderOf, joinPath, nearest } from './source.ts';
+import { byFolder, folderOf, joinPath, MAX_PATH_LENGTH, nearest } from './source.ts';
 
 // absolute: escrito com :: na frente, que é sempre nome de crate.
 // localName: o nome que o caminho ganha no arquivo quando vem de um use; null em use a::*.
@@ -21,9 +21,8 @@ const NOISE = new RegExp([
 ].map((part) => part.source).join('|'), 'gu');
 const PATH_HEAD = /(?:(?<![\w:>])(::)\s*|(?<![\w:$#]))([A-Za-z_]\w*)::\s*(?=[\w{*])/g;
 const PATH_TOKEN = /\s*(?:([A-Za-z_]\w*)(?:(::\s*(?=[\w{*]))|\s+as\s+(\w+))?|([{},*]))/y;
-// Limites contra texto hostil: nenhum módulo de verdade chega perto, e sem eles um caminho enorme custa o quadrado do tamanho.
-const MAX_DEPTH = 32;
-const MAX_PATH_LENGTH = 500;
+// Limite contra texto hostil: nenhum módulo de verdade chega perto, e sem ele um caminho enorme custa o quadrado do tamanho.
+const MAX_DEPTH = 16;
 const USE = /\buse\s[\w\s:{},*]*/g;
 const DEPENDENCY_TABLES = ['dependencies', 'dev-dependencies', 'build-dependencies'];
 const TARGET_TABLES = ['bin', 'test', 'example', 'bench'];
@@ -270,11 +269,11 @@ function readToml(text: string): Toml {
   for (const rawLine of text.split('\n')) {
     const line = rawLine.replace(/("[^"]*"|'[^']*')|#.*/g, '$1').trim();
     if (line.startsWith('[')) {
-      table = readKey(line.replace(/^\[+|\]+$/g, ''));
+      table = readKey(line);
       entries.push({ path: table, value: '' });
       continue;
     }
-    const pair = line.match(/^((?:"[^"]*"|'[^']*'|[\w.\- \t])+)=\s*(.+)$/);
+    const pair = line.match(/^((?:"[^"]*"|'[^']*'|[\w.\- \t])+)=\s*(\S.*)$/);
     if (pair === null) {
       continue;
     }
@@ -291,8 +290,9 @@ function readToml(text: string): Toml {
 }
 
 // Nenhuma chave que interessa tem mais de 5 partes; cortar na sexta barra o arquivo hostil sem confundir com elas.
+// O tamanho também é cortado: o nome da tabela é copiado para cada linha dela. Os colchetes de [tabela] ficam de fora.
 function readKey(key: string): string[] {
-  return (key.match(/"[^"]*"|'[^']*'|[^\s."']+/g) ?? []).slice(0, 6).map(unquote);
+  return (key.slice(0, MAX_PATH_LENGTH).match(/"[^"]*"|'[^']*'|[^\s."'[\]]+/g) ?? []).slice(0, 6).map(unquote);
 }
 
 function unquote(value: string): string {

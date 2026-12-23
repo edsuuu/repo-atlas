@@ -30,17 +30,18 @@ export const ecmaExtractor: ExtractorFactory = ({ files, has }) => {
   const resolveModule = (base: string): string | undefined => {
     const extension = posix.extname(base);
     const stem = base.slice(0, base.length - extension.length);
+    const folder = base === '' ? '' : `${base}/`;
     const swapped = Object.hasOwn(SOURCES_BY_OUTPUT, extension) ? SOURCES_BY_OUTPUT[extension] : [];
     return [
       base,
       ...swapped.map((source) => stem + source),
       ...EXTENSIONS.map((added) => base + added),
-      ...EXTENSIONS.map((added) => joinPath(base, `index${added}`)),
+      ...EXTENSIONS.map((added) => `${folder}index${added}`),
     ].find(has);
   };
 
-  const resolveAlias = (path: string, specifier: string): string | undefined => {
-    const alias = nearest(aliases, path)?.find(({ before, after }) => (after === null
+  const resolveAlias = (known: Alias[], specifier: string): string | undefined => {
+    const alias = known.find(({ before, after }) => (after === null
       ? specifier === before
       : specifier.length >= before.length + after.length && specifier.startsWith(before) && specifier.endsWith(after)));
     if (alias === undefined) {
@@ -50,11 +51,11 @@ export const ecmaExtractor: ExtractorFactory = ({ files, has }) => {
     return firstResolved(alias.targets.map((target) => joinPath(target.replace('*', () => matched))));
   };
 
-  const resolvePackage = (path: string, specifier: string): string | undefined => {
+  const resolvePackage = (dependencies: Set<string> | undefined, specifier: string): string | undefined => {
     const parts = specifier.split('/');
     const name = parts.splice(0, specifier.startsWith('@') ? 2 : 1).join('/');
     const target = packageByName.get(name);
-    if (target === undefined || target === 'repetido' || !nearest(packages, path)?.dependencies.has(name)) {
+    if (target === undefined || target === 'repetido' || !dependencies?.has(name)) {
       return undefined;
     }
     const inside = parts.length === 0 ? [...target.entries, 'src/index', 'index'] : [parts.join('/'), `src/${parts.join('/')}`];
@@ -65,11 +66,13 @@ export const ecmaExtractor: ExtractorFactory = ({ files, has }) => {
 
   return (path, text) => {
     const { code, strings } = splitStrings(text, TOKENS);
-    return [...code.matchAll(IMPORT)].flatMap(([, fromIndex, callIndex]) => {
-      const specifier = strings[Number(fromIndex ?? callIndex)];
+    const known = nearest(aliases, path) ?? [];
+    const dependencies = nearest(packages, path)?.dependencies;
+    const specifiers = new Set([...code.matchAll(IMPORT)].map(([, fromIndex, callIndex]) => strings[Number(fromIndex ?? callIndex)]));
+    return [...specifiers].flatMap((specifier) => {
       const target = /^\.\.?(\/|$)/.test(specifier)
         ? resolveModule(joinPath(folderOf(path), specifier))
-        : resolveAlias(path, specifier) ?? resolvePackage(path, specifier);
+        : resolveAlias(known, specifier) ?? resolvePackage(dependencies, specifier);
       return target ?? [];
     });
   };

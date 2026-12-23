@@ -131,6 +131,7 @@ test('hostile text and manifests neither crash nor hang', { timeout: 60_000 }, (
   const pieces = ['/*', '`', '"\\', "'\\\"", '"""', 'r#"', '<<<A\n', 'use crate::{', 'crate::', 'mod a {', 'import (', '::{', 'use ', 'from ', 'import ',
     'use a::b as ', 'pub(in ', "'\\u{", "'\\", '=/[', '[/]', 'import (\n', 'from a import (\n', '"\\"'];
   const manyNames = Array.from({ length: 50_000 }, (_, index) => `x${index}`).join(',');
+  const longPath = 'a/'.repeat(size / 4);
   const texts = [
     ...pieces.map((piece) => piece.repeat(Math.ceil(size / piece.length))),
     // Um \r depois da barra invertida impede o texto entre aspas de fechar no fim da linha.
@@ -155,12 +156,39 @@ test('hostile text and manifests neither crash nor hang', { timeout: 60_000 }, (
     source('fundo/Cargo.toml', `[${'a.'.repeat(size / 2)}b]\n${'b=1\n'.repeat(size / 4)}`),
     source('muitas/Cargo.toml', `[dependencies]\n${manyNames.replaceAll(',', '={path="b"}\n')}`),
     source('aspas/package.json', '"\\'.repeat(size / 2)),
+    source('colchetes/Cargo.toml', `[${']'.repeat(size)}x`),
+    // O \r no meio impede o valor de chegar ao fim da linha.
+    source('espacos/Cargo.toml', `a=${' '.repeat(size)}x\ry`),
+    source('tabela/Cargo.toml', `[${'a'.repeat(size / 2)}]\n${'b=1\n'.repeat(size / 8)}`),
+    source('chave/Cargo.toml', `[dependencies]\n${'a'.repeat(size / 2)}={${'b=1,'.repeat(size / 8)}}`),
+    source('herdada/Cargo.toml', `[workspace.dependencies]\nx={path="${longPath}"}\n[dependencies]\n${'x.workspace=true\n'.repeat(size / 34)}`),
+    source('base/tsconfig.json', JSON.stringify({
+      compilerOptions: { baseUrl: longPath, paths: Object.fromEntries(manyNames.split(',').slice(0, size / 24).map((name) => [name, ['b']])) },
+    })),
+  ];
+  // Um caminho enorme no manifesto, usado por cada importação do arquivo ao lado.
+  const imports = manyNames.split(',').slice(0, size / 20);
+  const pairs = [
+    [
+      source('tsconfig.json', JSON.stringify({ compilerOptions: { paths: { '*': [longPath] } } })),
+      source('src/x.ts', imports.map((name) => `import "${name}";`).join('')),
+    ],
+    [
+      source('package.json', JSON.stringify({ name: 'x', main: longPath, dependencies: { x: '1' } })),
+      source('src/x.ts', 'import "x";'.repeat(size / 11)),
+    ],
+    [
+      source('composer.json', JSON.stringify({ autoload: { 'psr-4': { '': longPath } } })),
+      { ...source('src/x.php', imports.map((name) => `use ${name};`).join('')), lang: 'PHP' },
+    ],
   ];
 
   const slow: string[] = [];
-  for (const file of [...manifests, ...sources]) {
+  const cases = [...manifests.map((file) => [file]), ...sources.map((file) => [...manifests.slice(0, 5), file]), ...pairs];
+  for (const files of cases) {
+    const file = files.at(-1)!;
     const start = performance.now();
-    assert.deepEqual(findDeps(file.path.includes('src/') ? [...manifests.slice(0, 5), file] : [file]), []);
+    assert.deepEqual(findDeps(files), []);
     const elapsed = performance.now() - start;
     if (elapsed > 3000) {
       slow.push(`${file.path} (${file.text!.slice(0, 20)}…): ${Math.round(elapsed)} ms`);
