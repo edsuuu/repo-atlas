@@ -45,7 +45,11 @@ Regravados depois da revisão. Abri os seis prints e 26 quadros do vídeo, um po
 
 ### Não testado
 
-Firefox, Safari, leitor de tela, toque de verdade, Linux, Windows e o CI e o Pages no GitHub. O endereço `https://github.com/edsuuu/repostroll` depende de o dono renomear e publicar o repositório.
+Firefox, Safari, leitor de tela, toque de verdade, Windows e uso manual no Linux.
+
+### Publicação
+
+Em 23/12/2026 o repositório passou a se chamar `repostroll` no GitHub. No commit `dc90b0e`, o CI (Ubuntu, Chromium) passou com 95 testes de unidade e 45 de navegador, e o Pages publicou. A página em `https://edsuuu.github.io/repostroll/` respondeu 200 a 1440 e 375 px, com prints, vídeo e links carregando e sem erro no console. O endereço antigo do repositório redireciona; o da página antiga responde 404.
 
 # Histórico: validação da v1
 

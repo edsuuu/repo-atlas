@@ -52,7 +52,7 @@ O plano não previa que a coluna do painel apertasse o mapa a ponto de quebrar o
 ## Validação final de 23/12/2026: dois pontos corrigidos
 
 - **`GIT_ALLOW_PROTOCOL` vazio em todo comando Git.** A proteção contra remoto hostil dependia só de `GIT_NO_LAZY_FETCH`, que um Git antigo ignora. A alternativa era conferir a versão e recusar a antiga; ficou a variável porque fecha o caminho em vez de confiar no número da versão, e a ferramenta não precisa de transporte nenhum.
-- **Pages em dois jobs, `build` e `deploy`,** pela regra do programa. O fluxo ainda não rodou no GitHub.
+- **Pages em dois jobs, `build` e `deploy`,** pela regra do programa.
 
 ## Troca de nome e de direção visual, 23/12/2026
 
