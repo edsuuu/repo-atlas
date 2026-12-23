@@ -3,44 +3,50 @@ import type { ExtractorFactory } from '../deps.ts';
 import { byFolder, folderOf, joinPath, nearest } from './source.ts';
 
 // absolute: escrito com :: na frente, que é sempre nome de crate.
-type RustPath = { head: string; names: string[]; absolute: boolean };
+// localName: o nome que o caminho ganha no arquivo quando vem de um use; null em use a::*.
+type RustPath = { head: string; names: string[]; absolute: boolean; localName: string | null };
 type TomlEntry = { path: string[]; value: string };
-type Crate = { folder: string; entries: TomlEntry[]; lib: string | null; roots: string[]; ownName: string };
+type Toml = { entries: TomlEntry[]; values: Map<string, string> };
+type Crate = { folder: string; toml: Toml; lib: string | null; roots: string[]; ownName: string };
 
 const NOISE = new RegExp([
   /\/\/[^\n]*/,
   /(?<!\w)[bc]?r(#*)"[\s\S]*?(?:"\1|$)/,
   /"[^"\\]*(?:\\[\s\S][^"\\]*)*(?:"|\\?$)/,
-  /'(?:[^'\\\n]|\\(?:u\{[^}\n]*\}|x..|.))'/,
+  /'(?:[^'\\\n]|\\(?:u\{\w{1,12}\}|x..|.))'/,
   // pub(in crate::a) é visibilidade, não dependência.
-  /\bpub\s*\(\s*in\b[^)]*\)/,
+  /\bpub\s*\(\s*in\b[^()]*\)/,
   // Comentário de bloco pode ter outro dentro: quem acha o fim é splitNoise.
   /\/\*/,
 ].map((part) => part.source).join('|'), 'gu');
 const PATH_HEAD = /(?:(?<![\w:>])(::)\s*|(?<![\w:$#]))([A-Za-z_]\w*)::\s*(?=[\w{*])/g;
-const PATH_TOKEN = /\s*(?:([A-Za-z_]\w*)(?:(::\s*(?=[\w{*]))|\s+as\s+\w+)?|([{},*]))/y;
-// Limite contra texto hostil: nenhum módulo de verdade chega perto, e sem ele a::a::a::… custa memória ao quadrado.
+const PATH_TOKEN = /\s*(?:([A-Za-z_]\w*)(?:(::\s*(?=[\w{*]))|\s+as\s+(\w+))?|([{},*]))/y;
+// Limites contra texto hostil: nenhum módulo de verdade chega perto, e sem eles um caminho enorme custa o quadrado do tamanho.
 const MAX_DEPTH = 32;
+const MAX_PATH_LENGTH = 1000;
+const USE = /\buse\s[\w\s:{},*]*/g;
 const DEPENDENCY_TABLES = ['dependencies', 'dev-dependencies', 'build-dependencies'];
 const TARGET_TABLES = ['bin', 'test', 'example', 'bench'];
 const TARGET_FOLDERS = ['src/bin', 'tests', 'examples', 'benches'];
 
 export const rustExtractor: ExtractorFactory = ({ files, has }) => {
-  const manifests = byFolder(files, ['Cargo.toml'], (text, folder) => ({ folder, entries: readToml(text) }));
-  const workspaces = new Map([...manifests].filter(([, { entries }]) => entries.some(({ path }) => path[0] === 'workspace')));
-  const crates = new Map([...manifests].map(([folder, { entries }]) => [folder, readCrate(folder, entries, has)]));
+  const manifests = byFolder(files, ['Cargo.toml'], (text, folder) => ({ folder, toml: readToml(text) }));
+  const workspaces = new Map([...manifests].filter(([, { toml }]) => toml.entries.some(({ path }) => path[0] === 'workspace')));
+  const crates = new Map([...manifests].map(([folder, { toml }]) => [folder, readCrate(folder, toml, has)]));
   const dependencies = new Map([...crates.values()].map((crate) => [crate, readDependencies(crate, crates, workspaces)]));
 
-  // Do caminho mais longo ao mais curto: o fim de a::b::Item costuma ser um item, não um módulo.
+  // Vale o caminho mais longo que existe: o fim de a::b::Item costuma ser um item, não um módulo.
   const resolveModule = (folder: string, names: string[]): string | undefined => {
-    for (let length = names.length; length > 0; length -= 1) {
-      const base = joinPath(folder, ...names.slice(0, length));
-      const found = [`${base}.rs`, `${base}/mod.rs`].find(has);
-      if (found !== undefined) {
-        return found;
+    let base = folder;
+    let deepest: string | undefined;
+    for (const name of names) {
+      base = base === '' ? name : `${base}/${name}`;
+      if (base.length > MAX_PATH_LENGTH) {
+        break;
       }
+      deepest = [`${base}.rs`, `${base}/mod.rs`].find(has) ?? deepest;
     }
-    return undefined;
+    return deepest;
   };
 
   return (path, text) => {
@@ -52,7 +58,12 @@ export const rustExtractor: ExtractorFactory = ({ files, has }) => {
     const children = path === root || posix.basename(path) === 'mod.rs' ? folderOf(path) : path.replace(/\.rs$/, '');
     const { code, strings } = splitNoise(text);
     const { outer, inner } = splitInlineModules(code);
-    const declared = new Set([...code.matchAll(/\bmod\s+(\w+)\s*[;{]/g)].map(([, name]) => name));
+    const [outerUses, innerUses] = [outer, inner].map((part) => readPaths((part.match(USE) ?? []).join(';')));
+    const declared = new Set<string | null>([...code.matchAll(/\bmod\s+(\w+)\s*[;{]/g)].map(([, name]) => name));
+    // Depois de use std::fs, fs:: não é mais o crate fs. Só use fs::{self} mantém o nome no próprio crate.
+    // ponytail: vale para o arquivo inteiro, mesmo com o use dentro de uma função ou de mod tests; falta aresta, não sobra.
+    const imported = [...outerUses, ...innerUses].filter(({ head, names, localName }) => names.length > 0 || localName !== head);
+    const taken = new Set([...declared, ...imported.map(({ localName }) => localName)]);
 
     const resolveSuper = (names: string[]): string | undefined => {
       const extraLevels = names.findIndex((name) => name !== 'super');
@@ -62,7 +73,7 @@ export const rustExtractor: ExtractorFactory = ({ files, has }) => {
       return path === root ? undefined : resolveModule(folder, names.slice(levels)) ?? parent;
     };
 
-    const resolvePath = ({ head, names, absolute }: RustPath): string | undefined => {
+    const resolvePath = ({ head, names, absolute }: RustPath, localNames: Set<string | null>): string | undefined => {
       if (head === 'crate') {
         return root === null ? undefined : resolveModule(folderOf(root), names) ?? root;
       }
@@ -73,20 +84,23 @@ export const rustExtractor: ExtractorFactory = ({ files, has }) => {
         return resolveSuper(names);
       }
       const isOwnLib = head === crate.ownName && root !== crate.lib;
-      const lib = declared.has(head) && !absolute ? undefined : dependencies.get(crate)?.get(head) ?? (isOwnLib ? crate.lib : null);
+      const lib = localNames.has(head) && !absolute ? undefined : dependencies.get(crate)?.get(head) ?? (isOwnLib ? crate.lib : null);
       return lib ? resolveModule(folderOf(lib), names) ?? lib : undefined;
     };
 
     // Em texto entre aspas só vale nome de outro crate: #[serde(default = "util::serde::default_true")] e nomes de ação.
     // ponytail: dentro de mod x { … } todo super:: e self:: é ignorado, até o raro super::super::x que sairia do arquivo.
+    const isNotRelative = ({ head }: RustPath): boolean => !['self', 'super'].includes(head);
+    const uses = [...outerUses, ...innerUses.filter(isNotRelative)];
     const paths = [
-      ...readPaths(outer),
-      ...readPaths(inner).filter(({ head }) => !['self', 'super'].includes(head)),
+      ...readPaths(outer.replace(USE, ';')),
+      ...readPaths(inner.replace(USE, ';')).filter(isNotRelative),
       ...readPaths(strings).filter(({ head }) => !['self', 'super', 'crate'].includes(head)),
     ];
     return [
       ...[...outer.matchAll(/\bmod\s+(\w+)\s*;/g)].map(([, name]) => resolveModule(children, [name])),
-      ...paths.map(resolvePath),
+      ...uses.map((path) => resolvePath(path, declared)),
+      ...paths.map((path) => resolvePath(path, taken)),
     ].filter((target) => target !== undefined);
   };
 };
@@ -146,14 +160,16 @@ function readPaths(code: string): RustPath[] {
     let end = PATH_HEAD.lastIndex;
     PATH_TOKEN.lastIndex = end;
     for (let token = PATH_TOKEN.exec(code); token !== null; token = PATH_TOKEN.exec(code)) {
-      const [, name, continues, mark] = token;
+      const [, name, continues, alias, mark] = token;
       const closesPath = mark === '*' || (name !== undefined && continues === undefined);
       if ([',', '}'].includes(mark) && groups.length === 0) {
         break;
       }
       end = PATH_TOKEN.lastIndex;
       if (closesPath) {
-        paths.push({ head, absolute, names: mark === '*' || name === 'self' ? names : [...names, name] });
+        const target = mark === '*' || name === 'self' ? names : [...names, name];
+        const localName = mark === '*' ? null : alias ?? target.at(-1) ?? head;
+        paths.push({ head, absolute, names: target, localName });
       } else if (name !== undefined && names.length < MAX_DEPTH) {
         names.push(name);
       } else if (mark === '{') {
@@ -173,17 +189,18 @@ function readPaths(code: string): RustPath[] {
   return paths;
 }
 
-function readCrate(folder: string, entries: TomlEntry[], has: (path: string) => boolean): Crate {
-  const declaredLib = valueOf(entries, ['lib', 'path']);
+function readCrate(folder: string, toml: Toml, has: (path: string) => boolean): Crate {
+  const declaredLib = valueOf(toml, ['lib', 'path']);
   const libPath = joinPath(folder, declaredLib ?? 'src/lib.rs');
   const lib = has(libPath) ? libPath : null;
-  const declaredRoots = entries
+  const declaredRoots = toml.entries
     .filter(({ path }) => path.length === 2 && TARGET_TABLES.includes(path[0]) && path[1] === 'path')
-    .map(({ value }) => joinPath(folder, value));
-  const ownName = valueOf(entries, ['lib', 'name']) ?? valueOf(entries, ['package', 'name']) ?? '';
+    .map(({ value }) => joinPath(folder, value))
+    .filter(has);
+  const ownName = valueOf(toml, ['lib', 'name']) ?? valueOf(toml, ['package', 'name']) ?? '';
   return {
     folder,
-    entries,
+    toml,
     lib,
     roots: [lib ?? [], joinPath(folder, 'src/main.rs'), joinPath(folder, 'build.rs'), declaredRoots].flat(),
     ownName: ownName.replaceAll('-', '_'),
@@ -209,22 +226,22 @@ function rootOf(path: string, crate: Crate, has: (path: string) => boolean): str
 }
 
 // Só vale dependência com pasta declarada: um crate do repositório com o nome de uma dependência externa não conta.
-function readDependencies(crate: Crate, crates: Map<string, Crate>, workspaces: Map<string, { folder: string; entries: TomlEntry[] }>): Map<string, string> {
+function readDependencies(crate: Crate, crates: Map<string, Crate>, workspaces: Map<string, { folder: string; toml: Toml }>): Map<string, string> {
   const libs = new Map<string, string>();
   const workspace = nearest(workspaces, joinPath(crate.folder, 'Cargo.toml'));
-  const declare = (table: string[], entries: TomlEntry[], folder: string): void => {
-    const path = valueOf(entries, [...table, 'path']);
+  const declare = (table: string[], toml: Toml, folder: string): void => {
+    const path = valueOf(toml, [...table, 'path']);
     const target = path === undefined ? undefined : crates.get(joinPath(folder, path));
     if (target === undefined || target.lib === null) {
       return;
     }
     const key = table[table.length - 1].replaceAll('-', '_');
-    const isRenamed = valueOf(entries, [...table, 'package']) !== undefined;
-    const libName = valueOf(target.entries, ['lib', 'name']);
+    const isRenamed = valueOf(toml, [...table, 'package']) !== undefined;
+    const libName = valueOf(target.toml, ['lib', 'name']);
     libs.set(isRenamed ? key : libName?.replaceAll('-', '_') ?? key, target.lib);
   };
 
-  for (const { path, value } of crate.entries) {
+  for (const { path, value } of crate.toml.entries) {
     const table = path.slice(0, -1);
     const isDependency = DEPENDENCY_TABLES.includes(table[table.length - 2]) && (table.length === 2 || (table.length === 4 && table[0] === 'target'));
     if (!isDependency) {
@@ -232,22 +249,22 @@ function readDependencies(crate: Crate, crates: Map<string, Crate>, workspaces: 
     }
     const attribute = path[path.length - 1];
     if (attribute === 'path') {
-      declare(table, crate.entries, crate.folder);
+      declare(table, crate.toml, crate.folder);
     }
     if (attribute === 'workspace' && value === 'true' && workspace !== undefined) {
-      declare(['workspace', 'dependencies', table[table.length - 1]], workspace.entries, workspace.folder);
+      declare(['workspace', 'dependencies', table[table.length - 1]], workspace.toml, workspace.folder);
     }
   }
   return libs;
 }
 
-function valueOf(entries: TomlEntry[], path: string[]): string | undefined {
-  return entries.find((entry) => entry.path.length === path.length && entry.path.every((part, index) => part === path[index]))?.value;
+function valueOf(toml: Toml, path: string[]): string | undefined {
+  return toml.values.get(path.join('\n'));
 }
 
 // ponytail: lê linha a linha, sem analisador de TOML; atributo que não está na linha da dependência nem em tabela própria
 // não é visto. Trocar por um analisador se a precisão virar queixa.
-function readToml(text: string): TomlEntry[] {
+function readToml(text: string): Toml {
   const entries: TomlEntry[] = [];
   let table: string[] = [];
   for (const rawLine of text.split('\n')) {
@@ -264,16 +281,18 @@ function readToml(text: string): TomlEntry[] {
     const path = [...table, ...readKey(pair[1])];
     entries.push({ path, value: unquote(pair[2]) });
     if (pair[2].startsWith('{')) {
-      for (const [, key, value] of pair[2].matchAll(/([\w-]+)\s*=\s*("[^"]*"|'[^']*'|\w+)/g)) {
+      for (const [, key, value] of pair[2].matchAll(/(?<![\w-])([\w-]+)\s*=\s*("[^"]*"|'[^']*'|\w+)/g)) {
         entries.push({ path: [...path, key], value: unquote(value) });
       }
     }
   }
-  return entries;
+  // Do fim para o começo: em chave repetida vale a primeira.
+  return { entries, values: new Map(entries.toReversed().map(({ path, value }) => [path.join('\n'), value])) };
 }
 
+// Nenhuma chave que interessa tem mais de 5 partes; cortar na sexta barra o arquivo hostil sem confundir com elas.
 function readKey(key: string): string[] {
-  return (key.match(/"[^"]*"|'[^']*'|[^\s."']+/g) ?? []).map(unquote);
+  return (key.match(/"[^"]*"|'[^']*'|[^\s."']+/g) ?? []).slice(0, 6).map(unquote);
 }
 
 function unquote(value: string): string {

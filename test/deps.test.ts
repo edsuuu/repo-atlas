@@ -45,6 +45,9 @@ const expectedByLanguage: Record<string, string[]> = {
     'app/src/raiz.rs > app/src/pasta/fundo.rs',
     'app/src/raiz.rs > util/src/lib.rs',
     'app/tests/comum/mod.rs > app/src/lib.rs',
+    'app/tests/fs_do_crate.rs > fs/src/lib.rs',
+    'app/tests/fs_renomeado.rs > fs/src/lib.rs',
+    'app/tests/fs_vira_apelido.rs > renomeado/src/lib.rs',
     'app/tests/it.rs > app/src/irmao.rs',
     'app/tests/it.rs > app/tests/comum/mod.rs',
     'core/src/core.rs > core/src/mod_x.rs',
@@ -123,10 +126,22 @@ test('files without text are skipped but can be targets', () => {
   assert.deepEqual(asLines(findDeps(files)), ['a.ts > grande.ts']);
 });
 
-test('hostile text and manifests neither crash nor hang', { timeout: 20_000 }, () => {
+test('hostile text and manifests neither crash nor hang', { timeout: 60_000 }, () => {
   const size = 300_000;
-  const texts = ['/*', '`', '"\\', "'\\\"", '"""', 'r#"', '<<<A\n', 'use crate::{', 'crate::', 'mod a {', 'import (', '::{', 'use ', 'from ', 'import ']
-    .map((piece) => piece.repeat(Math.ceil(size / piece.length)));
+  const pieces = ['/*', '`', '"\\', "'\\\"", '"""', 'r#"', '<<<A\n', 'use crate::{', 'crate::', 'mod a {', 'import (', '::{', 'use ', 'from ', 'import ',
+    'use a::b as ', 'pub(in ', "'\\u{", "'\\", '=/[', '[/]', 'import (\n', 'from a import (\n', '"\\"'];
+  const manyNames = Array.from({ length: 50_000 }, (_, index) => `x${index}`).join(',');
+  const texts = [
+    ...pieces.map((piece) => piece.repeat(Math.ceil(size / piece.length))),
+    // Um \r depois da barra invertida impede o texto entre aspas de fechar no fim da linha.
+    ...['"\\', '=/['].map((piece) => `${piece.repeat(size / 2)}\\\r`),
+    ...['from', 'import', 'use', 'from a', 'use a::'].map((start) => `${start}${' '.repeat(size)}x`),
+    `from ${'a.'.repeat(size / 2)}b import ${manyNames}`,
+    `from ${'.'.repeat(size)} import ${manyNames}`,
+    `use self::${'a'.repeat(size)}::{${manyNames}}`,
+    `use self::${`${'a'.repeat(100)}::`.repeat(40)}{${manyNames}}`,
+    `use A${'a'.repeat(size)}\\{${manyNames}}`,
+  ];
   const languages = { rs: 'Rust', ts: 'TypeScript', py: 'Python', go: 'Go', php: 'PHP' };
   const sources = Object.entries(languages).flatMap(([extension, lang]) =>
     texts.map((text, index) => ({ ...source(`src/x${index}.${extension}`, text), lang })));
@@ -134,10 +149,24 @@ test('hostile text and manifests neither crash nor hang', { timeout: 20_000 }, (
     source('Cargo.toml', '[package\nname = \n= "x"\n[dependencies]\nx = { path = 1 }\n[lib]\npath = "../../fora.rs"\n'),
     source('package.json', '{"name": 1, "main": [], "dependencies": ["constructor"]}'),
     source('tsconfig.json', '{"compilerOptions": {"baseUrl": 3, "paths": {"*": "x", "a*": [1], "__proto__": null}}}'),
-    source('composer.json', '{"autoload": {"psr-4": {"": 1, "A\\\\": [null]}}, "autoload-dev": []}'),
-    source('go.mod', 'module'),
+    source('composer.json', '{"autoload": {"psr-4": {"": 1, "A": "x", "A\\\\": [null]}}, "autoload-dev": []}'),
+    source('go.mod', 'module m'),
+    source('palavra/Cargo.toml', `x = {${'a'.repeat(size)}`),
+    source('fundo/Cargo.toml', `[${'a.'.repeat(size / 2)}b]\n${'b=1\n'.repeat(size / 4)}`),
+    source('muitas/Cargo.toml', `[dependencies]\n${manyNames.replaceAll(',', '={path="b"}\n')}`),
+    source('aspas/package.json', '"\\'.repeat(size / 2)),
   ];
-  assert.deepEqual(findDeps([...manifests, ...sources]), []);
+
+  const slow: string[] = [];
+  for (const file of [...manifests, ...sources]) {
+    const start = performance.now();
+    assert.deepEqual(findDeps(file.path.includes('src/') ? [...manifests.slice(0, 5), file] : [file]), []);
+    const elapsed = performance.now() - start;
+    if (elapsed > 3000) {
+      slow.push(`${file.path} (${file.text!.slice(0, 20)}…): ${Math.round(elapsed)} ms`);
+    }
+  }
+  assert.deepEqual(slow, []);
 });
 
 test('@zed edges between crates match cargo metadata', { skip: skipZed }, () => {
@@ -167,6 +196,7 @@ test('@zed edges between crates match cargo metadata', { skip: skipZed }, () => 
 
   assert.ok(found.has('crates/editor > crates/project'));
   assert.ok(found.has('crates/vim > crates/editor'));
+  assert.ok(!found.has('crates/remote > crates/fs'), 'crates/remote só usa smol::fs');
   if (rawGit(repo, ['rev-parse', 'HEAD'], { GIT_NO_LAZY_FETCH: '1' }).startsWith('3c13985')) {
     assert.equal(folders.length, 247);
     assert.equal(pairs.size, 2282);
