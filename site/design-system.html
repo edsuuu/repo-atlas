@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="site.css">
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: var(--t-3)/1.5 var(--font-ui); }
@@ -113,6 +114,21 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 &lt;section class="panel-section" data-side="in"&gt;&lt;h3&gt;&lt;span class="wire"&gt;&lt;/span&gt;É usado por&lt;span class="count"&gt;57&lt;/span&gt;&lt;/h3&gt;
   &lt;ul class="index"&gt;&lt;li&gt;&lt;button class="entry" type="button"&gt;&lt;span class="entry-line"&gt;&lt;span class="entry-name"&gt;crates/vim/&lt;/span&gt;&lt;span class="entry-leader"&gt;&lt;/span&gt;&lt;span class="entry-value"&gt;93&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;&lt;/ul&gt;
 &lt;/section&gt;</pre>
+</section>
+
+<section>
+  <h2>Página</h2>
+  <p>A página pública usa <code>site.css</code>: título em Besley, a moldura de folha de atlas em volta do mapa e o índice de lugares, que é o mesmo item do painel.</p>
+  <p class="display">Cada pasta é um bairro.</p>
+  <h3>Moldura</h3>
+  <div class="neatline" style="max-width: 420px"><p style="margin: 0; padding: var(--s-4)">O mapa fica aqui dentro.</p></div>
+  <h3>Índice de lugares</h3>
+  <ul class="gazetteer" style="max-width: 640px">
+    <li><a class="entry" href="#replay"><span class="entry-line"><span class="entry-name">normal</span><span class="entry-leader"></span><span class="entry-value">195.015</span></span><small>linhas</small></a></li>
+    <li><a class="entry" href="#replay" data-state="focus"><span class="entry-line"><span class="entry-name">foco</span><span class="entry-leader"></span><span class="entry-value">2.710</span></span><small>commits</small></a></li>
+  </ul>
+  <pre>&lt;div class="neatline"&gt;&lt;div class="sheet-map"&gt;&lt;iframe name="mapa" src="demo/zed.html"&gt;&lt;/iframe&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;ul class="gazetteer"&gt;&lt;li&gt;&lt;a class="entry" target="mapa" href="demo/zed.html#p=docs"&gt;…&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</pre>
 </section>
 
 <section>

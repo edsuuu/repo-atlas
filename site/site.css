@@ -1,0 +1,323 @@
+/* Estilos da página. Cores, textos, espaços e durações vêm de tokens.css; botão e índice, de components.css. */
+@font-face {
+  font-family: Besley;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/besley-latin-700-normal.woff2") format("woff2");
+}
+
+.page {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--t-3)/1.6 var(--font-ui);
+}
+
+.page *,
+.neatline * {
+  box-sizing: border-box;
+}
+
+.page a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.page code,
+.page pre {
+  font-family: var(--font-mono);
+  font-size: var(--t-2);
+}
+
+.page code {
+  overflow-wrap: anywhere;
+}
+
+.wrap {
+  width: min(1212px, 100% - 2 * clamp(16px, 4vw, 48px));
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -100px;
+}
+
+.skip:focus {
+  top: var(--s-2);
+  z-index: 2;
+  padding: var(--s-2) var(--s-3);
+  background: var(--paper);
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding-block: var(--s-3);
+  border-bottom: 3px double var(--ink);
+}
+
+.masthead strong {
+  font: 700 var(--t-4)/1.2 var(--font-display);
+}
+
+.masthead ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: end;
+  gap: var(--s-3) var(--s-5);
+  padding-block: var(--s-4) var(--s-3);
+}
+
+.page h1,
+.page h2,
+.page h3,
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.page h1,
+.display {
+  font-size: clamp(32px, 3.6vw, 52px);
+  letter-spacing: -.01em;
+}
+
+.page h2 {
+  margin-bottom: var(--s-4);
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+.page h3 {
+  font-size: var(--t-4);
+}
+
+.title p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* Moldura de folha de atlas: fio duplo e a graduação da borda. */
+.neatline {
+  position: relative;
+  padding: 14px;
+  border: 1px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 48px) top / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 48px) bottom / 100% 7px no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 1px, transparent 1px 48px) left / 7px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--ink) 0 1px, transparent 1px 48px) right / 7px 100% no-repeat,
+    var(--paper-2);
+}
+
+.sheet-map {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(520px, 100svh - 130px, 860px);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+}
+
+.sheet-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* No toque, o mapa engoliria a rolagem da página: só recebe o dedo quando a pessoa pede. */
+.touch {
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+}
+
+@media (pointer: coarse) {
+  .touch {
+    display: flex;
+  }
+
+  .sheet-map iframe {
+    pointer-events: none;
+  }
+
+  .page:has(.touch :checked) iframe {
+    pointer-events: auto;
+  }
+}
+
+.gazetteer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 var(--s-5);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gazetteer a.entry {
+  display: block;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.gazetteer a.entry:hover,
+.gazetteer a.entry[data-state~="hover"] {
+  background: var(--ground-b);
+}
+
+.gazetteer .entry-name {
+  color: var(--accent);
+}
+
+.gazetteer small,
+.gazetteer .entry-line {
+  font-family: var(--font-mono);
+}
+
+.page section {
+  padding-block: clamp(48px, 8vw, 112px) 0;
+}
+
+.questions {
+  margin: 0;
+  border-top: 3px double var(--ink);
+}
+
+.questions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--s-2) var(--s-5);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.questions dt {
+  font: 700 var(--t-4)/1.25 var(--font-display);
+}
+
+.questions dd {
+  max-width: 68ch;
+  margin: 0;
+}
+
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-5);
+}
+
+.run p {
+  max-width: 60ch;
+}
+
+.command {
+  margin: 0;
+  padding: var(--s-4);
+  overflow-x: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+  line-height: 1.8;
+}
+
+.plates {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s-5) var(--s-4);
+}
+
+.plates figure {
+  grid-column: span 6;
+  margin: 0;
+}
+
+.plates figure:nth-child(1) {
+  grid-column: 1 / -1;
+}
+
+.plates figure:nth-child(2),
+.plates figure:nth-child(5),
+.plates figure:nth-child(7) {
+  grid-column: span 7;
+}
+
+.plates figure:nth-child(3),
+.plates figure:nth-child(4),
+.plates figure:nth-child(6) {
+  grid-column: span 5;
+}
+
+.plates img,
+.plates video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+
+.plates figcaption {
+  margin-top: var(--s-2);
+  padding-top: var(--s-1);
+  border-top: 1px solid var(--ink);
+  font: var(--t-2)/1.5 var(--font-mono);
+}
+
+.colophon {
+  margin-top: clamp(48px, 8vw, 112px);
+  padding-block: var(--s-4) var(--s-5);
+  border-top: 3px double var(--ink);
+  color: var(--ink-2);
+  font-size: var(--t-2);
+}
+
+@media (max-width: 800px) {
+  .title,
+  .run,
+  .questions > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page h1 {
+    font-size: 30px;
+  }
+
+  .title p {
+    font-size: var(--t-2);
+  }
+
+  .neatline {
+    padding: 8px;
+  }
+
+  /* O cabeçalho do mapa quebra em várias linhas no estreito: sem altura a cidade some. */
+  .sheet-map {
+    height: 720px;
+  }
+
+  .plates figure:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+}
