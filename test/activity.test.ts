@@ -57,6 +57,19 @@ test('handles names with spaces, accents, markup and unicode line separators', a
   assert.deepEqual(activity.authors, ['Zoé\u2028Ana']);
 });
 
+test('names that git would quote keep their history', async () => {
+  const paths = ['"aspas".ts', 'barra\\invertida.ts', 'com\ttab.ts', 'com\nquebra.ts', '\ncomeça com quebra.ts', 'pasta "a"/x.ts'];
+  const repo = makeRepo([{ author: 'Ana', date: '2024-01-01T10:00:00Z', files: Object.fromEntries(paths.map((path) => [path, '1\n'])) }]);
+  rawGit(repo, ['commit', '-q', '--allow-empty', '-m', 'vazio']);
+  addCommit(repo, { author: 'Bia', date: '2024-02-01T10:00:00Z', files: { '"aspas".ts': '2\n' } });
+  const activity = await readActivity(repo, null);
+  assert.deepEqual(paths.map((path) => activity.byPath.get(path)?.commits), [2, 1, 1, 1, 1, 1]);
+  assert.deepEqual(authorsOf(activity, '"aspas".ts'), { Ana: 1, Bia: 1 });
+  assert.equal(activity.byPath.get('pasta "a"')?.commits, 1);
+  assert.equal(activity.commits, 3);
+  assert.equal(activity.byPath.get('')?.commits, 2);
+});
+
 test('a file called HEAD does not confuse git', async () => {
   const repo = makeRepo([{ author: 'Ana', date: '2024-01-01T10:00:00Z', files: { HEAD: '1\n' } }]);
   const activity = await readActivity(repo, null);

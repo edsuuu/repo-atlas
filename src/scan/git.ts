@@ -24,8 +24,8 @@ export function git(root: string, args: string[]): string {
   }
 }
 
-// O readline do Node também quebra em \r e U+2028, que podem aparecer em nomes; aqui só \n separa.
-export async function* gitLines(root: string, args: string[]): AsyncGenerator<string> {
+// O readline do Node também quebra em \r e U+2028, que podem aparecer em nomes; aqui só o separador pedido corta.
+export async function* gitLines(root: string, args: string[], separator = '\n'): AsyncGenerator<string> {
   const child = spawn('git', [...SAFE_OPTIONS, '-C', root, ...args], {
     env: { ...process.env, ...SAFE_ENV },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -43,7 +43,7 @@ export async function* gitLines(root: string, args: string[]): AsyncGenerator<st
   try {
     let rest = '';
     for await (const chunk of child.stdout.setEncoding('utf8')) {
-      const lines = (rest + chunk).split('\n');
+      const lines = (rest + chunk).split(separator);
       rest = lines.pop() ?? '';
       yield* lines;
     }
