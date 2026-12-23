@@ -139,7 +139,7 @@ test.describe('@midia', () => {
 
 // Espera o voo e a inércia da câmera acabarem.
 async function settle(page: Page): Promise<void> {
-  const position = () => page.evaluate(() => window.repoAtlas.city!.camera.position.toArray().map((value) => value.toFixed(1)).join());
+  const position = () => page.evaluate(() => window.repostroll.city!.camera.position.toArray().map((value) => value.toFixed(1)).join());
   let before = await position();
   for (;;) {
     await page.waitForTimeout(150);

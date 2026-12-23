@@ -94,9 +94,9 @@ function option(model: Model, node: number, choose: (node: number) => void): HTM
   item.className = 'list-item';
   item.setAttribute('role', 'option');
   const path = document.createElement('span');
-  path.textContent = model.atlas.nodes[node].dir ? `${model.paths[node]}/` : model.paths[node];
+  path.textContent = model.repoMap.nodes[node].dir ? `${model.paths[node]}/` : model.paths[node];
   const commits = document.createElement('span');
-  commits.textContent = model.atlas.nodes[node].commits.toLocaleString('pt-BR');
+  commits.textContent = model.repoMap.nodes[node].commits.toLocaleString('pt-BR');
   item.append(path, commits);
   item.addEventListener('click', () => choose(node));
   return item;
@@ -112,7 +112,7 @@ function createCrumbs(model: Model, state: State, go: (node: number) => void): v
     }
     shown = state.selected;
     const chain: number[] = [];
-    for (let node = shown; node >= 0; node = model.atlas.nodes[node].parent) {
+    for (let node = shown; node >= 0; node = model.repoMap.nodes[node].parent) {
       chain.unshift(node);
     }
     const hadFocus = list.contains(document.activeElement);
@@ -120,7 +120,7 @@ function createCrumbs(model: Model, state: State, go: (node: number) => void): v
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = model.atlas.nodes[node].name;
+      button.textContent = model.repoMap.nodes[node].name;
       if (node === shown) {
         button.setAttribute('aria-current', 'location');
       }

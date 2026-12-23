@@ -17,7 +17,7 @@ npm run check
 
 - Código em inglês. Mensagens, tela e documentos em português do Brasil.
 - Comece pelo teste que falha.
-- Domínio puro (`atlas.ts`, `scan/deps/`, `viewer/model.ts`, `layout.ts`, `scales.ts`, `answers.ts`) não toca disco, Git, DOM nem three.js.
+- Domínio puro (`repo-map.ts`, `scan/deps/`, `viewer/model.ts`, `layout.ts`, `scales.ts`, `answers.ts`) não toca disco, Git, DOM nem three.js.
 - Nenhuma dependência em tempo de execução.
 - Nunca `innerHTML`, nunca Git por shell, nunca escrever dentro do repositório lido.
 - Na dúvida sobre uma dependência entre arquivos, não desenhe a aresta.

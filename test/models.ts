@@ -1,11 +1,11 @@
-import { buildAtlas, type PathActivity } from '../src/atlas.ts';
+import { buildRepoMap, type PathActivity } from '../src/repo-map.ts';
 import { buildModel, type Model } from '../src/viewer/model.ts';
 
 export type FakeFile = { lines?: number; commits?: number; recent?: number; last?: number; lang?: string };
 
 export function modelOf(files: Record<string, FakeFile | number>): Model {
   const entries = Object.entries(files).map(([path, file]) => ({ path, ...(typeof file === 'number' ? { lines: file } : file) }) as FakeFile & { path: string });
-  return buildModel(buildAtlas({
+  return buildModel(buildRepoMap({
     name: 'repo', head: '', branch: '', root: null, editor: 'vscode', since: null, share: false, deps: [],
     files: entries.map(({ path, lines = 1, lang = 'outros' }) => ({ path, lines, bytes: 0, lang, text: null })),
     activity: {

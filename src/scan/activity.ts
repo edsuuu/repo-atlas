@@ -1,4 +1,4 @@
-import type { Activity, PathActivity } from '../atlas.ts';
+import type { Activity, PathActivity } from '../repo-map.ts';
 import { git, GitError, gitLines } from './git.ts';
 
 const FIELD_MARK = '\x02';

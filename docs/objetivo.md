@@ -1,4 +1,4 @@
-# repo-atlas: objetivo
+# repostroll: objetivo
 
 ## Para quem
 
@@ -9,7 +9,7 @@ Quem acabou de cair numa base de código que não conhece: entrou num time, vai 
 Ela roda um comando na pasta do repositório:
 
 ```
-repo-atlas /caminho/do/repo
+repostroll /caminho/do/repo
 ```
 
 Em segundos o navegador abre um mapa 3D do repositório: cada pasta é um bairro, cada arquivo é um prédio. A área é o tamanho em linhas, a altura é quantas vezes o arquivo foi alterado, a cor é a recência da última alteração (ou a linguagem). Ela anda pelo mapa com mouse ou teclado, busca um arquivo pelo nome e é levada até ele, clica e vê de quem ele depende e quem depende dele.
@@ -33,9 +33,9 @@ O repositório de prova é o clone do Zed em `$HOME/projects/zed`, chamado `ZED`
 
 Cada critério é conferido com o comando indicado ou por teste automático; o resultado vai para `docs/validacao.md`.
 
-1. **Um comando.** `repo-atlas ZED` termina com código 0, grava um único `.html` e abre o navegador. Com `--no-open -o arquivo.html` grava sem abrir.
+1. **Um comando.** `repostroll ZED` termina com código 0, grava um único `.html` e abre o navegador. Com `--no-open -o arquivo.html` grava sem abrir.
 2. **Rápido e sem rede.** A varredura do Zed termina em até 15 s nesta máquina. A linha `packs:` de `git -C ZED count-objects -v` é igual antes e depois: a ferramenta nunca baixa nada.
-3. **Arquivos completos.** `repo-atlas ZED --json` lista exatamente os arquivos de `git ls-files --deduplicate` (mesma contagem; sem a opção, um arquivo em conflito de mescla sai três vezes) e a soma das linhas dos arquivos é igual ao total da raiz.
+3. **Arquivos completos.** `repostroll ZED --json` lista exatamente os arquivos de `git ls-files --deduplicate` (mesma contagem; sem a opção, um arquivo em conflito de mescla sai três vezes) e a soma das linhas dos arquivos é igual ao total da raiz.
 4. **Atividade correta.** Para `crates/editor/src/editor.rs`, `Cargo.toml`, `crates/project/src/project.rs`, `README.md` e `crates/vim/src/vim.rs`, o número de commits no mapa é igual a `git rev-list --count --full-history --no-merges HEAD -- <arquivo>` e a data da última alteração é a maior de `git log --no-merges --full-history --format=%at HEAD -- <arquivo>`.
 5. **Dependências corretas onde dá para conferir.**
    a. Nos repositórios de exemplo dos testes (Rust, TypeScript/JavaScript, Python, Go e PHP) as arestas são exatamente as esperadas.
@@ -78,14 +78,14 @@ Cada critério é conferido com o comando indicado ou por teste automático; o r
 - Ver o conteúdo do arquivo dentro do mapa. O painel abre o arquivo no editor.
 - Linha do tempo, comparar dois commits, modo ao vivo que se atualiza sozinho.
 - Extensão de editor, servidor, modo colaborativo, realidade virtual.
-- Publicação no npm e `npx repo-atlas` (dependem da conta do dono; ver bloqueios em `docs/plano.md`). Na v1 instala-se por clone.
+- Publicação no npm e `npx repostroll` (dependem da conta do dono; ver bloqueios em `docs/plano.md`). Na v1 instala-se por clone.
 
 ## O que depende de terceiros ou não dá para garantir
 
 - Precisa de `git` no PATH (2.45 ou mais novo para a garantia de nunca usar a rede) e Node 22.18 ou mais novo.
 - Em clone raso (`--depth`) a atividade cobre só os commits presentes. Em clone sem árvores (`--filter=tree:0`) a atividade é pulada.
 - "Mais rápido que no terminal" é medido em passos e em comandos equivalentes, por um agente. Tempo de pessoa de verdade só o dono ou os primeiros usuários medem.
-- A conferência das dependências do Zed usa o `cargo` instalado (só leitura de manifestos, sem compilar). Quem usa o repo-atlas não precisa de `cargo`.
+- A conferência das dependências do Zed usa o `cargo` instalado (só leitura de manifestos, sem compilar). Quem usa o repostroll não precisa de `cargo`.
 - A fluidez é medida em Chrome com GPU num Mac ARM. Em WebGL por software (CI, máquinas sem GPU) o mapa abre, mas o critério 6 não é cobrado.
 - Firefox e Safari rodam os mesmos testes pelo Playwright; o que não passar fica escrito como limite no README.
 - "Abrir no editor" é conferido pelo formato do link. O clique de verdade abre uma janela na máquina do dono, então fica para ele conferir uma vez.

@@ -6,7 +6,7 @@ Use o aviso privado de vulnerabilidade do GitHub: aba **Security** do repositór
 
 ## O que é prometido sobre um repositório hostil
 
-O `repo-atlas` é feito para rodar em repositórios que você não conhece. O `.git/config` de um repositório baixado pode apontar programas, e nome de arquivo pode conter qualquer coisa. A promessa é só a lista abaixo, conferida com git 2.54. Uma versão nova do Git pode criar outra chave de configuração.
+O `repostroll` é feito para rodar em repositórios que você não conhece. O `.git/config` de um repositório baixado pode apontar programas, e nome de arquivo pode conter qualquer coisa. A promessa é só a lista abaixo, conferida com git 2.54. Uma versão nova do Git pode criar outra chave de configuração.
 
 ### O Git não executa programas do repositório
 

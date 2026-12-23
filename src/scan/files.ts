@@ -1,6 +1,6 @@
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
-import type { ScannedFile } from '../atlas.ts';
+import type { ScannedFile } from '../repo-map.ts';
 import { git } from './git.ts';
 
 const LANG_BY_EXTENSION: Record<string, string> = {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Atlas } from '../src/atlas.ts';
+import type { RepoMap } from '../src/repo-map.ts';
 import { heatStop, quantileOf } from '../src/viewer/scales.ts';
 import { cloneRepo, type FixtureCommit, makeRepo } from '../test/fixtures.ts';
 import { crossings, makeMap, nextFrames, openMap, runCli, visibleLabels } from './helpers.ts';
@@ -12,7 +12,7 @@ const commits: FixtureCommit[] = [
 
 test('a clone without trees still shows every building at the minimum height', async ({ page }) => {
   const problems = await openMap(page, makeMap(cloneRepo(makeRepo(commits), ['--filter=tree:0'])));
-  const stats = await page.evaluate(() => window.repoAtlas.stats);
+  const stats = await page.evaluate(() => window.repostroll.stats);
   expect(stats.instances).toBe(3);
   expect(stats.heightRange).toEqual([1.5, 1.5]);
   await expect(page.locator('#notice')).toHaveText('Histórico parcial');
@@ -23,7 +23,7 @@ test('a clone without trees still shows every building at the minimum height', a
 test('pick finds buildings, streets and nothing', async ({ page }) => {
   await openMap(page, makeMap(makeRepo(commits)));
   const picked = await page.evaluate(() => {
-    const { city, model, rects } = window.repoAtlas;
+    const { city, model, rects } = window.repostroll;
     const { left, top, width, height } = document.querySelector('#city')!.getBoundingClientRect();
     const pickAt = (path: string, along: number) => {
       const [x, z, sizeX, sizeZ, ground] = rects.subarray(model.paths.indexOf(path) * 5);
@@ -74,16 +74,16 @@ test.describe('@zed', () => {
   test.skip(zed === undefined, 'defina ZED_REPO');
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  let atlas: Atlas;
+  let repoMap: RepoMap;
   let url: string;
   test.beforeAll(() => {
-    atlas = JSON.parse(runCli([zed!, '--json']).stdout);
+    repoMap = JSON.parse(runCli([zed!, '--json']).stdout);
     url = makeMap(zed!);
   });
 
-  test('activity reached the atlas and recency uses the whole ramp', () => {
-    const files = atlas.nodes.filter((node) => !node.dir);
-    expect(atlas.repo.commits).toBeGreaterThan(0);
+  test('activity reached the map and recency uses the whole ramp', () => {
+    const files = repoMap.nodes.filter((node) => !node.dir);
+    expect(repoMap.repo.commits).toBeGreaterThan(0);
     expect(files.filter((file) => file.commits > 0).length).toBeGreaterThan(1000);
 
     const sorted = Float64Array.from(files, (file) => file.last).sort();
@@ -96,7 +96,7 @@ test.describe('@zed', () => {
 
   test('the overview names neighbourhoods without crossings', async ({ page }) => {
     const problems = await openMap(page, url);
-    expect(await page.evaluate(() => window.repoAtlas.stats.instances)).toBe(atlas.nodes.filter((node) => !node.dir).length);
+    expect(await page.evaluate(() => window.repostroll.stats.instances)).toBe(repoMap.nodes.filter((node) => !node.dir).length);
     const labels = await visibleLabels(page);
     expect(labels.length).toBeGreaterThanOrEqual(10);
     expect(crossings(labels)).toEqual([]);
@@ -112,7 +112,7 @@ test.describe('@zed', () => {
       expect(labels.length).toBeGreaterThanOrEqual(10);
       expect(crossings(labels)).toEqual([]);
       const hidden = await page.evaluate(() => {
-        const { city, model, rects } = window.repoAtlas;
+        const { city, model, rects } = window.repostroll;
         const map = document.querySelector('#city')!.getBoundingClientRect();
         const legend = document.querySelector('#legend')!.getBoundingClientRect();
         return model.paths.filter((_path, node) => {
@@ -169,7 +169,7 @@ test.describe('@zed', () => {
   test('the pin of a selected file stays on the screen', async ({ page }) => {
     await openMap(page, url);
     const pin = await page.evaluate(() => {
-      const { city, model } = window.repoAtlas;
+      const { city, model } = window.repostroll;
       city!.highlight(model.paths.indexOf('crates/editor/src/editor.rs'));
       const point = city!.pinHead.clone().project(city!.camera);
       const { left, top, width, height } = document.querySelector('#city')!.getBoundingClientRect();
@@ -184,7 +184,7 @@ test.describe('@zed', () => {
     const clip = { x: pin.x - 6, y: pin.y - 6, width: 12, height: 12 };
     await nextFrames(page);
     const marked = await page.screenshot({ clip });
-    await page.evaluate(() => window.repoAtlas.city!.highlight(-1));
+    await page.evaluate(() => window.repostroll.city!.highlight(-1));
     await nextFrames(page);
     expect(marked.equals(await page.screenshot({ clip }))).toBe(false);
   });
@@ -202,7 +202,7 @@ test.describe('@zed', () => {
     test.skip(process.env.GPU !== '1', 'defina GPU=1');
     await openMap(page, url);
     const frames = await page.evaluate(async () => {
-      const { city, stats } = window.repoAtlas;
+      const { city, stats } = window.repostroll;
       const { x, z } = city!.camera.position;
       const radius = Math.hypot(x, z);
       for (let frame = 0; frame <= 120; frame += 1) {

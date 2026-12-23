@@ -1,4 +1,4 @@
-# repo-atlas
+# repostroll
 
 Um comando lê um repositório Git e grava um mapa 3D navegável em um único arquivo HTML. Cada pasta é um bairro e cada arquivo é um prédio: a área são as linhas, a altura são os commits e a cor é a última alteração.
 
@@ -11,8 +11,8 @@ Serve para quem acabou de cair numa base de código desconhecida. [Read this in 
 Precisa de Git 2.45 ou mais novo e Node 22.18 ou mais novo. Ainda não há pacote no npm: instala-se por clone.
 
 ```
-git clone https://github.com/edsuuu/repo-atlas
-cd repo-atlas
+git clone https://github.com/edsuuu/repostroll
+cd repostroll
 npm ci
 npm run build
 node dist/cli.js /caminho/do/repositorio

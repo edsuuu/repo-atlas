@@ -1,4 +1,4 @@
-import type { ScannedFile } from '../atlas.ts';
+import type { ScannedFile } from '../repo-map.ts';
 import { ecmaExtractor } from './deps/ecma.ts';
 import { goExtractor } from './deps/go.ts';
 import { phpExtractor } from './deps/php.ts';

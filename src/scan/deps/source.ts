@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import type { ScannedFile } from '../../atlas.ts';
+import type { ScannedFile } from '../../repo-map.ts';
 
 // Nenhum caminho de verdade chega perto. Sem o corte, um caminho enorme num manifesto é copiado a cada importação que passa por ele.
 export const MAX_PATH_LENGTH = 500;

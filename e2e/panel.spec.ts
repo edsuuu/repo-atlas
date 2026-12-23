@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import type { Atlas } from '../src/atlas.ts';
+import type { RepoMap } from '../src/repo-map.ts';
 import { cloneRepo, type FixtureCommit, makeRepo, rawGit, tempFolder } from '../test/fixtures.ts';
 import { makeMap, nextFrames, openMap, runCli } from './helpers.ts';
 
@@ -41,12 +41,12 @@ const crowded: FixtureCommit[] = [{
 
 const panel = (page: Page) => page.locator('#panel');
 const side = (page: Page, direction: 'out' | 'in') => page.locator(`#panel [data-side="${direction}"]`);
-const select = (page: Page, path: string) => page.evaluate((wanted) => window.repoAtlas.state.select(window.repoAtlas.model.paths.indexOf(wanted)), path);
+const select = (page: Page, path: string) => page.evaluate((wanted) => window.repostroll.state.select(window.repostroll.model.paths.indexOf(wanted)), path);
 const list = (page: Page, name: string) => page.locator(`#panel [data-list="${name}"] .entry`);
 const pathsOf = (entries: Locator) => entries.evaluateAll((elements) => elements.map((element) => (element as HTMLElement).dataset.path!));
 const valuesOf = (entries: Locator) => entries.locator('.entry-value').allTextContents();
-const selectedPath = (page: Page) => page.evaluate(() => window.repoAtlas.model.paths[window.repoAtlas.state.selected]);
-const arcs = (page: Page) => page.evaluate(() => window.repoAtlas.stats.arcs);
+const selectedPath = (page: Page) => page.evaluate(() => window.repostroll.model.paths[window.repostroll.state.selected]);
+const arcs = (page: Page) => page.evaluate(() => window.repostroll.stats.arcs);
 const format = (value: number) => value.toLocaleString('pt-BR');
 
 test('the root panel says where to start, and the ranking changes with one click', async ({ page }) => {
@@ -117,7 +117,7 @@ test('empty cases are said in words, and hostile names stay text', async ({ page
   for (const direction of ['out', 'in'] as const) {
     await expect(side(page, direction)).toContainText('As dependências não são lidas em arquivos desta linguagem');
   }
-  await page.evaluate((path) => window.repoAtlas.state.select(window.repoAtlas.model.paths.indexOf(path)), hostile);
+  await page.evaluate((path) => window.repostroll.state.select(window.repostroll.model.paths.indexOf(path)), hostile);
   await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(hostile);
   await expect(page.locator('img')).toHaveCount(0);
   expect(problems).toEqual([]);
@@ -188,7 +188,7 @@ for (const [reducedMotion, drawn] of [['reduce', 40], ['no-preference', 0]] as c
     await page.emulateMedia({ reducedMotion });
     await openMap(page, makeMap(makeRepo(commits)));
     const counts = await page.evaluate(() => {
-      const { city, model, state } = window.repoAtlas;
+      const { city, model, state } = window.repostroll;
       state.select(model.paths.indexOf('b/hub.ts'));
       const found: number[] = [];
       city!.scene.traverse((object) => {
@@ -222,14 +222,14 @@ test.describe('@zed', () => {
 
   const git = (args: string[]) => execFileSync('git', ['-C', zed!, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
 
-  let atlas: Atlas;
+  let repoMap: RepoMap;
   let url: string;
   let paths: string[];
   test.beforeAll(() => {
-    atlas = JSON.parse(runCli([zed!, '--json']).stdout);
+    repoMap = JSON.parse(runCli([zed!, '--json']).stdout);
     url = makeMap(zed!);
     paths = [];
-    for (const node of atlas.nodes) {
+    for (const node of repoMap.nodes) {
       paths.push(node.parent < 0 ? '' : [paths[node.parent], node.name].filter((part) => part !== '').join('/'));
     }
   });
@@ -256,7 +256,7 @@ test.describe('@zed', () => {
   const groups = (folder: string, side: 'out' | 'in') => {
     const counts = new Map<string, number>();
     const depth = folder.split('/').length;
-    for (const [from, to] of atlas.edges) {
+    for (const [from, to] of repoMap.edges) {
       const [inside, outside] = side === 'out' ? [paths[from], paths[to]] : [paths[to], paths[from]];
       if (!inside.startsWith(`${folder}/`) || outside.startsWith(`${folder}/`)) {
         continue;
@@ -276,7 +276,7 @@ test.describe('@zed', () => {
     const problems = await openMap(page, url);
     const folders = list(page, 'folders');
     await expect(folders.first()).toHaveAttribute('data-path', 'crates');
-    const biggest = atlas.nodes.map((node, index) => ({ ...node, path: paths[index] }))
+    const biggest = repoMap.nodes.map((node, index) => ({ ...node, path: paths[index] }))
       .filter((node) => node.parent === 0 && node.dir)
       .sort((first, second) => second.lines - first.lines);
     expect(await pathsOf(folders)).toEqual(biggest.slice(0, 3).map((node) => node.path));
@@ -291,7 +291,7 @@ test.describe('@zed', () => {
     const log = git(['log', '--no-merges', '--no-renames', '--name-only', '--format=%x01%at', 'HEAD', '--']);
     for (const commit of log.split('\x01').slice(1)) {
       const [date, ...files] = commit.split('\n').filter((line) => line !== '');
-      if (Number(date) < atlas.repo.recentSince) {
+      if (Number(date) < repoMap.repo.recentSince) {
         continue;
       }
       for (const folder of new Set(files.map((file) => file.split('/').slice(0, file.startsWith('crates/') ? 2 : 1).join('/')))) {
@@ -299,7 +299,7 @@ test.describe('@zed', () => {
       }
     }
     // O mapa só tem pastas que ainda existem.
-    const wanted = best([...counts].filter(([path]) => atlas.nodes[paths.indexOf(path)]?.dir));
+    const wanted = best([...counts].filter(([path]) => repoMap.nodes[paths.indexOf(path)]?.dir));
     expect(await pathsOf(list(page, 'folders'))).toEqual(wanted.map(([path]) => path));
     expect(await valuesOf(list(page, 'folders'))).toEqual(wanted.map(([, value]) => format(value)));
   });
@@ -307,7 +307,7 @@ test.describe('@zed', () => {
   test('8b: the ten most changed files, without lockfiles, match git', async ({ page }) => {
     await openMap(page, url);
     await act(() => panel(page).getByText('Mais alterados').click());
-    const wanted = best(atlas.nodes.flatMap((node, index) => (node.dir ? [] : [[paths[index], node.commits] as [string, number]])));
+    const wanted = best(repoMap.nodes.flatMap((node, index) => (node.dir ? [] : [[paths[index], node.commits] as [string, number]])));
     expect(await pathsOf(list(page, 'ranking'))).toEqual(wanted.map(([path]) => path));
     expect(await valuesOf(list(page, 'ranking'))).toEqual(wanted.map(([, value]) => format(value)));
     for (const [path, value] of wanted.slice(0, 3)) {
@@ -342,7 +342,7 @@ test.describe('@zed', () => {
   test('8d: the ten most used files, none of them a test fixture', async ({ page }) => {
     await openMap(page, url);
     const used = new Map<number, Set<number>>();
-    for (const [from, to] of atlas.edges) {
+    for (const [from, to] of repoMap.edges) {
       used.set(to, (used.get(to) ?? new Set()).add(from));
     }
     const wanted = best([...used].map(([node, importers]) => [paths[node], importers.size]));

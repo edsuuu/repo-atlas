@@ -25,7 +25,7 @@ test('buildModel indexes paths, children and the last descendant', () => {
 
 test('layoutCity gives area proportional to lines', () => {
   const rects = layoutCity(model);
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const box = (node: number) => {
     const [x, z, width, depth] = rects.subarray(node * 5, node * 5 + 4);
     return { x, z, right: x + width, bottom: z + depth, area: width * depth };

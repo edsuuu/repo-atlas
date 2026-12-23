@@ -1,23 +1,23 @@
-# repo-atlas: arquitetura
+# repostroll: arquitetura
 
 ## Desenho
 
-Dois programas que se falam por um único formato de dados, o `Atlas`:
+Dois programas que se falam por um único formato de dados, o `RepoMap`:
 
-1. **Linha de comando** (Node): lê o repositório com `git`, monta o `Atlas` e grava um HTML.
-2. **Visualizador** (navegador): vem dentro do HTML, lê o `Atlas` embutido e desenha o mapa.
+1. **Linha de comando** (Node): lê o repositório com `git`, monta o `RepoMap` e grava um HTML.
+2. **Visualizador** (navegador): vem dentro do HTML, lê o `RepoMap` embutido e desenha o mapa.
 
 Não há servidor, banco, porta nem rede. O produto é o arquivo HTML.
 
 ```
-repo-atlas <caminho>
+repostroll <caminho>
   cli.ts            argumentos, mensagens, código de saída, abrir navegador
    ├ scan/git.ts       roda git sem shell e sem rede
    ├ scan/files.ts     git ls-files -z --deduplicate → lê cada arquivo uma vez → linhas, bytes, linguagem
    ├ scan/activity.ts  git log --name-only (em fluxo) → commits, última data, autores
    ├ scan/deps.ts      texto dos arquivos e manifestos → arestas arquivo→arquivo
-   ├ atlas.ts          tipos + montagem da árvore e das somas        (domínio, puro)
-   └ html.ts           Atlas + viewer.js + css → um .html
+   ├ repo-map.ts       tipos + montagem da árvore e das somas        (domínio, puro)
+   └ html.ts           RepoMap + viewer.js + css → um .html
 
 navegador (dentro do .html)
   viewer/main.ts    lê o JSON embutido e liga as partes
@@ -33,7 +33,7 @@ navegador (dentro do .html)
    └ ui/               topbar.ts (migalhas, busca, modo), tree.ts, panel.ts, legend.ts
 ```
 
-Domínio (`atlas.ts`, `scan/deps/*`, `model.ts`, `layout.ts`, `scales.ts`, `answers.ts`) não toca disco, `git`, DOM nem three.js: recebe dados e devolve dados. As bordas são `scan/git.ts`, `scan/files.ts`, `html.ts`, `city.ts`, `camera.ts`, `labels.ts`, `arcs.ts` e `ui/`. Sem interface nova: a única fronteira com mais de uma implementação é o extrator de dependências, que é um tipo de função com cinco implementações.
+Domínio (`repo-map.ts`, `scan/deps/*`, `model.ts`, `layout.ts`, `scales.ts`, `answers.ts`) não toca disco, `git`, DOM nem three.js: recebe dados e devolve dados. As bordas são `scan/git.ts`, `scan/files.ts`, `html.ts`, `city.ts`, `camera.ts`, `labels.ts`, `arcs.ts` e `ui/`. Sem interface nova: a única fronteira com mais de uma implementação é o extrator de dependências, que é um tipo de função com cinco implementações.
 
 ## Stack
 
@@ -47,10 +47,10 @@ Versões conferidas no registro do npm em 22/12/2026 e instaladas juntas numa pa
 - Dependências de desenvolvimento, travadas no `package-lock.json`: `three`, `@types/three`, `@types/node`, `esbuild`, `typescript`, `@playwright/test`. Em tempo de execução: nenhuma.
 - GitHub Actions: `actions/checkout@v7`, `actions/setup-node@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5` (últimas versões em 22/12/2026).
 
-## Formato `Atlas` (versão 1)
+## Formato `RepoMap` (versão 1)
 
 ```ts
-export type Atlas = {
+export type RepoMap = {
   version: 1;
   repo: {
     name: string;          // nome da pasta raiz
@@ -66,11 +66,11 @@ export type Atlas = {
   };
   authors: string[];       // vazio com --share
   langs: string[];         // langs[0] = 'outros'
-  nodes: AtlasNode[];      // pré-ordem: nodes[0] é a raiz, descendentes logo depois do pai
+  nodes: MapNode[];      // pré-ordem: nodes[0] é a raiz, descendentes logo depois do pai
   edges: [from: number, to: number][]; // arquivo importa arquivo; sem repetição e sem laço
 };
 
-export type AtlasNode = {
+export type MapNode = {
   name: string;
   parent: number;          // -1 na raiz
   dir: boolean;
@@ -93,7 +93,7 @@ A pré-ordem é a decisão que barateia o resto: "está dentro da pasta X" vira 
 1. `scan/files.ts`: `git ls-files -z --deduplicate`. Sem `--deduplicate`, um arquivo em conflito de mescla sai uma vez por estágio (reproduzido: `a.txt` três vezes), viraria três prédios e somaria as linhas em triplo. Para cada caminho, `lstat`; link simbólico e submódulo entram com zero linhas. Lê o arquivo uma vez: se há byte nulo nos primeiros 8 KB é binário (zero linhas); senão conta `\n`. Guarda o texto só de arquivos de linguagem com extrator e de manifestos, até 1 MB.
 2. `scan/activity.ts`: `git -c log.showRoot=true log -z --no-merges --no-renames --no-ext-diff --no-textconv --no-show-signature --name-only --relative --format=%x00%at%x02%aN [--since=…] HEAD` (mais as opções comuns da seção de segurança), **sem pathspec**, lido em fluxo, cortado em `\0`. Com `-z` o nome vem cru, mesmo com aspas, barra invertida ou quebra de linha; o `%x00` gera um pedaço vazio antes de cada cabeçalho, e nenhum nome de arquivo é vazio. `--no-show-signature` impede que `log.showSignature=true` chame o programa de assinatura a cada commit assinado; `log.showRoot=true` garante os arquivos do commit inicial (com `log.showRoot=false` na configuração ele sai sem nenhum, medido). Para cada commit soma 1 no arquivo e em cada pasta ancestral (uma vez por commit), guarda a maior data e a contagem do autor. Caminho que não está no `ls-files` (arquivo apagado) só conta para as pastas que ainda existem.
 3. `scan/deps.ts`: para cada arquivo com extrator, acha as importações e resolve para um caminho que existe no repositório. O que não resolve é descartado.
-4. `atlas.ts`: monta a árvore em pré-ordem, soma linhas e bytes, escolhe os 3 autores de cada nó.
+4. `repo-map.ts`: monta a árvore em pré-ordem, soma linhas e bytes, escolhe os 3 autores de cada nó.
 5. `html.ts`: escreve o HTML com o JSON e o visualizador embutidos.
 6. No navegador: `model.ts` indexa, `layout.ts` posiciona, `scales.ts` dá altura e cor, `city.ts` desenha. Seleção e modo vivem em `state.ts`; cada parte da tela escuta e reage.
 
@@ -189,7 +189,7 @@ Não testado: Firefox, Safari, WebGL por software, workspace Rust com hífen no 
 | 5 | Importações por expressão regular, com nomes de pacote resolvidos pelo manifesto | tree-sitter; resolver só pelo nome | No protótipo, 2.267 pares achados no Zed, sem o falso central que a resolução por nome criava; contra os 2.282 do gabarito (`cargo metadata`) isso dá 99,3%. tree-sitter traria megabytes e build por gramática |
 | 6 | three.js com `InstancedMesh` em WebGL2 | WebGL puro; deck.gl; WebGPU | Uma chamada de desenho para todos os prédios (medido: 100 mil a 60 quadros por segundo); raycast e `MapControls` prontos |
 | 7 | Cidade em treemap aninhado | Grafo de forças em 3D | Posição estável (a mesma pasta está sempre no mesmo lugar), área tem significado. Grafo de forças com 4 mil nós vira novelo |
-| 8 | Layout calculado no navegador | Layout calculado na linha de comando | Leva milissegundos; manter no visualizador deixa o `Atlas` sem geometria e permite mudar a aparência sem revarrer |
+| 8 | Layout calculado no navegador | Layout calculado na linha de comando | Leva milissegundos; manter no visualizador deixa o `RepoMap` sem geometria e permite mudar a aparência sem revarrer |
 | 9 | Desenhar só quando algo muda | Laço contínuo a 60 quadros | Mapa parado não gasta bateria nem esquenta a máquina |
 | 10 | Tela em DOM e CSS, sem framework | React ou similar | São três painéis e uma busca. Framework dobraria o tamanho do HTML |
 | 11 | `node --test` com TypeScript direto | Vitest ou Jest | Já vem no Node; nenhuma dependência nem configuração |
@@ -197,7 +197,7 @@ Não testado: Firefox, Safari, WebGL por software, workspace Rust com hífen no 
 | 13 | Política de conteúdo com o `sha256` do único script | `script-src 'unsafe-inline'` | Nome de arquivo é dado hostil. Com o hash, um `onerror` injetado não roda nem se alguém esquecer um `textContent`. Custa três linhas com `node:crypto` |
 | 14 | Testes locais no Chrome já instalado, sempre headless. `PW_BROWSER` escolhe: `chrome` (padrão fora do CI, único com `channel: 'chrome'`), `chromium` (padrão no CI), `firefox`, `webkit` | Baixar sempre os navegadores do Playwright; `channel` fixo | Nada instalado fora da pasta do projeto e nenhuma janela na tela do dono; GPU de verdade confirmada. Com `channel` fixo a T9 não conseguia rodar Firefox e WebKit sem editar a configuração. O nome não é `BROWSER` porque essa variável já existe em outras ferramentas |
 | 15 | Arquivo de trava fora dos rankings e da escala de altura | Tratar igual aos outros | No Zed o `Cargo.lock` lidera "mais alterados" com folga e não ensina nada sobre o código |
-| 16 | Saída padrão em pasta nova (`mkdtemp` em `os.tmpdir()`) | Caminho fixo `<tmp>/repo-atlas/` | Caminho previsível em pasta compartilhada pode ser link plantado por outro usuário |
+| 16 | Saída padrão em pasta nova (`mkdtemp` em `os.tmpdir()`) | Caminho fixo `<tmp>/repostroll/` | Caminho previsível em pasta compartilhada pode ser link plantado por outro usuário |
 | 17 | Gabarito das dependências do Zed é o `cargo metadata --no-deps --offline`, rodado fora da pasta do Zed | Conferir com o próprio leitor de `Cargo.toml` | Com o mesmo leitor dos dois lados, uma tabela não entendida some dos dois e a taxa fica perto de 100% sem provar nada. `--no-deps` só lê manifestos: 0,3 s, não compila, não cria `target/` e não tocou o `Cargo.lock` (data conferida antes e depois). Cobre os 247 pacotes do workspace; os 6 de `tooling/lints` ficam com o critério 5d |
 | 18 | Sem `--share`, uma linha no `stderr` avisa que o HTML leva caminho local e nomes | Padrão já anônimo | O caminho absoluto é o que faz "Abrir no editor" funcionar, que é o uso principal. O aviso custa uma linha e evita anexar sem saber |
 
@@ -206,13 +206,13 @@ Decisões tomadas durante a implementação vão para `docs/decisoes/T<n>.md`, u
 ## Linha de comando
 
 ```
-repo-atlas [caminho]            padrão: pasta atual
-  -o, --out <arquivo.html>      padrão: <tmp>/repo-atlas-XXXXXX/<nome>-<head>.html
+repostroll [caminho]            padrão: pasta atual
+  -o, --out <arquivo.html>      padrão: <tmp>/repostroll-XXXXXX/<nome>-<head>.html
       --no-open                 não abre o navegador
       --since <data>            limita o histórico (repassado ao git)
       --share                   remove caminho absoluto, nomes de autores e nome do ramo
       --editor <vscode|zed|cursor>   padrão: vscode
-      --json                    imprime o Atlas no stdout e não gera HTML
+      --json                    imprime o RepoMap no stdout e não gera HTML
   -h, --help    -v, --version
 ```
 

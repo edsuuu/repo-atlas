@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
-import type { Atlas } from '../src/atlas.ts';
+import type { RepoMap } from '../src/repo-map.ts';
 import { type FixtureCommit, makeRepo, tempFolder } from '../test/fixtures.ts';
 
 const commits: FixtureCommit[] = [
@@ -34,7 +34,7 @@ test('the map opens with one building per file and no network', async ({ page })
   page.on('request', (request) => requests.push(request.url()));
 
   await page.goto(pathToFileURL(out).href);
-  await expect.poll(() => page.evaluate(() => window.repoAtlas.stats.instances)).toBe(4);
+  await expect.poll(() => page.evaluate(() => window.repostroll.stats.instances)).toBe(4);
   await expect(page.locator('#summary')).toHaveText('arquivos: 4 · linhas: 3 · commits: 2');
   await expect(page.locator('#notice')).toHaveText('');
 
@@ -45,7 +45,7 @@ test('the map opens with one building per file and no network', async ({ page })
   await page.mouse.move(box.x + box.width / 2 + 150, box.y + box.height / 2 + 80, { steps: 8 });
   await page.mouse.up();
   await expect.poll(async () => before.equals(await page.locator('canvas').screenshot())).toBe(false);
-  await expect.poll(() => page.evaluate(() => window.repoAtlas.stats.frameMs.length)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.repostroll.stats.frameMs.length)).toBeGreaterThan(0);
 
   expect(problems).toEqual([]);
   expect(requests.filter((url) => !/^(file|data):/.test(url))).toEqual([]);
@@ -65,8 +65,8 @@ test('the command line applies its options', () => {
   expect(shared).not.toContain('"Ana"');
 
   const json = runCli(['--json', '--editor', 'zed', '--since', '2024-01-15'], repo);
-  const atlas: Atlas = JSON.parse(json.stdout);
-  expect(atlas.repo).toMatchObject({ editor: 'zed', since: '2024-01-15', partial: true, commits: 1, branch: 'main' });
+  const repoMap: RepoMap = JSON.parse(json.stdout);
+  expect(repoMap.repo).toMatchObject({ editor: 'zed', since: '2024-01-15', partial: true, commits: 1, branch: 'main' });
   expect(json.stderr).toMatch(/^aviso: histórico parcial .*\n$/);
 
   const fallback = runCli([repo, '--no-open']).stdout.trim();

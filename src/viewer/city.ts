@@ -40,7 +40,7 @@ const SKY_LIGHT = Math.PI - SUN_LIGHT * SUN_DIRECTION.y;
 export function createCity(
   canvas: HTMLCanvasElement, model: Model, rects: Float32Array, heights: Float32Array, legendRoom: number, onRender: (camera: PerspectiveCamera) => void,
 ): City {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 

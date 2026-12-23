@@ -1,6 +1,6 @@
 export type Editor = 'vscode' | 'zed' | 'cursor';
 
-export type AtlasNode = {
+export type MapNode = {
   name: string;
   parent: number;
   dir: boolean;
@@ -13,7 +13,7 @@ export type AtlasNode = {
   authors: [author: number, commits: number][];
 };
 
-export type Atlas = {
+export type RepoMap = {
   version: 1;
   repo: {
     name: string;
@@ -29,7 +29,7 @@ export type Atlas = {
   };
   authors: string[];
   langs: string[];
-  nodes: AtlasNode[];
+  nodes: MapNode[];
   edges: [from: number, to: number][];
 };
 
@@ -64,8 +64,8 @@ type Folder = { name: string; path: string; folders: Map<string, Folder>; files:
 const TOP_AUTHORS = 3;
 
 // Os nós saem em pré-ordem: cada pasta vem antes de tudo que está dentro dela.
-export function buildAtlas(input: BuildInput): Atlas {
-  const nodes: AtlasNode[] = [];
+export function buildRepoMap(input: BuildInput): RepoMap {
+  const nodes: MapNode[] = [];
   const langs = ['outros'];
   const indexByFile = new Map<string, number>();
 

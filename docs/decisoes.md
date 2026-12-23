@@ -1,4 +1,4 @@
-# repo-atlas: decisões das revisões do plano
+# repostroll: decisões das revisões do plano
 
 Este arquivo registra o que cada revisão do plano pediu, o que foi aceito, o que foi rejeitado e por quê. Decisões tomadas durante a implementação ficam em `docs/decisoes/T<n>.md`, um arquivo por tarefa.
 

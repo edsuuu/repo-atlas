@@ -11,12 +11,12 @@ const commits: FixtureCommit[] = [
 ];
 
 function selectedPath(page: Page): Promise<string> {
-  return page.evaluate(() => window.repoAtlas.model.paths[window.repoAtlas.state.selected]);
+  return page.evaluate(() => window.repostroll.model.paths[window.repostroll.state.selected]);
 }
 
 function pose(page: Page) {
   return page.evaluate(() => {
-    const { camera, controls } = window.repoAtlas.city!;
+    const { camera, controls } = window.repostroll.city!;
     const { x, y, z } = camera.position;
     const { x: targetX, z: targetZ } = controls.target;
     return { x, y, z, targetX, targetZ, distance: camera.position.distanceTo(controls.target), azimuth: controls.getAzimuthalAngle() };
@@ -38,7 +38,7 @@ async function settled(page: Page) {
 
 function isAimedAt(page: Page, path: string): Promise<boolean> {
   return page.evaluate((wanted) => {
-    const { city, model, rects } = window.repoAtlas;
+    const { city, model, rects } = window.repostroll;
     const [x, z, width, depth] = rects.subarray(model.paths.indexOf(wanted) * 5);
     return Math.hypot(city!.controls.target.x - x - width / 2, city!.controls.target.z - z - depth / 2) < 0.5;
   }, path);
@@ -47,7 +47,7 @@ function isAimedAt(page: Page, path: string): Promise<boolean> {
 // Ponto da tela em que o clique acerta um prédio (ou uma placa de pasta), varrendo o canvas.
 function findPoint(page: Page, kind: 'file' | 'folder') {
   return page.evaluate((wanted) => {
-    const { city, model } = window.repoAtlas;
+    const { city, model } = window.repostroll;
     const { left, top, width, height } = document.querySelector('#city')!.getBoundingClientRect();
     const covers = [document.querySelector('#legend')!.getBoundingClientRect()];
     for (let row = 0.45; row < 0.9; row += 0.02) {
@@ -56,7 +56,7 @@ function findPoint(page: Page, kind: 'file' | 'folder') {
         const y = top + height * row;
         const node = city!.pick(x, y);
         const isCovered = covers.some((cover) => x >= cover.left && x <= cover.right && y >= cover.top && y <= cover.bottom);
-        if (node > 0 && !isCovered && model.atlas.nodes[node].dir === (wanted === 'folder')) {
+        if (node > 0 && !isCovered && model.repoMap.nodes[node].dir === (wanted === 'folder')) {
           return { x, y, path: model.paths[node] };
         }
       }
@@ -322,7 +322,7 @@ test.describe('@zed', () => {
   test('7g: the marker shows on a low building hidden behind tall ones', async ({ page }) => {
     await openMap(page, url);
     const spot = await page.evaluate(() => {
-      const { city, model, rects, state } = window.repoAtlas;
+      const { city, model, rects, state } = window.repostroll;
       const { camera, controls } = city!;
       // Olhar quase rasante, para os vizinhos altos taparem os baixos.
       camera.position.set(controls.target.x, 90, controls.target.z + 900);
@@ -333,15 +333,15 @@ test.describe('@zed', () => {
         const point = city!.pinHead.clone().set(x, y, z).project(camera);
         return { x: left + (point.x + 1) * width / 2, y: top + (1 - point.y) * height / 2 };
       };
-      for (let node = 1; node < model.atlas.nodes.length; node += 1) {
-        const file = model.atlas.nodes[node];
+      for (let node = 1; node < model.repoMap.nodes.length; node += 1) {
+        const file = model.repoMap.nodes[node];
         if (file.dir || file.commits > 2) {
           continue;
         }
         const [x, z, sizeX, sizeZ, ground] = rects.subarray(node * 5);
         const roof = screen(x + sizeX / 2, ground + 3, z + sizeZ / 2);
         const front = city!.pick(roof.x, roof.y);
-        if (front > 0 && front !== node && !model.atlas.nodes[front].dir && model.atlas.nodes[front].commits > 100) {
+        if (front > 0 && front !== node && !model.repoMap.nodes[front].dir && model.repoMap.nodes[front].commits > 100) {
           state.select(node);
           const head = screen(x + sizeX / 2, ground + 125, z + sizeZ / 2);
           if (head.x > left && head.x < left + width && head.y > top && head.y < top + height) {
@@ -354,7 +354,7 @@ test.describe('@zed', () => {
     await nextFrames(page);
     const clip = { x: spot.x - 6, y: spot.y - 6, width: 12, height: 12 };
     const marked = await page.screenshot({ clip });
-    await page.evaluate(() => window.repoAtlas.state.select(0));
+    await page.evaluate(() => window.repostroll.state.select(0));
     await nextFrames(page);
     expect(marked.equals(await page.screenshot({ clip }))).toBe(false);
   });
@@ -383,12 +383,12 @@ test.describe('@zed', () => {
     test(`with motion ${reducedMotion} Enter ${reducedMotion === 'reduce' ? 'jumps' : 'flies'} to the selection`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion });
       await openMap(page, url);
-      await page.evaluate((path) => window.repoAtlas.state.select(window.repoAtlas.model.paths.indexOf(path)), EDITOR);
+      await page.evaluate((path) => window.repostroll.state.select(window.repostroll.model.paths.indexOf(path)), EDITOR);
       await page.locator('#city').focus();
       const start = await settled(page);
       await page.evaluate(() => {
         document.querySelector('#city')!.addEventListener('keydown', () => requestAnimationFrame(() => {
-          document.body.dataset.nextFrame = JSON.stringify(window.repoAtlas.city!.camera.position.toArray());
+          document.body.dataset.nextFrame = JSON.stringify(window.repostroll.city!.camera.position.toArray());
         }), { once: true });
       });
       await page.keyboard.press('Enter');

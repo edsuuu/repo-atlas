@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Atlas } from '../src/atlas.ts';
+import type { RepoMap } from '../src/repo-map.ts';
 import { editorUrl, groupDeps, importers, liveFolders, rankings, topFolders } from '../src/viewer/answers.ts';
 import type { Model } from '../src/viewer/model.ts';
 import { type FakeFile, modelOf } from './models.ts';
 
 function withEdges(files: Record<string, FakeFile | number>, edges: [string, string][]): Model {
   const model = modelOf(files);
-  model.atlas.edges = edges.map(([from, to]) => [model.paths.indexOf(from), model.paths.indexOf(to)]);
+  model.repoMap.edges = edges.map(([from, to]) => [model.paths.indexOf(from), model.paths.indexOf(to)]);
   return model;
 }
 
@@ -75,13 +75,13 @@ test('liveFolders keeps the busiest folder when its subfolders do not explain th
 
   // Os 30 commits foram em arquivos que já não existem: só a contagem da pasta sabe deles.
   const moved = modelOf({ 'src/core/x': { recent: 1 }, 'docs/g': { recent: 1 } });
-  moved.atlas.nodes[0].recent = 31;
-  moved.atlas.nodes[moved.paths.indexOf('src')].recent = 30;
+  moved.repoMap.nodes[0].recent = 31;
+  moved.repoMap.nodes[moved.paths.indexOf('src')].recent = 30;
   assert.deepEqual(liveFolders(moved).map((node) => moved.paths[node]), ['src', 'docs']);
 });
 
 test('editorUrl links only to a known editor and a known root', () => {
-  const repo = (root: string | null, editor = 'vscode') => ({ root, editor }) as Atlas['repo'];
+  const repo = (root: string | null, editor = 'vscode') => ({ root, editor }) as RepoMap['repo'];
   assert.equal(editorUrl(repo(null), 'a/x.ts'), null);
   assert.equal(editorUrl(repo('/tmp/repo', 'javascript'), 'a/x.ts'), null);
   assert.equal(editorUrl(repo('/tmp/meu repo'), 'a/x#1?.ts'), 'vscode://file/tmp/meu%20repo/a/x%231%3F.ts');

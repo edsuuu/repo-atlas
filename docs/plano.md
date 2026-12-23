@@ -1,4 +1,4 @@
-# repo-atlas: plano de implementação
+# repostroll: plano de implementação
 
 > Para quem executa: uma tarefa por vez, teste antes do código (`superpowers:test-driven-development`), prova rodada antes de dizer que terminou. Leia `docs/objetivo.md` e `docs/arquitetura.md` antes de começar; este plano só decide o que eles deixam em aberto.
 >
@@ -6,7 +6,7 @@
 
 **Objetivo:** um comando lê qualquer repositório Git e abre um mapa 3D navegável e útil, provado no Zed.
 
-**Arquitetura:** linha de comando em Node lê o repositório com `git` e grava um HTML único; o visualizador embutido (three.js) desenha uma cidade em treemap. As duas partes só se falam pelo tipo `Atlas`.
+**Arquitetura:** linha de comando em Node lê o repositório com `git` e grava um HTML único; o visualizador embutido (three.js) desenha uma cidade em treemap. As duas partes só se falam pelo tipo `RepoMap`.
 
 **Stack:** Node 22.18+, TypeScript 7.1.2, esbuild 0.28.2, three 0.188.0, `node --test`, `@playwright/test` 1.66.1 com o Chrome já instalado (`PW_BROWSER` troca o navegador). Nenhuma dependência em tempo de execução, nenhum servidor, nenhuma porta.
 
@@ -19,7 +19,7 @@ Convivência (15 times dividem esta máquina de 8 núcleos e 24 GB):
 - `ZED` é `$HOME/projects/zed`, só leitura. Todo `git` contra ele usa `GIT_NO_LAZY_FETCH=1`. Proibido `--numstat`, `-p`, `blame`, `gc`, `fetch` e qualquer comando que leia blobs do histórico ou escreva no `.git` dele. O único `cargo` permitido contra ele é `cargo metadata --no-deps --offline --format-version 1 --manifest-path $ZED_REPO/Cargo.toml`, com a pasta de trabalho fora do Zed (só lê manifestos; não compila).
 - `VEZ` é `python3 $HOME/projects/programa/bin/vez`. Suíte de navegador, `npm run check` e a parte sem `@gpu` do teste de escala (que cria o repositório de 100 mil arquivos) rodam com `VEZ pesado 3 <comando>`. Medição de quadros com GPU e gravação de prints e vídeo rodam com `VEZ tela 1 <comando>`.
 - Navegador sempre headless. Nunca abrir janela: todo uso da linha de comando em teste e em prova leva `--no-open`. Nada captura a tela do dono; print e vídeo saem da página, pelo Playwright.
-- Temporários só em pasta nova: `T=$(mktemp -d /private/tmp/repo-atlas-XXXXXX)` e `TMPDIR=$T` em todo comando. O código de teste usa `mkdtemp(join(tmpdir(), 'repo-atlas-'))` e apaga só o que criou. Nunca usar nem apagar pasta temporária de outro.
+- Temporários só em pasta nova: `T=$(mktemp -d /private/tmp/repostroll-XXXXXX)` e `TMPDIR=$T` em todo comando. O código de teste usa `mkdtemp(join(tmpdir(), 'repostroll-'))` e apaga só o que criou. Nunca usar nem apagar pasta temporária de outro.
 - Este projeto não usa porta. Se alguma tarefa precisar, só de 4140 a 4149 em `127.0.0.1`, e encerra o que iniciou.
 - Escrever só na pasta do projeto e no seu `$T`. O que o Playwright baixar vai para `.pw-browsers/` (`PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers`), nunca para `~/Library`.
 - Sem `sudo`, sem instalar programa no sistema, sem mexer em ajuste do macOS. Se precisar, registre em "Bloqueios" e siga.
@@ -30,7 +30,7 @@ Código:
 
 - Skills: `ponytail`, `clean-code`, `clean-architecture`, `style-edsu`; no visualizador e na página, `front-end-design-system`. Não há skill de TypeScript instalada.
 - Código em inglês; mensagens, tela e documentos em português do Brasil.
-- Domínio puro (`atlas.ts`, `scan/deps/*`, `viewer/model.ts`, `layout.ts`, `scales.ts`, `answers.ts`) não importa `node:fs`, `node:child_process`, DOM nem three.
+- Domínio puro (`repo-map.ts`, `scan/deps/*`, `viewer/model.ts`, `layout.ts`, `scales.ts`, `answers.ts`) não importa `node:fs`, `node:child_process`, DOM nem three.
 - Dependências: só as seis de desenvolvimento da arquitetura, com versão exata no `package.json` e `package-lock.json` no repositório. Instalar com `npm ci`.
 - Nunca `innerHTML`. Nunca rodar `git` por shell. Nunca escrever dentro do repositório lido.
 - Testes com `@zed` no nome só rodam com `ZED_REPO` definido; com `@gpu`, só com `GPU=1`; com `@escala`, só com `ESCALA=1` (T4, T7, T9 e T10); com `@midia`, só com `MIDIA=1` (T9 e T10). Sem as variáveis, pulam (é assim que o CI e o `npm run check` do dia a dia rodam). No máximo 2 trabalhadores do Playwright.
@@ -58,14 +58,14 @@ Entradas que a especificação não descreve e que mais machucam quem usa. Cada 
 ```
 package.json  package-lock.json  tsconfig.json  build.mjs  playwright.config.ts  .gitignore
 src/cli.ts                    argumentos, mensagens, saída
-src/atlas.ts                  tipos + buildAtlas
+src/repo-map.ts               tipos + buildRepoMap
 src/html.ts                   renderHtml
 src/scan/git.ts               git, gitLines, GitError
 src/scan/files.ts             listFiles
 src/scan/activity.ts          readActivity
 src/scan/deps.ts              findDeps
 src/scan/deps/{rust,ecma,python,go,php}.ts
-src/viewer/main.ts            liga tudo; expõe window.repoAtlas
+src/viewer/main.ts            liga tudo; expõe window.repostroll
 src/viewer/{model,layout,scales,answers,state}.ts     puro
 src/viewer/{city,camera,labels,arcs}.ts               three e DOM
 src/viewer/ui/{topbar,tree,panel,legend}.ts
@@ -97,21 +97,21 @@ T3 e T4 rodam em paralelo: nenhuma edita arquivo da outra. A T4 só começa com 
 
 Junta a T1 e a T2 do plano anterior. O comando `log` é a fronteira de segurança e também a fonte da atividade; ficam com o mesmo dono e com o mesmo teste.
 
-**Arquivos:** criar `package.json`, `package-lock.json`, `tsconfig.json`, `build.mjs`, `playwright.config.ts`, `.gitignore`, `src/cli.ts`, `src/atlas.ts`, `src/html.ts`, `src/scan/git.ts`, `src/scan/files.ts`, `src/scan/activity.ts`, `src/scan/deps.ts`, `src/viewer/main.ts`, `src/viewer/model.ts`, `src/viewer/layout.ts`, `src/viewer/city.ts`, `src/viewer/viewer.css`, `site/tokens.css`, `test/fixtures.ts`, `test/git.test.ts`, `test/files.test.ts`, `test/activity.test.ts`, `test/atlas.test.ts`, `test/html.test.ts`, `test/layout.test.ts`, `e2e/smoke.spec.ts`, `docs/decisoes/T1.md`.
+**Arquivos:** criar `package.json`, `package-lock.json`, `tsconfig.json`, `build.mjs`, `playwright.config.ts`, `.gitignore`, `src/cli.ts`, `src/repo-map.ts`, `src/html.ts`, `src/scan/git.ts`, `src/scan/files.ts`, `src/scan/activity.ts`, `src/scan/deps.ts`, `src/viewer/main.ts`, `src/viewer/model.ts`, `src/viewer/layout.ts`, `src/viewer/city.ts`, `src/viewer/viewer.css`, `site/tokens.css`, `test/fixtures.ts`, `test/git.test.ts`, `test/files.test.ts`, `test/activity.test.ts`, `test/repo-map.test.ts`, `test/html.test.ts`, `test/layout.test.ts`, `e2e/smoke.spec.ts`, `docs/decisoes/T1.md`.
 
 **Resultado:** `node dist/cli.js <repo>` grava um HTML único; o mapa mostra uma caixa por arquivo, com área igual às linhas, e a câmera se move com o mouse. Cada arquivo e cada pasta tem commits, data da última alteração e até 3 autores. Todas as opções da linha de comando já são lidas e aplicadas (`-o`, `--no-open`, `--since`, `--share`, `--editor`, `--json`, `-h`, `-v`). Dependências saem vazias, com a assinatura final. O repositório Git do projeto existe (`git init -b main`), com `docs/` no primeiro commit.
 
 **Produz (os nomes que as outras tarefas usam):**
 
 ```ts
-// src/atlas.ts  (Atlas e AtlasNode como em docs/arquitetura.md)
+// src/repo-map.ts  (RepoMap e MapNode como em docs/arquitetura.md)
 export type Editor = 'vscode' | 'zed' | 'cursor';
 export type ScannedFile = { path: string; lines: number; bytes: number; lang: string; text: string | null };
 export type PathActivity = { commits: number; last: number; authors: Map<number, number> };
 export type Activity = { commits: number; partial: boolean; authors: string[]; byPath: Map<string, PathActivity> }; // chave: arquivo ou pasta; '' é a raiz
 export type BuildInput = { name: string; head: string; branch: string; root: string | null; editor: Editor; since: string | null;
   share: boolean; files: ScannedFile[]; activity: Activity; deps: [from: string, to: string][] };
-export function buildAtlas(input: BuildInput): Atlas;      // share: root null, authors [], branch ''
+export function buildRepoMap(input: BuildInput): RepoMap;      // share: root null, authors [], branch ''
 
 // src/scan/git.ts
 export class GitError extends Error {}
@@ -122,16 +122,16 @@ export function gitLines(root: string, args: string[]): AsyncIterable<string>; /
 export function listFiles(root: string): ScannedFile[];   // text: linguagens com extrator e manifestos (Cargo.toml, package.json, tsconfig.json, jsconfig.json, go.mod, composer.json), até 1 MB
 export function readActivity(root: string, since: string | null): Promise<Activity>;       // completo
 export function findDeps(files: ScannedFile[]): [from: string, to: string][];              // T1: []
-export function renderHtml(atlas: Atlas, viewerJs: string, css: string): string;
+export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string): string;
 
 // src/viewer/model.ts · layout.ts · city.ts
-export type Model = { atlas: Atlas; paths: string[]; end: Int32Array; children: number[][] }; // end[i] = índice do último descendente
-export function buildModel(atlas: Atlas): Model;
+export type Model = { repoMap: RepoMap; paths: string[]; end: Int32Array; children: number[][] }; // end[i] = índice do último descendente
+export function buildModel(repoMap: RepoMap): Model;
 export function layoutCity(model: Model): Float32Array;   // 5 números por nó: x, z, largura, profundidade, y; cidade de lado 1000 centrada na origem
 export function createCity(canvas: HTMLCanvasElement, model: Model, rects: Float32Array): City;
 
 // src/viewer/main.ts
-window.repoAtlas = { model, stats: { instances: number, frameMs: number[] } };   // frameMs: últimos 120 quadros
+window.repostroll = { model, stats: { instances: number, frameMs: number[] } };   // frameMs: últimos 120 quadros
 
 // test/fixtures.ts
 export function makeRepo(commits: { author: string; date: string; files: Record<string, string | Uint8Array | null> }[]): string; // null apaga o arquivo; pasta criada com mkdtemp; git com GIT_CONFIG_GLOBAL=/dev/null
@@ -158,14 +158,14 @@ export function hostileConfig(repo: string): string;   // grava no .git/config a
     - `blob-less clone is complete`: `git clone --filter=blob:none file://<fixture>` → contagens iguais às do original e `partial === false`.
     - `subfolder returns paths relative to it`: `readActivity(<repo>/a, null)` tem a chave `x.ts` e nenhuma de fora.
     - `@zed`: `partial === false` (o Zed é `blob:none`, com histórico inteiro); `crates/editor/src/editor.rs`, `Cargo.toml`, `crates/project/src/project.rs`, `README.md` e `crates/vim/src/vim.rs` têm commits iguais a `git rev-list --count --full-history --no-merges HEAD -- <arquivo>` e `last` igual ao maior valor de `git log --no-merges --full-history --format=%at HEAD -- <arquivo>`; a linha `packs:` de `git count-objects -v` é igual antes e depois; termina em menos de 10 s.
-  - `atlas.test.ts` · `buildAtlas keeps parents before children and sums lines`: `nodes[0].parent === -1`; todo `parent` é menor que o índice do filho; `nodes[0].lines` é a soma dos arquivos; com `share: true`, `repo.root === null`, `authors` vazio, nenhum nó com autores e `repo.branch === ''`.
-  - `html.test.ts` · `renderHtml escapes markup in names`: nó chamado `</script><script>alert(1)</script>` → a saída não contém esse texto e o bloco JSON extraído, depois de `JSON.parse`, é igual ao `Atlas`. `csp carries the script hash`: o `sha256` da política é o do conteúdo do script.
+  - `repo-map.test.ts` · `buildRepoMap keeps parents before children and sums lines`: `nodes[0].parent === -1`; todo `parent` é menor que o índice do filho; `nodes[0].lines` é a soma dos arquivos; com `share: true`, `repo.root === null`, `authors` vazio, nenhum nó com autores e `repo.branch === ''`.
+  - `html.test.ts` · `renderHtml escapes markup in names`: nó chamado `</script><script>alert(1)</script>` → a saída não contém esse texto e o bloco JSON extraído, depois de `JSON.parse`, é igual ao `RepoMap`. `csp carries the script hash`: o `sha256` da política é o do conteúdo do script.
   - `layout.test.ts` · `layoutCity gives area proportional to lines`: área de cada arquivo proporcional às linhas (1% de folga); filho dentro do pai; irmãos não se cruzam.
-  - `e2e/smoke.spec.ts`: gera o HTML de um `makeRepo`, abre por `file://`; `window.repoAtlas.stats.instances` é o número de arquivos; nenhum erro no console; nenhuma requisição fora de `file://`.
+  - `e2e/smoke.spec.ts`: gera o HTML de um `makeRepo`, abre por `file://`; `window.repostroll.stats.instances` é o número de arquivos; nenhum erro no console; nenhuma requisição fora de `file://`.
 - [ ] Implementar `git`/`gitLines` com o ambiente e as opções da seção de segurança da arquitetura: `--no-pager -c core.fsmonitor=false -c core.quotepath=off -c log.showRoot=true` em todo comando; `GIT_NO_LAZY_FETCH=1`, `GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0` no ambiente.
 - [ ] Implementar `listFiles` com `git ls-files -z --deduplicate`.
 - [ ] Implementar `readActivity` com o comando da arquitetura (`--no-show-signature`, sem pathspec), lendo em fluxo: nunca juntar a saída inteira na memória. `partial` é verdadeiro em clone raso (`rev-parse --is-shallow-repository`), em clone sem árvores (`partialclonefilter` começando por `tree:`), com `--since` e quando o `log` termina com erro; nesse último caso a contagem lida é descartada.
-- [ ] Implementar `buildAtlas`, `renderHtml` (política de conteúdo com hash) e `cli.ts` (`parseArgs` do `node:util`; abrir com `open`, `xdg-open` ou `start`; saída padrão em `mkdtemp`; sem `--share`, a linha de aviso da arquitetura no `stderr`).
+- [ ] Implementar `buildRepoMap`, `renderHtml` (política de conteúdo com hash) e `cli.ts` (`parseArgs` do `node:util`; abrir com `open`, `xdg-open` ou `start`; saída padrão em `mkdtemp`; sem `--share`, a linha de aviso da arquitetura no `stderr`).
 - [ ] `build.mjs`: empacota `src/viewer/main.ts` em um `.js` minificado e `src/cli.ts` em `dist/cli.js`, com o `.js` do visualizador, `site/tokens.css` e `viewer.css` embutidos como texto.
 - [ ] `playwright.config.ts`: headless, 2 trabalhadores. `PW_BROWSER` escolhe o navegador: `chrome` (padrão fora do CI; só ele leva `channel: 'chrome'`), `chromium` (padrão no CI), `firefox`, `webkit`; valor desconhecido é erro. Argumentos `--use-angle=metal --enable-gpu` só com `GPU=1` e só em `chrome` e `chromium`.
 - [ ] Visualizador mínimo: `buildModel`, `layoutCity` (treemap quadriculado simples), `createCity` (um `InstancedMesh`, `MapControls`, desenho sob demanda).
@@ -173,7 +173,7 @@ export function hostileConfig(repo: string): string;   // grava no .git/config a
 **Prova:**
 
 ```
-T=$(mktemp -d /private/tmp/repo-atlas-XXXXXX) && export TMPDIR=$T GIT_NO_LAZY_FETCH=1 ZED_REPO=$HOME/projects/zed \
+T=$(mktemp -d /private/tmp/repostroll-XXXXXX) && export TMPDIR=$T GIT_NO_LAZY_FETCH=1 ZED_REPO=$HOME/projects/zed \
  && npm ci && python3 $HOME/projects/programa/bin/vez pesado 3 npm run check \
  && node dist/cli.js $ZED_REPO --no-open -o $T/zed.html 2> $T/aviso.txt && grep -q -- '--share' $T/aviso.txt \
  && test "$(node dist/cli.js $ZED_REPO --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).nodes.filter(n=>!n.dir).length")" = "$(git -C $ZED_REPO ls-files --deduplicate | wc -l | tr -d ' ')"
@@ -219,7 +219,7 @@ A fábrica monta uma vez o índice da linguagem (dependências de caminho de cad
   - `@zed`, módulo embutido (5e): o teste escolhe no próprio repositório um arquivo `.rs` que tenha `use super::` só dentro de `mod tests {` e que tenha arquivo pai (não seja a raiz do crate), e confere que não há aresta dele para o pai. Em 22/12/2026 há 544 candidatos; o teste falha se não achar nenhum, para não passar vazio.
 - [ ] Implementar um extrator por arquivo. Arquivo sem `text` (grande ou binário) é pulado.
 
-**Prova:** `TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX) ZED_REPO=$HOME/projects/zed node --test test/deps.test.ts` → todos passam, nenhum pulado. Precisa de `cargo` no PATH (está em `~/.cargo/bin`); sem ele o teste `@zed` falha com mensagem clara em vez de pular. Referência do protótipo: 2.267 pares achados, 99,3% dos 2.282 do gabarito. O Zed não tem crate com hífen, dependência renomeada nem `[lib] name` diferente: esses casos só são provados pelos repositórios de exemplo.
+**Prova:** `TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX) ZED_REPO=$HOME/projects/zed node --test test/deps.test.ts` → todos passam, nenhum pulado. Precisa de `cargo` no PATH (está em `~/.cargo/bin`); sem ele o teste `@zed` falha com mensagem clara em vez de pular. Referência do protótipo: 2.267 pares achados, 99,3% dos 2.282 do gabarito. O Zed não tem crate com hífen, dependência renomeada nem `[lib] name` diferente: esses casos só são provados pelos repositórios de exemplo.
 
 ---
 
@@ -259,12 +259,12 @@ export function updateLabels(container: HTMLElement, model: Model, rects: Float3
   - `tokens.test.ts`: lê `site/tokens.css`, nos dois temas. `text tokens meet AA`: `--ink`, `--ink-2`, `--accent`, `--dep-in` e `--warn` têm contraste de pelo menos 4,5 contra `--paper` e `--paper-2`; `--line-strong` pelo menos 3. `heat ramp is monotonic and separates from the ground`: luminosidade de `--heat-1` a `--heat-5` sempre no mesmo sentido; vizinhas com pelo menos 1,3; cada faixa e cada cor de linguagem com pelo menos 1,3 contra `--ground-a` e `--ground-b`.
   - `layout.test.ts`, somar: `single-child folder chains share one rect` (`a/b/c/f.ts` → `a`, `b` e `c` com o mesmo retângulo); `zero-line file still has area`; `single-file repo fills the city`; `top-level streets are wider than inner streets`; `@escala 100k nodes lay out under 1 s` (só com `ESCALA=1`: tempo absoluto depende da carga da máquina; o requisito do produto é medido na T7).
   - `scales.test.ts`: `heightOf(0, 100) === 1.5`; `heightOf(100, 100) === 71.5`; `heightOf(500, 100) === 71.5`; `heightOf(0, 0) === 1.5` (a fórmula antiga dava `NaN`); valores iguais têm o mesmo quantil; com todos os valores iguais (`[0, 0, 0]`) o quantil é `0.5`, finito; `heatStop` cobre 0 a 4; `isLockfile('Cargo.lock')` e não `isLockfile('lock.rs')`.
-  - `e2e/city.spec.ts`, sem marca: o mapa de um clone `--filter=tree:0` de um `makeRepo` (atividade zero de verdade) abre com uma instância por arquivo, sem erro no console, e `window.repoAtlas.stats.heightRange` é `[1.5, 1.5]`.
+  - `e2e/city.spec.ts`, sem marca: o mapa de um clone `--filter=tree:0` de um `makeRepo` (atividade zero de verdade) abre com uma instância por arquivo, sem erro no console, e `window.repostroll.stats.heightRange` é `[1.5, 1.5]`.
   - `e2e/city.spec.ts`, `@zed`: o `--json` do Zed tem `repo.commits > 0` e mais de 1.000 arquivos com `commits > 0` (prova que a atividade chegou; sem isso a tarefa não começa); instâncias iguais ao número de arquivos; pelo menos 4 das 5 faixas de recência com mais de 5% dos arquivos cada, calculado no teste com `quantileOf` e `heatStop` sobre o `--json` (é a medida de "cor não uniforme"); na visão geral, pelo menos 10 rótulos visíveis, nenhum par com retângulos que se cruzam e nenhum rótulo com o texto `src`; legenda com 5 faixas de recência; trocar para linguagem troca a legenda para nomes de linguagem; tema escuro aplica `--paper` escuro; `highlight` de `crates/editor/src/editor.rs` deixa o alfinete dentro da tela. `@gpu`: girar a câmera por 120 quadros dá mediana de `frameMs` de até 33.
 - [ ] Implementar as seis regras de legibilidade da arquitetura (quantil, ruas por nível, fusão de cadeia, rótulos com nível de detalhe e sem colisão, teto de altura com mínimo quando não há atividade, posto médio).
 - [ ] Gravar pelo Playwright prints em 1440 px, claro e escuro, no seu `$T`; abrir e descrever em `docs/decisoes/T4.md` o que se vê e o que ainda atrapalha. Comparar com `docs/prototipo/2-visao-geral.png`: os defeitos de lá (nomes sobrepostos, `src` com nome próprio, cor quase uniforme) não podem aparecer.
 
-**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX); npm run build && ESCALA=1 node --test test/layout.test.ts test/scales.test.ts test/tokens.test.ts && ZED_REPO=$HOME/projects/zed GPU=1 python3 $HOME/projects/programa/bin/vez tela 1 npx playwright test e2e/city.spec.ts` → todos passam, nenhum pulado.
+**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX); npm run build && ESCALA=1 node --test test/layout.test.ts test/scales.test.ts test/tokens.test.ts && ZED_REPO=$HOME/projects/zed GPU=1 python3 $HOME/projects/programa/bin/vez tela 1 npx playwright test e2e/city.spec.ts` → todos passam, nenhum pulado.
 
 ---
 
@@ -304,7 +304,7 @@ Teclas: `W A S D` e setas andam; `Q` `E` giram; `+` `-` aproximam; `Enter` enqua
   - `e2e/navigation.spec.ts`, `@zed`: um teste por letra do critério 7; `/`, `editor.rs`, `Enter` seleciona `crates/editor/src/editor.rs` em até 2 s; recarregar com o hash restaura seleção e modo; só com teclado, pela árvore (`ArrowDown`, `ArrowRight`, `Enter`), chega a `crates/editor/src/editor.rs`; com `reducedMotion: 'reduce'`, a câmera muda de posição no quadro seguinte ao `Enter`; depois de enquadrar `crates/editor`, pelo menos 5 rótulos de arquivo visíveis e sem cruzamento; passar o mouse num prédio mostra a dica com o caminho dele.
 - [ ] Implementar. A árvore usa `role="tree"`, foco itinerante e cria os filhos só ao expandir. A dica não aparece com a câmera em movimento.
 
-**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX); node --test test/model.test.ts test/state.test.ts && npm run build && ZED_REPO=$HOME/projects/zed python3 $HOME/projects/programa/bin/vez pesado 3 npx playwright test e2e/navigation.spec.ts` → todos passam, nenhum pulado.
+**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX); node --test test/model.test.ts test/state.test.ts && npm run build && ZED_REPO=$HOME/projects/zed python3 $HOME/projects/programa/bin/vez pesado 3 npx playwright test e2e/navigation.spec.ts` → todos passam, nenhum pulado.
 
 ---
 
@@ -323,7 +323,7 @@ Teclas: `W A S D` e setas andam; `Q` `E` giram; `+` `-` aproximam; `Enter` enqua
 export type Grouped = [node: number, count: number][];                                  // do maior para o menor
 export function groupDeps(model: Model, node: number): { out: Grouped; in: Grouped };
 export function rankings(model: Model): { hubs: number[]; hot: number[]; big: number[] }; // 10 arquivos cada, sem arquivo de trava
-export function editorUrl(repo: Atlas['repo'], path: string): string | null;            // null sem repo.root
+export function editorUrl(repo: RepoMap['repo'], path: string): string | null;            // null sem repo.root
 ```
 
 Regra do grupo: para cada alvo fora do nó selecionado, o grupo é o filho do ancestral comum mais próximo, do lado do alvo. Arestas internas ao nó não contam.
@@ -338,7 +338,7 @@ Regra do grupo: para cada alvo fora do nó selecionado, o grupo é o filho do an
 - [ ] Implementar. Arcos: no máximo 40, saída em linha cheia `--accent`, entrada tracejada `--dep-in`. O painel diz que as dependências são aproximação.
 - [ ] Não clicar no link do editor: abriria uma janela na tela do dono. Fica como item 5 dos bloqueios.
 
-**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX); node --test test/answers.test.ts && npm run build && ZED_REPO=$HOME/projects/zed python3 $HOME/projects/programa/bin/vez pesado 3 npx playwright test e2e/panel.spec.ts` → todos passam, nenhum pulado.
+**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX); node --test test/answers.test.ts && npm run build && ZED_REPO=$HOME/projects/zed python3 $HOME/projects/programa/bin/vez pesado 3 npx playwright test e2e/panel.spec.ts` → todos passam, nenhum pulado.
 
 ---
 
@@ -365,7 +365,7 @@ Regra do grupo: para cada alvo fora do nó selecionado, o grupo é o filho do an
 - [ ] `e2e/a11y.spec.ts`: percurso só com teclado (busca, árvore, cena, painel) com contorno de foco visível em cada parada; navegador iniciado com `--disable-3d-apis` mostra o aviso e a árvore, a busca e o painel funcionam; a faixa "histórico parcial" tem `role="status"`.
 - [ ] `scripts/make-big-repo.mjs <pasta> <n>`: cria um repositório Git com `n` arquivos pequenos em pastas aninhadas e um commit. `e2e/scale.spec.ts`, **o arquivo inteiro marcado `@escala`** (só roda com `ESCALA=1`; fica fora do `npm run check` e do CI, para não criar 100 mil arquivos a cada rodada nem falhar por carga dos outros times): com 100 000 arquivos (em `$TMPDIR`, apagado no fim), gerar o HTML leva até 60 s; a página abre com 100 000 instâncias. `@escala @gpu`: mediana de `frameMs` de até 33, reaproveitando o HTML que a primeira parte deixou em `$TMPDIR` (gera de novo só se não existir), para a fila `tela` não carregar a criação dos 100 mil arquivos.
 
-**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX); ESCALA=1 python3 $HOME/projects/programa/bin/vez pesado 3 npm run check && ESCALA=1 GPU=1 python3 $HOME/projects/programa/bin/vez tela 1 npx playwright test e2e/scale.spec.ts --grep @gpu` → todos passam, e nenhum teste `@escala` pulado. Se o limite de 60 s estourar com a máquina carregada, repetir uma vez e registrar os dois tempos em `docs/decisoes/T7.md`; não aumentar o limite.
+**Prova:** `export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX); ESCALA=1 python3 $HOME/projects/programa/bin/vez pesado 3 npm run check && ESCALA=1 GPU=1 python3 $HOME/projects/programa/bin/vez tela 1 npx playwright test e2e/scale.spec.ts --grep @gpu` → todos passam, e nenhum teste `@escala` pulado. Se o limite de 60 s estourar com a máquina carregada, repetir uma vez e registrar os dois tempos em `docs/decisoes/T7.md`; não aumentar o limite.
 
 ---
 
@@ -389,7 +389,7 @@ Regra do grupo: para cada alvo fora do nó selecionado, o grupo é o filho do an
 **Prova:**
 
 ```
-export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX) GIT_NO_LAZY_FETCH=1; npm run build \
+export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX) GIT_NO_LAZY_FETCH=1; npm run build \
  && node dist/cli.js $HOME/projects/zed --share --no-open -o site/demo/zed.html \
  && python3 $HOME/projects/programa/bin/vez pesado 3 npx playwright test e2e/site.spec.ts --grep-invert @midia \
  && ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f) }' .github/workflows/*.yml .github/ISSUE_TEMPLATE/*.yml \
@@ -422,7 +422,7 @@ Esperado: tudo com saída 0.
 **Prova:**
 
 ```
-export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX) PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers ZED_REPO=$HOME/projects/zed; \
+export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX) PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers ZED_REPO=$HOME/projects/zed; \
  ESCALA=1 python3 $HOME/projects/programa/bin/vez pesado 3 npm run check; echo "check: $?"; \
  GPU=1 ESCALA=1 MIDIA=1 python3 $HOME/projects/programa/bin/vez tela 1 npx playwright test --grep "@gpu|@midia"; echo "gpu e mídia: $?"; \
  test -s site/media/tour.mp4 && test "$(ls site/media/*.png | wc -l)" -ge 6 \
@@ -453,7 +453,7 @@ Esperado: mídia gravada, 14 linhas de critério com veredito, a tabela "Mapa co
 **Prova:**
 
 ```
-export TMPDIR=$(mktemp -d /private/tmp/repo-atlas-XXXXXX) PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers ZED_REPO=$HOME/projects/zed GIT_NO_LAZY_FETCH=1; \
+export TMPDIR=$(mktemp -d /private/tmp/repostroll-XXXXXX) PLAYWRIGHT_BROWSERS_PATH=$PWD/.pw-browsers ZED_REPO=$HOME/projects/zed GIT_NO_LAZY_FETCH=1; \
  ESCALA=1 python3 $HOME/projects/programa/bin/vez pesado 3 npm run check \
  && GPU=1 ESCALA=1 MIDIA=1 python3 $HOME/projects/programa/bin/vez tela 1 npx playwright test --grep "@gpu|@midia" \
  && test "$(grep -c '^| *[0-9]\+ *|' docs/validacao.md)" -ge 14 && ! grep -qiE '\| *falhou *\|? *$' docs/validacao.md \
@@ -485,8 +485,8 @@ Igual a `docs/objetivo.md`: pasta sem Git, churn, renomeações, outras linguage
 
 ## Bloqueios (só o dono resolve)
 
-1. Criar `edsuuu/repo-atlas` no GitHub, fazer o push e ligar o GitHub Pages. Nenhum agente faz push. O CI só roda de verdade depois disso.
-2. Publicar no npm para o comando virar `npx repo-atlas`. Sem isso a v1 se instala por clone.
+1. Criar `edsuuu/repostroll` no GitHub, fazer o push e ligar o GitHub Pages. Nenhum agente faz push. O CI só roda de verdade depois disso.
+2. Publicar no npm para o comando virar `npx repostroll`. Sem isso a v1 se instala por clone.
 3. `$HOME/projects/zed/.git`: o teste de `--numstat` do primeiro planejamento fez o Git baixar blobs e deixou o resto `objects/pack/tmp_pack_FGyKis` (conferido em 22/12/2026: 184 packs, 141 MB, 1 item de lixo). Nada foi apagado. Para limpar: `git -C $HOME/projects/zed gc`.
 4. Skills sugeridas pelo primeiro planejador e não instaladas, porque a instalação pede confirmação (números dele, não conferidos): `cloudai-x/threejs-skills@threejs-performance` e `@threejs-interaction` para T4 e T5; `addyosmani/web-quality-skills@accessibility` para T5 e T7. Revise o `SKILL.md` antes de instalar. O plano funciona sem elas.
 5. Clicar uma vez em "Abrir no editor" no mapa de um repositório seu e confirmar que o VS Code abre o arquivo. Os agentes só conferem o formato do link, para não abrir janela na sua tela.

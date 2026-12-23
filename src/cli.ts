@@ -4,7 +4,7 @@ import { mkdtempSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { type Atlas, buildAtlas, type Editor } from './atlas.ts';
+import { buildRepoMap, type Editor, type RepoMap } from './repo-map.ts';
 import { renderHtml } from './html.ts';
 import { isPastDate, readActivity } from './scan/activity.ts';
 import { findDeps } from './scan/deps.ts';
@@ -16,7 +16,7 @@ declare const VIEWER_JS: string;
 declare const VIEWER_CSS: string;
 
 const EDITORS: Editor[] = ['vscode', 'zed', 'cursor'];
-const HELP = `repo-atlas [caminho]            mapa 3D de um repositório Git (padrão: pasta atual)
+const HELP = `repostroll [caminho]            mapa 3D de um repositório Git (padrão: pasta atual)
   -o, --out <arquivo.html>      onde gravar (padrão: uma pasta temporária nova)
       --no-open                 não abre o navegador
       --since <data>            limita o histórico, no formato do git (2024-01-31, "6 months ago")
@@ -61,12 +61,12 @@ async function main(args: string[]): Promise<void> {
     editor,
     json: values.json,
   };
-  const atlas = await scan(options);
+  const repoMap = await scan(options);
   if (options.json) {
-    process.stdout.write(`${JSON.stringify(atlas)}\n`);
+    process.stdout.write(`${JSON.stringify(repoMap)}\n`);
     return;
   }
-  const file = writeHtml(atlas, options.out);
+  const file = writeHtml(repoMap, options.out);
   if (!options.share) {
     warn('este arquivo contém o caminho local e nomes de autores; use --share para anexar ou publicar');
   }
@@ -96,11 +96,11 @@ function parseCommandLine(args: string[]) {
     const { code, message } = error as NodeJS.ErrnoException;
     const option = message.match(/'(.+?)'/)?.[1] ?? '';
     const reason = code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION' ? 'opção desconhecida' : 'valor faltando ou sobrando em';
-    throw new UsageError(`${reason}: ${option}. Veja repo-atlas --help.`, { cause: error });
+    throw new UsageError(`${reason}: ${option}. Veja repostroll --help.`, { cause: error });
   }
 }
 
-async function scan({ folder, since, share, editor }: Options): Promise<Atlas> {
+async function scan({ folder, since, share, editor }: Options): Promise<RepoMap> {
   if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
     throw new UsageError(`pasta não encontrada: ${folder}`);
   }
@@ -117,7 +117,7 @@ async function scan({ folder, since, share, editor }: Options): Promise<Atlas> {
     const reason = activity.error === null ? 'clone raso, clone sem árvores ou --since' : `o git log falhou: ${activity.error}`;
     warn(`histórico parcial (${reason}); commits lidos: ${activity.commits}`);
   }
-  return buildAtlas({
+  return buildRepoMap({
     name: basename(folder),
     head: git(folder, ['rev-parse', '--short', 'HEAD']).trim(),
     branch: git(folder, ['rev-parse', '--abbrev-ref', 'HEAD']).trim(),
@@ -147,12 +147,12 @@ function assertRepository(folder: string): void {
   }
 }
 
-function writeHtml(atlas: Atlas, out: string | null): string {
+function writeHtml(repoMap: RepoMap, out: string | null): string {
   const file = out === null
-    ? join(mkdtempSync(join(tmpdir(), 'repo-atlas-')), `${atlas.repo.name}-${atlas.repo.head}.html`)
+    ? join(mkdtempSync(join(tmpdir(), 'repostroll-')), `${repoMap.repo.name}-${repoMap.repo.head}.html`)
     : resolve(out);
   try {
-    writeFileSync(file, renderHtml(atlas, VIEWER_JS, VIEWER_CSS));
+    writeFileSync(file, renderHtml(repoMap, VIEWER_JS, VIEWER_CSS));
   } catch (error) {
     throw new UsageError(`não consegui gravar ${file}: ${(error as Error).message}`, { cause: error });
   }

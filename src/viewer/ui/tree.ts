@@ -4,7 +4,7 @@ import type { State } from '../state.ts';
 // Árvore achatada com aria-level: abrir insere as linhas dos filhos logo abaixo, fechar remove tudo de nível maior.
 // ponytail: cria uma linha por filho; se uma pasta com dezenas de milhares de arquivos travar, renderizar só a parte visível.
 export function createTree(container: HTMLElement, model: Model, state: State, go: (node: number) => void): void {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const rows = new Map<number, HTMLElement>();
   let current: HTMLElement | null = null;
 

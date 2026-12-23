@@ -56,16 +56,16 @@ test('layout and links', async ({ page }) => {
 
 test('the demo opens with one building per file', async ({ page }) => {
   const problems = await openMap(page, demoUrl);
-  const atlas = JSON.parse(readFileSync(join(site, 'demo/zed.html'), 'utf8').match(/id="atlas">(.*?)<\/script>/)![1]);
-  const files = atlas.nodes.filter((node: { dir: unknown }) => !node.dir).length;
-  expect(await page.evaluate(() => window.repoAtlas.stats.instances)).toBe(files);
+  const repoMap = JSON.parse(readFileSync(join(site, 'demo/zed.html'), 'utf8').match(/id="repo-map">(.*?)<\/script>/)![1]);
+  const files = repoMap.nodes.filter((node: { dir: unknown }) => !node.dir).length;
+  expect(await page.evaluate(() => window.repostroll.stats.instances)).toBe(files);
   expect(problems).toEqual([]);
 
   // O texto da página não pode prometer números que o mapa não mostra.
   await page.goto(pageUrl);
   const format = (value: number) => value.toLocaleString('pt-BR');
   await expect(page.locator('[data-fact="arquivos"]')).toHaveText(format(files));
-  await expect(page.locator('[data-fact="linhas"]')).toHaveText(format(atlas.nodes[0].lines));
+  await expect(page.locator('[data-fact="linhas"]')).toHaveText(format(repoMap.nodes[0].lines));
 });
 
 test('each place in the index takes the map there', async ({ page }) => {

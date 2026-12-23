@@ -10,11 +10,11 @@ const FILES = 100_000;
 const LIMIT = 60_000;
 const root = join(import.meta.dirname, '..');
 // Fica no TMPDIR para a fila da tela reaproveitar o que a fila pesada gerou.
-const html = join(tmpdir(), 'repo-atlas-escala.html');
+const html = join(tmpdir(), 'repostroll-escala.html');
 
-// Gera o repositório, mede só o repo-atlas e apaga o repositório mesmo se algo falhar.
+// Gera o repositório, mede só o repostroll e apaga o repositório mesmo se algo falhar.
 function makeBigMap(): number {
-  const repo = mkdtempSync(join(tmpdir(), 'repo-atlas-grande-'));
+  const repo = mkdtempSync(join(tmpdir(), 'repostroll-grande-'));
   try {
     execFileSync(process.execPath, [join(root, 'scripts/make-big-repo.mjs'), repo, String(FILES)]);
     const start = performance.now();
@@ -37,7 +37,7 @@ async function openBigMap(page: Page): Promise<string[]> {
   });
   const start = performance.now();
   await page.goto(pathToFileURL(html).href);
-  await page.waitForFunction(() => window.repoAtlas?.stats.instances > 0, null, { timeout: 0 });
+  await page.waitForFunction(() => window.repostroll?.stats.instances > 0, null, { timeout: 0 });
   console.log(`página pronta em ${((performance.now() - start) / 1000).toFixed(1)} s`);
   return problems;
 }
@@ -52,7 +52,7 @@ test.describe('@escala', () => {
     expect(elapsed).toBeLessThanOrEqual(LIMIT);
 
     const problems = await openBigMap(page);
-    expect(await page.evaluate(() => window.repoAtlas.stats.instances)).toBe(FILES);
+    expect(await page.evaluate(() => window.repostroll.stats.instances)).toBe(FILES);
     await expect(page.locator('#summary')).toContainText('arquivos: 100.000');
 
     await page.locator('#search').fill('f99999.ts');
@@ -73,7 +73,7 @@ test.describe('@escala', () => {
     const { renderer, frames } = await page.evaluate(async () => {
       const gl = document.createElement('canvas').getContext('webgl2')!;
       const info = gl.getExtension('WEBGL_debug_renderer_info');
-      const { city, stats } = window.repoAtlas;
+      const { city, stats } = window.repostroll;
       const { x, z } = city!.camera.position;
       const radius = Math.hypot(x, z);
       for (let frame = 0; frame <= 120; frame += 1) {

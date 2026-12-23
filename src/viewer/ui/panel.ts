@@ -22,7 +22,7 @@ const format = (value: number) => value.toLocaleString('pt-BR');
 
 // Sem seleção, por onde começar. Com seleção, o que ela é, do que depende, quem a usa e quem mexeu nela.
 export function createPanel(container: HTMLElement, model: Model, go: (node: number) => void): Panel {
-  const { nodes, langs, authors, repo } = model.atlas;
+  const { nodes, langs, authors, repo } = model.repoMap;
   const ranked = rankings(model);
   const used = importers(model);
   let ranking: Ranking = 'hubs';

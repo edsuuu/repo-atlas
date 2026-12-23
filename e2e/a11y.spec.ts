@@ -40,7 +40,7 @@ async function tabThrough(page: Page): Promise<Stop[]> {
 
 const invisible = (stops: Stop[]) => stops.filter((stop) => !stop.visible).map((stop) => stop.name);
 const names = (stops: Stop[]) => stops.map((stop) => stop.name);
-const selectedPath = (page: Page) => page.evaluate(() => window.repoAtlas.model.paths[window.repoAtlas.state.selected]);
+const selectedPath = (page: Page) => page.evaluate(() => window.repostroll.model.paths[window.repostroll.state.selected]);
 
 async function assertVisibleFocus(page: Page): Promise<void> {
   const stop = await focused(page);

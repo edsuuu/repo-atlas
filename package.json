@@ -1,11 +1,11 @@
 {
-  "name": "repo-atlas",
+  "name": "repostroll",
   "version": "0.1.0",
   "private": true,
   "description": "Mapa 3D navegável de um repositório Git, em um único arquivo HTML",
   "license": "Apache-2.0",
   "type": "module",
-  "bin": { "repo-atlas": "dist/cli.js" },
+  "bin": { "repostroll": "dist/cli.js" },
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "node build.mjs",

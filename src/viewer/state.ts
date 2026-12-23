@@ -16,7 +16,7 @@ export function createState(model: Model): State {
     selected: 0,
     colorMode: 'recencia',
     select(node) {
-      if (node === state.selected || model.atlas.nodes[node] === undefined) {
+      if (node === state.selected || model.repoMap.nodes[node] === undefined) {
         return;
       }
       state.selected = node;

@@ -28,12 +28,12 @@ function watch(page: Page): { dialogs: string[]; requests: string[] } {
 }
 
 const offFile = (requests: string[]) => requests.filter((url) => !/^(file|data):/.test(url));
-const select = (page: Page, path: string) => page.evaluate((wanted) => window.repoAtlas.state.select(window.repoAtlas.model.paths.indexOf(wanted)), path);
+const select = (page: Page, path: string) => page.evaluate((wanted) => window.repostroll.state.select(window.repostroll.model.paths.indexOf(wanted)), path);
 
 // Ponto da tela em que o ponteiro acerta o prédio deste caminho.
 function pointOf(page: Page, path: string) {
   return page.evaluate((wanted) => {
-    const { city, model } = window.repoAtlas;
+    const { city, model } = window.repostroll;
     const { left, top, width, height } = document.querySelector('#city')!.getBoundingClientRect();
     for (let y = top + 2; y < top + height; y += 8) {
       for (let x = left + 2; x < left + width; x += 8) {
@@ -99,7 +99,7 @@ test('the content policy stops markup added by hand to the file', async ({ page 
     writeFileSync(file, html.replace('<div id="stage">', () => `${added}<div id="stage">`));
     hits.length = 0;
     await page.goto(pathToFileURL(file).href);
-    await page.waitForFunction(() => window.repoAtlas !== undefined);
+    await page.waitForFunction(() => window.repostroll !== undefined);
     await page.waitForTimeout(500);
     return { injected: await page.evaluate(() => (window as unknown as { injected?: string[] }).injected ?? []), hits: [...hits] };
   };
@@ -123,7 +123,7 @@ const allText = (page: Page) => page.evaluate(() => [...document.body.children]
 
 async function assertNoActivity(page: Page, repo: string, instances: number, notice: string): Promise<void> {
   const problems = await openMap(page, makeMap(repo));
-  const stats = await page.evaluate(() => window.repoAtlas.stats);
+  const stats = await page.evaluate(() => window.repostroll.stats);
   expect(stats.instances).toBe(instances);
   expect(stats.heightRange).toEqual([1.5, 1.5]);
   await expect(page.locator('#notice')).toHaveText(notice);
@@ -133,7 +133,7 @@ async function assertNoActivity(page: Page, repo: string, instances: number, not
   const texts = [await allText(page)];
   await page.locator('#panel').getByText('Mais alterados').click();
   texts.push(await allText(page));
-  for (const path of await page.evaluate(() => window.repoAtlas.model.paths.slice(1))) {
+  for (const path of await page.evaluate(() => window.repostroll.model.paths.slice(1))) {
     await select(page, path);
     await page.getByText('Linguagem', { exact: true }).click();
     await page.getByText('Recência', { exact: true }).click();

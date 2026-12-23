@@ -13,7 +13,7 @@ process.on('exit', () => {
 });
 
 export function tempFolder(): string {
-  const folder = mkdtempSync(join(tmpdir(), 'repo-atlas-'));
+  const folder = mkdtempSync(join(tmpdir(), 'repostroll-'));
   created.push(folder);
   return folder;
 }

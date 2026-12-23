@@ -1,9 +1,9 @@
-import type { Atlas } from '../atlas.ts';
+import type { RepoMap } from '../repo-map.ts';
 
-export type Model = { atlas: Atlas; paths: string[]; end: Int32Array; children: number[][] };
+export type Model = { repoMap: RepoMap; paths: string[]; end: Int32Array; children: number[][] };
 
-export function buildModel(atlas: Atlas): Model {
-  const { nodes } = atlas;
+export function buildModel(repoMap: RepoMap): Model {
+  const { nodes } = repoMap;
   const paths: string[] = [];
   const children: number[][] = nodes.map(() => []);
   const end = Int32Array.from(nodes.keys());
@@ -21,7 +21,7 @@ export function buildModel(atlas: Atlas): Model {
     const { parent } = nodes[index];
     end[parent] = Math.max(end[parent], end[index]);
   }
-  return { atlas, paths, end, children };
+  return { repoMap, paths, end, children };
 }
 
 // Nome igual, depois começo do nome, meio do nome e por fim o caminho. No empate: mais commits, caminho mais curto, ordem de caminho.
@@ -30,7 +30,7 @@ export function search(model: Model, query: string, limit = 20): number[] {
   if (wanted === '') {
     return [];
   }
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const found: { node: number; rank: number }[] = [];
   for (let node = 1; node < nodes.length; node += 1) {
     const name = nodes[node].name.toLowerCase();

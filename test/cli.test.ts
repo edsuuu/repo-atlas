@@ -4,7 +4,7 @@ import { chmodSync, existsSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { Atlas } from '../src/atlas.ts';
+import type { RepoMap } from '../src/repo-map.ts';
 import {
   addCommit, addSignedCommit, cloneRepo, type FixtureCommit, hostileConfig, makeRepo, markerScript, rawGit, tempFolder,
 } from './fixtures.ts';
@@ -39,13 +39,13 @@ function start(args: string[], env: Record<string, string> = {}, detached = fals
   return { child, done };
 }
 
-function readAtlas(repo: string, args: string[] = []): { atlas: Atlas; stderr: string } {
+function readRepoMap(repo: string, args: string[] = []): { repoMap: RepoMap; stderr: string } {
   const result = run([repo, '--json', ...args]);
   assert.equal(result.status, 0, result.stderr);
-  return { atlas: JSON.parse(result.stdout), stderr: result.stderr };
+  return { repoMap: JSON.parse(result.stdout), stderr: result.stderr };
 }
 
-const fileNames = (atlas: Atlas) => atlas.nodes.filter((node) => !node.dir).map((node) => node.name).sort();
+const fileNames = (repoMap: RepoMap) => repoMap.nodes.filter((node) => !node.dir).map((node) => node.name).sort();
 
 function assertExplained(args: string[], message: RegExp, env: Record<string, string> = {}): void {
   const result = run([...args, '--no-open'], env);
@@ -107,22 +107,22 @@ test('--share leaves no local path, author, e-mail or branch in the file', () =>
 });
 
 test('--json puts only the data on stdout, with no warning about sharing', () => {
-  const { atlas, stderr } = readAtlas(makeRepo(commits));
-  assert.equal(atlas.version, 1);
+  const { repoMap, stderr } = readRepoMap(makeRepo(commits));
+  assert.equal(repoMap.version, 1);
   assert.equal(stderr, '');
 });
 
 test('a subfolder maps only its own files', () => {
-  const { atlas } = readAtlas(join(makeRepo(commits), 'a'));
-  assert.deepEqual(fileNames(atlas), ['x.ts']);
-  assert.equal(atlas.nodes[0].commits, 2);
+  const { repoMap } = readRepoMap(join(makeRepo(commits), 'a'));
+  assert.deepEqual(fileNames(repoMap), ['x.ts']);
+  assert.equal(repoMap.nodes[0].commits, 2);
 });
 
 test('shallow clones and --since warn about partial history', () => {
   const repo = makeRepo(commits);
-  for (const { atlas, stderr } of [readAtlas(cloneRepo(repo, ['--depth', '1'])), readAtlas(repo, ['--since', '2024-01-15'])]) {
-    assert.equal(atlas.repo.partial, true);
-    assert.equal(atlas.repo.commits, 1);
+  for (const { repoMap, stderr } of [readRepoMap(cloneRepo(repo, ['--depth', '1'])), readRepoMap(repo, ['--since', '2024-01-15'])]) {
+    assert.equal(repoMap.repo.partial, true);
+    assert.equal(repoMap.repo.commits, 1);
     assert.match(stderr, /^aviso: histórico parcial [^\n]+\n$/);
   }
 });
@@ -142,17 +142,17 @@ test('--since refuses a date that git would silently read as something else', ()
 });
 
 test('a clone without blobs has the whole history and does not warn', () => {
-  const { atlas, stderr } = readAtlas(cloneRepo(makeRepo(commits), ['--filter=blob:none']));
-  assert.equal(atlas.repo.partial, false);
-  assert.equal(atlas.repo.commits, 2);
+  const { repoMap, stderr } = readRepoMap(cloneRepo(makeRepo(commits), ['--filter=blob:none']));
+  assert.equal(repoMap.repo.partial, false);
+  assert.equal(repoMap.repo.commits, 2);
   assert.equal(stderr, '');
 });
 
 test('a clone without trees still maps every file, with no activity', () => {
-  const { atlas, stderr } = readAtlas(cloneRepo(makeRepo(commits), ['--filter=tree:0']));
-  assert.equal(atlas.repo.partial, true);
-  assert.deepEqual(fileNames(atlas), ['x.ts', 'y.ts']);
-  assert.ok(atlas.nodes.every((node) => node.commits === 0 && node.last === 0));
+  const { repoMap, stderr } = readRepoMap(cloneRepo(makeRepo(commits), ['--filter=tree:0']));
+  assert.equal(repoMap.repo.partial, true);
+  assert.deepEqual(fileNames(repoMap), ['x.ts', 'y.ts']);
+  assert.ok(repoMap.nodes.every((node) => node.commits === 0 && node.last === 0));
   assert.match(stderr, /histórico parcial/);
 });
 
@@ -163,7 +163,7 @@ test('a merge conflict lists each file once', () => {
   rawGit(repo, ['switch', '-q', 'main']);
   addCommit(repo, { author: 'Ana', date: '2024-01-03T10:00:00Z', files: { 'a.txt': 'main\n' } });
   assert.throws(() => rawGit(repo, ['merge', 'outro']));
-  assert.deepEqual(fileNames(readAtlas(repo).atlas), ['a.txt']);
+  assert.deepEqual(fileNames(readRepoMap(repo).repoMap), ['a.txt']);
 });
 
 test('the whole process runs nothing from a hostile config', () => {
@@ -185,8 +185,8 @@ test('the whole process never contacts a hostile promisor remote', () => {
   rawGit(clone, ['config', '--unset', 'remote.origin.partialclonefilter']);
   rawGit(clone, ['config', 'remote.origin.url', `ext::${script}`]);
   rawGit(clone, ['config', 'protocol.ext.allow', 'always']);
-  const { atlas } = readAtlas(clone);
-  assert.equal(atlas.repo.partial, true);
+  const { repoMap } = readRepoMap(clone);
+  assert.equal(repoMap.repo.partial, true);
   assert.equal(existsSync(marker), false);
   assert.throws(() => rawGit(clone, ['log', '--name-only', 'HEAD']));
   assert.equal(existsSync(marker), true, 'controle: sem GIT_NO_LAZY_FETCH o script roda');
@@ -227,9 +227,9 @@ test('a missing object still gives a map, with the reason on stderr', () => {
   const repo = makeRepo(commits);
   const tree = rawGit(repo, ['rev-parse', 'HEAD~1^{tree}']).trim();
   rmSync(join(repo, '.git/objects', tree.slice(0, 2), tree.slice(2)), { force: true });
-  const { atlas, stderr } = readAtlas(repo);
-  assert.equal(atlas.repo.partial, true);
-  assert.deepEqual(fileNames(atlas), ['x.ts', 'y.ts']);
+  const { repoMap, stderr } = readRepoMap(repo);
+  assert.equal(repoMap.repo.partial, true);
+  assert.deepEqual(fileNames(repoMap), ['x.ts', 'y.ts']);
   assert.match(stderr, /o git log falhou: /);
 });
 

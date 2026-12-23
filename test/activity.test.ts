@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { join } from 'node:path';
-import type { Activity } from '../src/atlas.ts';
+import type { Activity } from '../src/repo-map.ts';
 import { readActivity } from '../src/scan/activity.ts';
 import { addCommit, cloneRepo, type FixtureCommit, makeRepo, rawGit } from './fixtures.ts';
 

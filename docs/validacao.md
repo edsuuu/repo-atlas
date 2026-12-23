@@ -8,7 +8,7 @@ QA num clone novo, pelo README, depois das correções do Git antigo e do Pages.
 
 ### README do zero
 
-O endereço `https://github.com/edsuuu/repo-atlas` ainda não abre sem senha (o repositório não foi publicado), então o clone veio da pasta local. `npm ci` com cache vazio, baixando do npm: 3,8 s. `npm run build`: 0,4 s. `CLI ZED` funcionou sem nenhum passo fora do README.
+O endereço `https://github.com/edsuuu/repostroll` ainda não abre sem senha (o repositório não foi publicado), então o clone veio da pasta local. `npm ci` com cache vazio, baixando do npm: 3,8 s. `npm run build`: 0,4 s. `CLI ZED` funcionou sem nenhum passo fora do README.
 
 ### Suítes
 
@@ -77,7 +77,7 @@ QA sobre o commit `3d0578a`, num clone novo, pelo README. Mac M2 dividido com ou
 
 ### README do zero
 
-`git clone` da pasta local, porque `https://github.com/edsuuu/repo-atlas` ainda responde "Repository not found". `npm ci` com cache vazio, baixando do registro do npm: 2,5 s. `npm run build` e `CLI ZED` funcionaram sem nenhum passo fora do README.
+`git clone` da pasta local, porque `https://github.com/edsuuu/repostroll` ainda responde "Repository not found". `npm ci` com cache vazio, baixando do registro do npm: 2,5 s. `npm run build` e `CLI ZED` funcionaram sem nenhum passo fora do README.
 
 ### Suítes
 

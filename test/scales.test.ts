@@ -55,5 +55,5 @@ test('topLangs ranks up to seven known languages by lines', () => {
   const model = modelOf(Object.fromEntries(
     ['outros', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((lang, index) => [`f${index}`, { lang, lines: lang === 'outros' ? 999 : index }]),
   ));
-  assert.deepEqual(topLangs(model).map((lang) => model.atlas.langs[lang]), ['H', 'G', 'F', 'E', 'D', 'C', 'B']);
+  assert.deepEqual(topLangs(model).map((lang) => model.repoMap.langs[lang]), ['H', 'G', 'F', 'E', 'D', 'C', 'B']);
 });

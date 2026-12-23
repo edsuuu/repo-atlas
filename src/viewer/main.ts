@@ -1,4 +1,4 @@
-import type { Atlas } from '../atlas.ts';
+import type { RepoMap } from '../repo-map.ts';
 import { groupDeps } from './answers.ts';
 import { type Arcs, createArcs } from './arcs.ts';
 import { type CameraRig, createCamera } from './camera.ts';
@@ -18,7 +18,7 @@ type Stats = { instances: number; arcs: number; frameMs: number[]; heightRange: 
 
 declare global {
   interface Window {
-    repoAtlas: { model: Model; rects: Float32Array; city: City | null; state: State; stats: Stats };
+    repostroll: { model: Model; rects: Float32Array; city: City | null; state: State; stats: Stats };
   }
 }
 
@@ -28,11 +28,11 @@ const STILL_AFTER = 100;
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const format = (value: number) => value.toLocaleString('pt-BR');
 
-const atlas: Atlas = JSON.parse(find('#atlas').textContent!);
-const model = buildModel(atlas);
+const repoMap: RepoMap = JSON.parse(find('#repo-map').textContent!);
+const model = buildModel(repoMap);
 const rects = layoutCity(model);
 const heights = buildingHeights(model);
-const fileHeights = heights.filter((_height, node) => !atlas.nodes[node].dir);
+const fileHeights = heights.filter((_height, node) => !repoMap.nodes[node].dir);
 const legend = find<HTMLDetailsElement>('#legend');
 const legendBody = find('#legend .cartouche-body');
 const themeButton = find('#theme');
@@ -47,17 +47,17 @@ const roomy = matchMedia('(min-width: 1200px)');
 const state = createState(model);
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
 
-document.title = `${atlas.repo.name} · repo-atlas`;
-find('#title').textContent = atlas.repo.name;
-find('#summary').textContent = `arquivos: ${format(fileHeights.length)} · linhas: ${format(atlas.nodes[0].lines)} · commits: ${format(atlas.nodes[0].commits)}`;
+document.title = `${repoMap.repo.name} · repostroll`;
+find('#title').textContent = repoMap.repo.name;
+find('#summary').textContent = `arquivos: ${format(fileHeights.length)} · linhas: ${format(repoMap.nodes[0].lines)} · commits: ${format(repoMap.nodes[0].commits)}`;
 
 const notices: string[] = [];
-if (atlas.repo.partial) {
+if (repoMap.repo.partial) {
   notices.push('Histórico parcial');
 }
 
 const heightRange = fileHeights.reduce<[number, number]>(([min, max], height) => [Math.min(min, height), Math.max(max, height)], [Infinity, 0]);
-window.repoAtlas = { model, rects, city: null, state, stats: { instances: 0, arcs: 0, frameMs: [], heightRange } };
+window.repostroll = { model, rects, city: null, state, stats: { instances: 0, arcs: 0, frameMs: [], heightRange } };
 
 let theme: Theme = 'papel';
 let rig: CameraRig | null = null;
@@ -75,7 +75,7 @@ const panel = createPanel(find('#panel-body'), model, go);
 createTopbar(model, state, go);
 createTree(find('#tree'), model, state, (node) => {
   go(node);
-  if (!roomy.matches && !atlas.nodes[node].dir) {
+  if (!roomy.matches && !repoMap.nodes[node].dir) {
     showSidebar(false);
     // Sem mapa, o que sobra para ler o arquivo é o painel.
     (rig === null ? find('#panel h2') : canvas).focus();
@@ -87,9 +87,9 @@ try {
   rig = createCamera(city, canvas, rects);
   arcs = createArcs(city, model, rects, heights);
   bindPointer(city);
-  window.repoAtlas.city = city;
-  window.repoAtlas.stats.instances = city.instances;
-  window.repoAtlas.stats.frameMs = city.frameMs;
+  window.repostroll.city = city;
+  window.repostroll.stats.instances = city.instances;
+  window.repostroll.stats.frameMs = city.frameMs;
 } catch (error) {
   console.error(error);
   notices.push('Não foi possível desenhar o mapa: este navegador está sem WebGL 2');
@@ -108,7 +108,7 @@ showState();
 restoreHash();
 
 systemNight.addEventListener('change', () => applyTheme(systemNight.matches ? 'noite' : 'papel'));
-legend.addEventListener('toggle', () => window.repoAtlas.city?.requestRender());
+legend.addEventListener('toggle', () => window.repostroll.city?.requestRender());
 themeButton.addEventListener('click', () => applyTheme(theme === 'papel' ? 'noite' : 'papel'));
 addEventListener('hashchange', restoreHash);
 treeButton.addEventListener('click', () => showSidebar(Boolean(sidebar.hidden)));
@@ -119,22 +119,22 @@ function applyTheme(next: Theme): void {
   theme = next;
   document.documentElement.dataset.theme = next;
   themeButton.textContent = next === 'papel' ? 'Tema escuro' : 'Tema claro';
-  window.repoAtlas.city?.repaint();
+  window.repostroll.city?.repaint();
   arcs?.repaint();
 }
 
 function showState(): void {
-  window.repoAtlas.city?.highlight(state.selected === 0 ? -1 : state.selected);
+  window.repostroll.city?.highlight(state.selected === 0 ? -1 : state.selected);
   if (shownNode !== state.selected) {
     shownNode = state.selected;
     const groups = groupDeps(model, shownNode);
     panel.show(shownNode, groups);
-    window.repoAtlas.stats.arcs = arcs?.show(shownNode, groups) ?? 0;
+    window.repostroll.stats.arcs = arcs?.show(shownNode, groups) ?? 0;
   }
   if (shownMode !== state.colorMode) {
     shownMode = state.colorMode;
     renderLegend(legendBody, model, shownMode);
-    window.repoAtlas.city?.setColorMode(shownMode);
+    window.repostroll.city?.setColorMode(shownMode);
   }
 }
 
@@ -166,7 +166,7 @@ function handleKey(event: KeyboardEvent): void {
     return;
   }
   if (event.key === 'Escape') {
-    state.select(atlas.nodes[state.selected].parent);
+    state.select(repoMap.nodes[state.selected].parent);
   } else if (event.key === '/') {
     event.preventDefault();
     searchInput.focus();

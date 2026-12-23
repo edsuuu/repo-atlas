@@ -48,7 +48,7 @@ export function updateLabels(container: HTMLElement, model: Model, rects: Float3
 }
 
 export function describeNode(model: Model, node: number): string {
-  const { lines, commits, last } = model.atlas.nodes[node];
+  const { lines, commits, last } = model.repoMap.nodes[node];
   const count = (value: number, one: string, many: string) => `${value.toLocaleString('pt-BR')} ${value === 1 ? one : many}`;
   const changed = last === 0 ? 'sem data' : `alterado em ${new Date(last * 1000).toLocaleDateString('pt-BR')}`;
   return `${count(lines, 'linha', 'linhas')} · ${count(commits, 'commit', 'commits')} · ${changed}`;
@@ -110,7 +110,7 @@ function anchorsOf(
 ): Point[] {
   const [x, z, width, depth, ground] = rects.subarray(node * RECT_SIZE, (node + 1) * RECT_SIZE);
   const middle = project(x + width / 2, ground + heights[node], z + depth / 2);
-  if (!model.atlas.nodes[node].dir) {
+  if (!model.repoMap.nodes[node].dir) {
     return middle === null ? [] : [middle];
   }
   const edges = [
@@ -121,7 +121,7 @@ function anchorsOf(
 }
 
 function createLabel(container: HTMLElement, model: Model, node: number): Label {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const { name, dir, parent } = nodes[node];
   const isDeepFolder = dir && parent > 0 && nodes[parent].parent > 0;
   const element = document.createElement('div');

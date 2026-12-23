@@ -38,22 +38,22 @@ export function heatStop(quantile: number): HeatStop {
 }
 
 export function maxCommits(model: Model): number {
-  return model.atlas.nodes.reduce((max, node) => (node.dir || isLockfile(node.name) ? max : Math.max(max, node.commits)), 0);
+  return model.repoMap.nodes.reduce((max, node) => (node.dir || isLockfile(node.name) ? max : Math.max(max, node.commits)), 0);
 }
 
 export function buildingHeights(model: Model): Float32Array {
   const max = maxCommits(model);
-  return Float32Array.from(model.atlas.nodes, (node) => (node.dir ? 0 : heightOf(node.commits, max)));
+  return Float32Array.from(model.repoMap.nodes, (node) => (node.dir ? 0 : heightOf(node.commits, max)));
 }
 
 export function recencyStops(model: Model): Uint8Array {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const sorted = Float64Array.from(nodes.filter((node) => !node.dir), (node) => node.last).sort();
   return Uint8Array.from(nodes, (node) => (node.dir ? 0 : heatStop(quantileOf(sorted, node.last))));
 }
 
 export function topLangs(model: Model): number[] {
-  const { nodes, langs } = model.atlas;
+  const { nodes, langs } = model.repoMap;
   const lines = new Float64Array(langs.length);
   for (const node of nodes) {
     lines[node.lang] += node.dir ? 0 : node.lines;

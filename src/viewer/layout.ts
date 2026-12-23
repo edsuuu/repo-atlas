@@ -13,7 +13,7 @@ type Box = { x: number; z: number; width: number; depth: number };
 
 // A rua come área da pasta. Cada passada devolve essa área no peso, para a área do prédio continuar valendo linhas.
 export function layoutCity(model: Model): Float32Array {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const streetCost = new Float64Array(nodes.length).fill(1);
   let rects: Float32Array = new Float32Array();
   for (let pass = 0; pass < PASSES; pass += 1) {
@@ -24,12 +24,12 @@ export function layoutCity(model: Model): Float32Array {
 
 // Pasta que é a única filha da pasta de cima ocupa o mesmo bairro. A raiz não conta: ela é a cidade.
 export function isMerged(model: Model, node: number): boolean {
-  const { dir, parent } = model.atlas.nodes[node];
+  const { dir, parent } = model.repoMap.nodes[node];
   return dir && parent > 0 && model.children[parent].length === 1;
 }
 
 function weigh(model: Model, streetCost: Float64Array): Float64Array {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const weights = new Float64Array(nodes.length);
   for (let node = nodes.length - 1; node >= 0; node -= 1) {
     weights[node] = nodes[node].dir ? weights[node] * streetCost[node] : Math.max(1, nodes[node].lines);
@@ -41,7 +41,7 @@ function weigh(model: Model, streetCost: Float64Array): Float64Array {
 }
 
 function placeNodes(model: Model, weights: Float64Array, streetCost: Float64Array): Float32Array {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const rects = new Float32Array(nodes.length * RECT_SIZE);
   const levels = new Uint16Array(nodes.length);
   const boxes: Box[] = new Array(nodes.length);

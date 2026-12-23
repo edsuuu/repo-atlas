@@ -8,7 +8,7 @@ const formatNumber = (value: number) => value.toLocaleString('pt-BR');
 const formatDate = (seconds: number) => new Date(seconds * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
 
 export function renderLegend(container: HTMLElement, model: Model, mode: ColorMode): void {
-  const { repo } = model.atlas;
+  const { repo } = model.repoMap;
   const source = document.createElement('p');
   source.textContent = `Commit ${repo.head}, lido em ${formatDate(repo.scannedAt)}`;
   const colorTitle = document.createElement('p');
@@ -19,7 +19,7 @@ export function renderLegend(container: HTMLElement, model: Model, mode: ColorMo
 }
 
 function scaleList(model: Model): HTMLElement {
-  const { nodes } = model.atlas;
+  const { nodes } = model.repoMap;
   const max = maxCommits(model);
   const tallest = nodes.find((node) => !node.dir && !isLockfile(node.name) && node.commits === max);
   const list = document.createElement('dl');
@@ -43,7 +43,7 @@ function scaleRow(glyph: string, term: string, description: string): HTMLElement
 function recencyItems(model: Model): HTMLElement[] {
   const stops = recencyStops(model);
   const since = OLD_TO_NEW.map(() => Infinity);
-  model.atlas.nodes.forEach((node, index) => {
+  model.repoMap.nodes.forEach((node, index) => {
     if (!node.dir) {
       since[stops[index]] = Math.min(since[stops[index]], node.last);
     }
@@ -57,7 +57,7 @@ function recencyItems(model: Model): HTMLElement[] {
 }
 
 function langItems(model: Model): HTMLElement[] {
-  const { nodes, langs } = model.atlas;
+  const { nodes, langs } = model.repoMap;
   const lines = new Float64Array(langs.length);
   for (const node of nodes) {
     lines[node.lang] += node.dir ? 0 : node.lines;

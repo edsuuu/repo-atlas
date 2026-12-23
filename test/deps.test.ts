@@ -4,7 +4,7 @@ import { cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
-import type { ScannedFile } from '../src/atlas.ts';
+import type { ScannedFile } from '../src/repo-map.ts';
 import { findDeps } from '../src/scan/deps.ts';
 import { listFiles } from '../src/scan/files.ts';
 import { rawGit, tempFolder } from './fixtures.ts';
