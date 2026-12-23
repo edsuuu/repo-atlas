@@ -192,6 +192,37 @@ test('the whole process never contacts a hostile promisor remote', () => {
   assert.equal(existsSync(marker), true, 'controle: sem GIT_NO_LAZY_FETCH o script roda');
 });
 
+test('a git too old for GIT_NO_LAZY_FETCH does not contact a hostile remote either', () => {
+  const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+  const folder = tempFolder();
+  writeFileSync(join(folder, 'git'), `#!/bin/sh\nunset GIT_NO_LAZY_FETCH\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+  const oldGit = { PATH: `${folder}:${process.env.PATH}` };
+
+  const { script, marker } = markerScript();
+  const remotes: Record<string, string>[] = [
+    { 'remote.origin.url': `ext::${script}`, 'protocol.ext.allow': 'always' },
+    { 'remote.origin.uploadpack': script },
+    { 'remote.origin.url': 'ssh://exemplo.invalid/repo', 'core.sshCommand': script },
+  ];
+  for (const remote of remotes) {
+    const label = Object.keys(remote).join(' ');
+    const clone = cloneRepo(makeRepo(commits), ['--filter=tree:0']);
+    rawGit(clone, ['config', '--unset', 'remote.origin.partialclonefilter']);
+    for (const [key, value] of Object.entries(remote)) {
+      rawGit(clone, ['config', key, value]);
+    }
+    const result = run([clone, '--json'], { ...oldGit, GIT_ALLOW_PROTOCOL: 'ext:file:ssh' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(marker), false, label);
+    assert.equal(JSON.parse(result.stdout).repo.partial, true, label);
+    assert.match(result.stderr, /transport '\w+' not allowed/, label);
+
+    assert.throws(() => rawGit(clone, ['log', '--name-only', 'HEAD'], { ...oldGit, GIT_NO_LAZY_FETCH: '1' }));
+    assert.equal(existsSync(marker), true, `controle: sem GIT_ALLOW_PROTOCOL vazio o script roda (${label})`);
+    rmSync(marker);
+  }
+});
+
 test('a missing object still gives a map, with the reason on stderr', () => {
   const repo = makeRepo(commits);
   const tree = rawGit(repo, ['rev-parse', 'HEAD~1^{tree}']).trim();

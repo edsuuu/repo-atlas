@@ -16,7 +16,9 @@ Estes três caminhos foram reproduzidos, cada um com o controle (sem a proteçã
 |---|---|
 | `core.fsmonitor` no `ls-files` | `-c core.fsmonitor=false` |
 | `log.showSignature=true` com `gpg.program` e um commit assinado, no `log` | `--no-show-signature` |
-| remoto promissor com URL `ext::<script>` quando falta um objeto | `GIT_NO_LAZY_FETCH=1` |
+| remoto promissor com URL `ext::<script>` quando falta um objeto | `GIT_NO_LAZY_FETCH=1` e `GIT_ALLOW_PROTOCOL` vazio |
+
+Um Git anterior ao 2.45 pode não conhecer `GIT_NO_LAZY_FETCH`. Nesse caso ele tenta buscar o objeto que falta, e aí `GIT_ALLOW_PROTOCOL` vazio nega todo transporte, mesmo com `protocol.ext.allow=always`. A suíte confere isso com `ext::`, `remote.origin.uploadpack` e `core.sshCommand`, usando um Git 2.54 que perde a primeira variável no caminho. Um Git antigo de verdade não foi testado, e a versão pedida continua sendo a 2.45.
 
 Com essas proteções, o teste de configuração hostil da suíte também não vê nada executar com `gpg.ssh.program`, `gpg.x509.program`, `diff.external`, `diff.<driver>.textconv`, `diff.<driver>.command`, `filter.*`, `alias.log`, `alias.ls-files`, `core.pager`, `pager.log`, `core.sshCommand`, `core.askPass` e `credential.helper`. `core.hooksPath` e `core.editor` foram conferidos uma vez, em 22/12/2026, e não estão na suíte.
 
