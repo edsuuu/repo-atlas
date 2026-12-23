@@ -275,7 +275,7 @@ Código de saída: 0 certo, 2 erro de uso ou de ambiente, 1 erro inesperado. Men
 
 **Evitar:** fundo preto com neon, vidro fosco, gradiente roxo, cantos muito arredondados, animação sem função.
 
-**Tela:** barra de 44 px no topo (nome, migalhas, busca, modo de cor); árvore de 280 px à esquerda; painel de 340 px à direita; cena no meio; cartela no canto inferior esquerdo da cena. Abaixo de 900 px a árvore vira gaveta e o painel sobe de baixo.
+**Tela:** barra de 44 px no topo (nome, migalhas, busca, modo de cor); árvore de 280 px à esquerda; painel de 340 px à direita; cena no meio; legenda no canto inferior esquerdo da cena. Abaixo de 900 px a árvore vira gaveta e o painel sobe de baixo.
 
 ### Tokens
 

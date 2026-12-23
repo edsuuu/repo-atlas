@@ -2,17 +2,28 @@
 
 ## Troca de nome e de direção visual, 23/12/2026
 
-Feita pelo próprio dev, depois da validação da v1. Mac M2 dividido com outros times, com carga entre 14 e 160 em 8 núcleos.
+Feita pelo próprio dev, depois da validação da v1. Mac M2 dividido com outros times, com carga entre 3 e 160 em 8 núcleos.
+
+### Correções da revisão
+
+| Problema | Situação | Como foi conferido |
+|---|---|---|
+| A partir da 9ª parada, o passeio inteiro era redesenhado | corrigido em `src/viewer/trail.ts` | `e2e/walk.spec.ts` visita nove lugares e exige a placa 8 em até 2,5 s: falhou com o código antigo e passa com o novo. Na demo do Zed, a 1440×900 com GPU, a placa 8 apareceu entre 1.132 e 1.161 ms em nove medidas (a revisão mediu 7.743 ms), e as placas 1 a 7 já estavam no mapa logo depois da seleção |
+| A última placa antiga sumia no primeiro quadro do trecho novo | achado e corrigido na mesma medida | A medida do Zed, antes e depois. Sem teste próprio |
+| A legenda tinha moldura dupla e nome de cartela | corrigido | Uma borda só e a classe `legend`. O contorno de foco, que ficaria cortado pela borda, foi conferido com o teclado |
+| O README não dizia que um lugar novo corta as paradas seguintes | corrigido | Item "Passeio" |
 
 ### Suítes
 
+A tabela é da rodada depois das correções, com carga entre 3 e 7. A gravação rodou antes do último ajuste, que só mexe no foco da legenda e não aparece nas imagens.
+
 | Comando | Saída | Resultado |
 |---|---|---|
-| `npm run check` (o mesmo do CI) | 0 | unidade: 95 passam, 4 pulados. Navegador: 44 passam, 42 pulados, que pedem o Zed, a GPU ou a gravação |
-| `ESCALA=1 ZED_REPO=ZED npx playwright test` | 0 | 81 passam, 5 pulados (`@gpu` e `@midia`, abaixo) |
+| `npm run check` (o mesmo do CI) | 0 | unidade: 95 passam, 4 pulados. Navegador: 45 passam, 42 pulados, que pedem o Zed, a GPU ou a gravação |
+| `ESCALA=1 ZED_REPO=ZED npx playwright test` | 0 | 82 passam, 5 pulados (`@gpu` e `@midia`, abaixo) |
 | `GPU=1 ESCALA=1 ZED_REPO=ZED npx playwright test --grep @gpu` | 0 | 2 passam |
 | `GPU=1 MIDIA=1 ZED_REPO=ZED npx playwright test media` | 0 | 2 passam: seis prints e o vídeo |
-| `ESCALA=1 ZED_REPO=ZED npm test` | 0 | 99 passam, 0 pulados, com carga 3. Com a máquina disputada (carga de 8 a 149), as rodadas anteriores falharam só em limites de tempo: `findDeps` levou de 3,1 a 8,0 s, com limite de 3, e a leitura da atividade levou até 11,0 s, com limite de 10 |
+| `ESCALA=1 ZED_REPO=ZED npm test` | 0 | 99 passam, 0 pulados. Nas rodadas antes da revisão, com carga de 8 a 149, falharam só limites de tempo: `findDeps` levou de 3,1 a 8,0 s, com limite de 3, e a leitura da atividade levou até 11,0 s, com limite de 10 |
 
 ### Página, mapa e design system
 
@@ -20,7 +31,7 @@ A página foi aberta em 375, 768 e 1440 px, clara e escura: sem rolagem lateral 
 
 ### Prints e vídeo
 
-Abri os seis prints e 32 quadros do vídeo, do começo ao fim: nenhum mostra o nome antigo, caminho local, autor ou ramo.
+Regravados depois da revisão. Abri os seis prints e 26 quadros do vídeo, um por segundo, do começo ao fim: nenhum mostra o nome antigo, caminho local, autor ou ramo.
 
 | Arquivo | O que aparece |
 |---|---|
@@ -30,7 +41,7 @@ Abri os seis prints e 32 quadros do vídeo, do começo ao fim: nenhum mostra o n
 | `4-dependencias.png` | Arcos de `crates/editor` sobre a cidade inteira, "Depende de" (40) e "É usado por" (57) |
 | `5-por-onde-comecar.png` | Janela de 960×600 ampliada: o cabeçalho cabe em uma linha e o índice fica legível |
 | `6-noite.png` | O mesmo passeio no tema escuro |
-| `tour.mp4` | 29,9 s, 1440×900, 9,2 MB: busca, voo até `editor.rs`, `project`, `util.rs`, `docs`, o caminho inteiro, giro e volta à parada 1 |
+| `tour.mp4` | 25,7 s, 1440×900, 8,0 MB: busca, voo até `editor.rs`, `project`, `util.rs`, `docs`, o caminho inteiro, giro e volta à parada 1 |
 
 ### Não testado
 

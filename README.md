@@ -40,7 +40,7 @@ O navegador abre sozinho e o caminho do arquivo gravado sai no terminal. O repos
 - **Altura:** commits que mexeram nele, sem contar merges.
 - **Cor:** última alteração, em cinco faixas com o mesmo número de arquivos. A troca no alto muda para a linguagem.
 - **Arcos:** com algo selecionado, linha cheia é o que a seleção importa e tracejada é quem a importa.
-- **Passeio:** cada lugar novo que você seleciona ganha um número, e um tracejado vai até ele pelas ruas. A faixa no alto leva de volta a cada parada, e "Recomeçar" limpa. Subir de pasta ou voltar não muda o caminho.
+- **Passeio:** cada lugar novo que você seleciona ganha um número, e um tracejado vai até ele pelas ruas. A faixa no alto leva de volta a cada parada, e "Recomeçar" limpa. Subir de pasta ou voltar não muda o caminho. Um lugar novo continua da parada em que você está, e as que vinham depois saem do caminho.
 
 ## As seis perguntas
 

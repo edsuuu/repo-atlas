@@ -58,7 +58,7 @@ O plano não previa que a coluna do painel apertasse o mapa a ponto de quebrar o
 
 O projeto passou a se chamar repostroll, sempre em minúsculas, por decisão do dono. O nome antigo saiu do comando, do pacote, dos tipos, do `id` dos dados no HTML, dos textos e das imagens.
 
-- **A ideia agora é o passeio.** A cidade continua, porque é o dado. O que mudou foi a pessoa dentro dela: cada lugar novo vira uma parada e o caminho anda até lá pelas ruas de verdade, sem atravessar prédio (`test/route.test.ts`). Saíram a moldura graduada, o fio duplo e a lista com cara de índice impresso.
+- **A ideia agora é o passeio.** A cidade continua, porque é o dado. O que mudou foi a pessoa dentro dela: cada lugar novo vira uma parada e o caminho anda até lá pelas ruas de verdade, sem atravessar prédio (`test/route.test.ts`). Saíram a moldura graduada, o fio duplo e a lista com cara de índice impresso. O fio duplo tinha ficado na legenda e só saiu depois da revisão: ela agora tem uma borda só, como a faixa.
 - **O caminho é função, não enfeite.** Ele responde "por onde eu passei?" e a faixa leva de volta. Por isso subir de pasta ou voltar a uma parada não conta como passo.
 - **Petróleo só para a pessoa.** Os arcos de saída passaram de `--accent` para `--ink`: com a mesma cor, o caminho sumia no meio deles.
 - **Página.** O mapa abre com um passeio pronto (`#w=`), as paradas se repetem embaixo na mesma ordem e com números tirados do mapa (`e2e/site.spec.ts`), e as seis perguntas são quadras de uma rua. O telhado delas pula a faixa 3 da rampa, em que nenhum texto chega a 4,5 de contraste (`test/tokens.test.ts`).
@@ -66,3 +66,4 @@ O projeto passou a se chamar repostroll, sempre em minúsculas, por decisão do 
 - **Abaixo de 900 px a faixa ocupa uma linha só dela.** Por cima do mapa, ela tapava as primeiras paradas.
 - **Abaixo de 1100 px os totais saem do cabeçalho.** Eles quebravam a barra e cortavam o texto da busca, e já aparecem na linha de baixo e no índice.
 - **O passeio não vai para o endereço ao navegar.** O endereço continua curto, só com a seleção. Se alguém pedir para compartilhar o próprio passeio, `writeHash` ganha os `w=` que `readHash` já lê.
+- **Com oito paradas, a lista anda uma posição e só o trecho novo é desenhado.** A revisão achou o passeio inteiro recomeçando do zero a cada lugar novo, por 7,7 s. `e2e/walk.spec.ts` visita nove lugares e cobra a placa 8 em até 2,5 s.

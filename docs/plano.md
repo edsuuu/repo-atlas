@@ -229,7 +229,7 @@ A fábrica monta uma vez o índice da linguagem (dependências de caminho de cad
 
 **Arquivos:** modificar `site/tokens.css`, `src/viewer/viewer.css`, `src/viewer/layout.ts`, `src/viewer/city.ts`, `src/viewer/main.ts`, `test/layout.test.ts`; criar `site/design-system.html`, `src/viewer/scales.ts`, `src/viewer/labels.ts`, `src/viewer/ui/legend.ts`, `test/scales.test.ts`, `test/tokens.test.ts`, `e2e/city.spec.ts`, `docs/decisoes/T4.md`.
 
-**Resultado:** o mapa do Zed é legível sem clicar em nada: bairros separados por ruas, nomes sem sobreposição, altura por commits, cor por recência ou linguagem, cartela com legenda, temas claro e escuro, marcador de seleção. `site/design-system.html` mostra tokens e componentes (botão, campo de busca, linha da árvore, item de lista, faixa de aviso, cartela, dica) em todos os estados, nos dois temas.
+**Resultado:** o mapa do Zed é legível sem clicar em nada: bairros separados por ruas, nomes sem sobreposição, altura por commits, cor por recência ou linguagem, legenda, temas claro e escuro, marcador de seleção. `site/design-system.html` mostra tokens e componentes (botão, campo de busca, linha da árvore, item de lista, faixa de aviso, legenda, dica) em todos os estados, nos dois temas.
 
 **Produz:**
 
