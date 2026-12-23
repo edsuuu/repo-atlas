@@ -80,7 +80,7 @@ O mapa e as dependências:
 - Dependências só de Rust, TypeScript e JavaScript, Python, Go e PHP, só entre arquivos do próprio repositório. Vêm de expressões regulares e manifestos: macros, importação dinâmica, reexportações e compilação condicional não são vistas.
 - Em Rust, `super::` dentro de um módulo embutido (`mod tests { … }`) é ignorado.
 - Nome de crate com hífen, `[lib] name`, importação no estilo NodeNext e pacote interno só foram provados em exemplos pequenos.
-- "Mais vivas" conta commits dos 30 dias antes do último commit e só lista pastas que ainda existem. A cor sozinha não ordena o que está vivo.
+- "Mais vivas" conta commits dos 30 dias antes do último commit e só lista pastas que ainda existem. Uma pasta com mais da metade desses commits dá lugar às subpastas quando uma delas continua em primeiro e tem pelo menos tantos commits quanto o trabalho estimado fora das subpastas. Nesse caso, os commits dos arquivos soltos dela não aparecem na lista. A cor sozinha não ordena o que está vivo.
 - O índice mostra só os três autores com mais commits. Para a lista inteira o terminal é melhor: `git shortlog -sn --no-merges --full-history HEAD -- <pasta>`.
 - O total de commits conta os que mexeram em algum arquivo: commits vazios e merges ficam fora.
 - Clone raso ou sem árvores (`--filter=tree:0`) e `--since` dão histórico parcial, avisado no terminal e na página.

@@ -57,13 +57,24 @@ export function topFolders(model: Model): number[] {
 }
 
 // Uma pasta com mais da metade do trabalho recente não responde nada ("crates"): entram as filhas no lugar dela.
+// Só vale se uma filha continuar em primeiro e explicar mais que o trabalho fora das filhas. Senão a pasta mais viva sumiria da lista.
 export function liveFolders(model: Model): number[] {
   const { nodes } = model.atlas;
-  const subfolders = (node: number) => model.children[node].filter((child) => nodes[child].dir && nodes[child].recent > 0);
+  const subfolders = (node: number) => byRecent(model.children[node].filter((child) => nodes[child].dir && nodes[child].recent > 0));
   const byRecent = (folders: number[]) => largestFirst(model, new Map(folders.map((node) => [node, nodes[node].recent]))).map(([node]) => node);
-  let folders = byRecent(subfolders(0));
-  while (folders.length > 0 && nodes[folders[0]].recent * 2 > nodes[0].recent && subfolders(folders[0]).length > 0) {
-    folders = byRecent([...subfolders(folders[0]), ...folders.slice(1)]);
+  const total = (list: number[]) => list.reduce((sum, node) => sum + nodes[node].recent, 0);
+  // Um commit pode tocar vários arquivos, e arquivo apagado só aparece na contagem da pasta: vale a maior das duas estimativas.
+  const outside = (folder: number, inside: number[]) =>
+    Math.max(total(model.children[folder].filter((child) => !nodes[child].dir)), nodes[folder].recent - total(inside));
+
+  let folders = subfolders(0);
+  while (folders.length > 0 && nodes[folders[0]].recent * 2 > nodes[0].recent) {
+    const [busiest, ...others] = folders;
+    const inside = subfolders(busiest);
+    if (inside.length === 0 || nodes[inside[0]].recent < Math.max(outside(busiest, inside), total(others.slice(0, 1)))) {
+      break;
+    }
+    folders = byRecent([...inside, ...others]);
   }
   return folders.slice(0, TOP);
 }

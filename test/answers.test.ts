@@ -62,6 +62,24 @@ test('liveFolders opens the folder that holds most of the recent work and orders
   assert.deepEqual(liveFolders(modelOf({ 'a/x': 1, 'y': 1 })), []);
 });
 
+test('liveFolders keeps the busiest folder when its subfolders do not explain the work', () => {
+  const live = (files: Record<string, FakeFile>) => {
+    const model = modelOf(files);
+    return liveFolders(model).map((node) => model.paths[node]);
+  };
+  assert.deepEqual(live({ 'src/main.ts': { recent: 30 }, 'src/assets/a': { recent: 1 }, 'docs/g': { recent: 3 } }), ['src', 'docs']);
+  // Trabalho espalhado em subpastas pequenas: nenhuma delas passa na frente de docs.
+  assert.deepEqual(live({ 'src/a/x': { recent: 2 }, 'src/b/y': { recent: 2 }, 'src/c/z': { recent: 2 }, 'docs/g': { recent: 3 } }), ['src', 'docs']);
+  // A pasta de dentro segue a mesma regra.
+  assert.deepEqual(live({ 'crates/a/x': { recent: 9 }, 'crates/a/src/y': { recent: 1 }, 'docs/g': { recent: 3 } }), ['crates/a', 'docs']);
+
+  // Os 30 commits foram em arquivos que já não existem: só a contagem da pasta sabe deles.
+  const moved = modelOf({ 'src/core/x': { recent: 1 }, 'docs/g': { recent: 1 } });
+  moved.atlas.nodes[0].recent = 31;
+  moved.atlas.nodes[moved.paths.indexOf('src')].recent = 30;
+  assert.deepEqual(liveFolders(moved).map((node) => moved.paths[node]), ['src', 'docs']);
+});
+
 test('editorUrl links only to a known editor and a known root', () => {
   const repo = (root: string | null, editor = 'vscode') => ({ root, editor }) as Atlas['repo'];
   assert.equal(editorUrl(repo(null), 'a/x.ts'), null);
