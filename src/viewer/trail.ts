@@ -45,7 +45,9 @@ export function createTrail(city: City, container: HTMLElement, model: Model, re
 
   function show(walk: number[], selected: number): void {
     if (walk.join() !== shown.join()) {
-      const kept = walk.findIndex((node, index) => node !== shown[index]);
+      // Cheio, o passeio larga a primeira parada e anda uma posição: o resto continua no chão.
+      const hasSlid = walk.slice(0, -1).join() === shown.slice(1).join();
+      const kept = hasSlid ? walk.length - 1 : walk.findIndex((node, index) => node !== shown[index]);
       build(walk, kept < 0 ? walk.length : kept);
       shown = walk;
     }
@@ -94,7 +96,8 @@ export function createTrail(city: City, container: HTMLElement, model: Model, re
     let start = 0;
     const step = (now: number) => {
       start ||= now;
-      const done = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
+      // O relógio do quadro pode marcar antes do início: sem o piso, a última placa pisca.
+      const done = duration > 0 ? Math.min(1, Math.max(0, now - start) / duration) : 1;
       drawn = from + Math.round((total - from) * done);
       for (const line of lines) {
         line.geometry.instanceCount = drawn;

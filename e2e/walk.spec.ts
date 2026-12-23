@@ -39,6 +39,16 @@ test('each new place becomes a numbered stop, and the strip goes back and restar
   expect(problems).toEqual([]);
 });
 
+test('past the limit only the new stretch is drawn, and the sign where the person is shows up right away', async ({ page }) => {
+  const files = Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`d${index + 1}/p${index + 1}.ts`, '1\n2\n3\n']));
+  await openMap(page, makeMap(makeRepo([{ ...commits[0], files }])));
+  for (let place = 1; place <= 9; place += 1) {
+    await visit(page, `p${place}.ts`);
+  }
+  await expect(page.locator('#walk li')).toHaveText(['p2.ts', 'p3.ts', 'p4.ts', 'p5.ts', 'p6.ts', 'p7.ts', 'p8.ts', 'p9.ts']);
+  await expect(signs(page).filter({ hasText: '8' }), 'o caminho inteiro de novo levaria 7,7 s').toHaveCount(1, { timeout: 2500 });
+});
+
 for (const [width, height] of [[375, 812], [768, 1024], [1024, 768], [1440, 900]]) {
   test(`the strip and the legend leave every stop of a shared walk in sight at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
