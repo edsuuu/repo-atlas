@@ -10,8 +10,9 @@ const TOKENS = new RegExp([
   /"[^"\\\n]*(?:\\[\s\S][^"\\\n]*)*(?:"|\\?(?=\n|$))/,
   /'[^'\\\n]*(?:\\[\s\S][^'\\\n]*)*(?:'|\\?(?=\n|$))/,
   /`[^`\\]*(?:\\[\s\S][^`\\]*)*(?:`|\\?$)/,
-  // Expressão regular literal: barra depois de algo que não pode terminar um valor.
-  /\/(?<=(?:^|[(,=:[!&|?{};\n]|\breturn)[ \t]*\/)(?:[^\\/[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\//,
+  // Expressão regular literal: barra depois de algo que não pode terminar um valor. Sem fim, vai até o fim da linha,
+  // para o texto hostil não ser relido a partir de cada barra.
+  /\/(?<=(?:^|[(,=:[!&|?{};\n]|\breturn)[ \t]*\/)(?:[^\\/[\n]|\\[^\n]|\[(?:[^\]\\\n]|\\[^\n])*(?:\]|\\?(?=\n|$)))+(?:\/|\\?(?=\n|$))/,
 ].map((part) => part.source).join('|'), 'g');
 const IMPORT = /(?<![.\w$])(?:(?:from|import)\s*"(\d+)"|(?:import|require)\s*\(\s*"(\d+)"\s*[,)])/g;
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'];

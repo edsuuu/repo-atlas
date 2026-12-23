@@ -2,8 +2,10 @@ import type { ExtractorFactory } from '../deps.ts';
 import { folderOf, joinPath } from './source.ts';
 
 const NOISE = /#[^\n]*|"""[^"\\]*(?:(?:\\[\s\S]|"(?!""))[^"\\]*)*(?:"""|\\?$)|'''[^'\\]*(?:(?:\\[\s\S]|'(?!''))[^'\\]*)*(?:'''|\\?$)|"[^"\\\n]*(?:\\[\s\S][^"\\\n]*)*(?:"|\\?(?=\n|$))|'[^'\\\n]*(?:\\[\s\S][^'\\\n]*)*(?:'|\\?(?=\n|$))/g;
-const IMPORT = /(?:^|[;:])[ \t]*import[ \t]+([^\n;]+)/gm;
-const FROM_IMPORT = /(?:^|[;:])[ \t]*from[ \t]*(\.*)[ \t]*([\w.]*)[ \t]*\bimport\b[ \t]*(?:\(([^)]*)\)|([^\n;]+))/gm;
+const IMPORT = /(?:^|[;:]) ?import ([^\n;]+)/gm;
+// Lido depois de juntar os espaços em um só: com [ \t]* aqui, dois trechos disputam os mesmos espaços e o custo explode.
+// Os limites barram caminho hostil, repetido para cada nome importado.
+const FROM_IMPORT = /(?:^|[;:]) ?from ?(\.{0,50}) ?((?:\w[\w.]{0,500})?) ?\bimport\b ?(?:\(([^()]*)\)|([^\n;]+))/gm;
 const ABSOLUTE_ROOTS = ['', 'src'];
 
 export const pythonExtractor: ExtractorFactory = ({ has }) => {
@@ -14,7 +16,7 @@ export const pythonExtractor: ExtractorFactory = ({ has }) => {
   };
 
   return (path, text) => {
-    const code = text.replace(NOISE, ' ').replace(/\\\r?\n/g, ' ');
+    const code = text.replace(NOISE, ' ').replace(/\\\r?\n/g, ' ').replace(/[ \t]+/g, ' ');
     const imported = [...code.matchAll(IMPORT)].flatMap(([, names]) => readNames(names).flatMap((name) => resolve(ABSOLUTE_ROOTS, name)));
     const from = [...code.matchAll(FROM_IMPORT)].flatMap(([, dots, module, block, line]) => {
       const roots = dots === '' ? ABSOLUTE_ROOTS : [joinPath(folderOf(path), '../'.repeat(dots.length - 1))];

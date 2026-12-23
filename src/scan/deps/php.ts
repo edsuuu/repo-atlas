@@ -30,7 +30,9 @@ function readPrefixes(text: string, folder: string): { prefix: string; folder: s
 
 function usedNames(code: string): string[] {
   return [...code.matchAll(/\buse\s+(?:(?:function|const)\s+)?([^\s;(){}][^;(){}]*)(?:\{([^{}]*)\})?/g)].flatMap(([, names, group]) => {
-    const clauses = group === undefined ? names.split(',') : group.split(',').map((name) => names.trim() + name.trim());
+    // O corte barra o prefixo hostil, que seria copiado para cada nome do grupo.
+    const prefix = names.trim().slice(0, 500);
+    const clauses = group === undefined ? names.split(',') : group.split(',').map((name) => prefix + name.trim());
     return clauses.map((name) => name.trim().split(/\s/)[0].replace(/^\\/, ''));
   });
 }

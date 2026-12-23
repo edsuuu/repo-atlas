@@ -49,8 +49,8 @@ export function parseJson(text: string): Record<string, unknown> {
   const keepString = (token: string): string => (token.startsWith('"') ? token : ' ');
   const plain = text
     .replace(/^\uFEFF/, '')
-    .replace(/"[^"\\\n]*(?:\\.[^"\\\n]*)*"|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, keepString)
-    .replace(/"[^"\\\n]*(?:\\.[^"\\\n]*)*"|,(?=\s*[}\]])/g, keepString);
+    .replace(/"[^"\\\n]*(?:\\[^\n][^"\\\n]*)*(?:"|\\?(?=\n|$))|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, keepString)
+    .replace(/"[^"\\\n]*(?:\\[^\n][^"\\\n]*)*(?:"|\\?(?=\n|$))|,(?=\s*[}\]])/g, keepString);
   try {
     return asRecord(JSON.parse(plain));
   } catch {
