@@ -1,8 +1,8 @@
 # repostroll
 
-Um comando lê um repositório Git e grava um mapa 3D navegável em um único arquivo HTML. Cada pasta é um bairro e cada arquivo é um prédio: a área são as linhas, a altura são os commits e a cor é a última alteração.
+Um comando lê um repositório Git e grava um mapa 3D navegável em um único arquivo HTML. Cada pasta é um bairro e cada arquivo é um prédio: a área são as linhas, a altura são os commits e a cor é a última alteração. Cada lugar que você visita vira uma parada, e o caminho entre elas fica desenhado nas ruas.
 
-![Mapa do repositório do Zed, com a árvore à esquerda, a cidade no meio e o índice à direita](docs/evidencias/design/pagina-mapa-zed.png)
+![Mapa do repositório do Zed, com um passeio de cinco paradas pelas ruas, a árvore à esquerda e o índice à direita](docs/evidencias/design/pagina-mapa-zed.png)
 
 Serve para quem acabou de cair numa base de código desconhecida. [Read this in English](README.en.md).
 
@@ -40,6 +40,7 @@ O navegador abre sozinho e o caminho do arquivo gravado sai no terminal. O repos
 - **Altura:** commits que mexeram nele, sem contar merges.
 - **Cor:** última alteração, em cinco faixas com o mesmo número de arquivos. A troca no alto muda para a linguagem.
 - **Arcos:** com algo selecionado, linha cheia é o que a seleção importa e tracejada é quem a importa.
+- **Passeio:** cada lugar novo que você seleciona ganha um número, e um tracejado vai até ele pelas ruas. A faixa no alto leva de volta a cada parada, e "Recomeçar" limpa. Subir de pasta ou voltar não muda o caminho.
 
 ## As seis perguntas
 
@@ -76,6 +77,7 @@ O mapa e as dependências:
 
 - Só repositórios Git. Submódulos e o conteúdo dos arquivos não aparecem.
 - Não há linhas adicionadas e removidas por arquivo, linha do tempo, comparação entre commits nem atualização ao vivo.
+- O passeio guarda as oito últimas paradas e se perde ao recarregar a página; só a seleção fica no endereço. Quando as pastas no meio do caminho somam mais de 1.500 itens, o trecho sai em linha reta, sem seguir as ruas.
 - O histórico não segue renomeações: conta a partir do nome atual.
 - Dependências só de Rust, TypeScript e JavaScript, Python, Go e PHP, só entre arquivos do próprio repositório. Vêm de expressões regulares e manifestos: macros, importação dinâmica, reexportações e compilação condicional não são vistas.
 - Em Rust, `super::` dentro de um módulo embutido (`mod tests { … }`) é ignorado.

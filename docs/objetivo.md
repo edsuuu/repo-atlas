@@ -51,7 +51,8 @@ Cada critério é conferido com o comando indicado ou por teste automático; o r
    d. `/` foca a busca; digitar `editor.rs` e apertar `Enter` leva a `crates/editor/src/editor.rs` em até 2 s;
    e. o caminho selecionado aparece em migalhas clicáveis;
    f. recarregar a página com o `#` da URL restaura a seleção e o modo de cor;
-   g. o prédio selecionado ganha um marcador que se vê mesmo quando ele é baixo e está atrás de prédios altos.
+   g. o prédio selecionado ganha um marcador que se vê mesmo quando ele é baixo e está atrás de prédios altos;
+   h. cada lugar novo vira uma parada numerada, ligada à anterior por um caminho nas ruas, e a faixa do passeio leva de volta a qualquer uma.
 8. **Útil.** No mapa do Zed, cada pergunta abaixo é respondida em até 3 interações e a resposta bate com o `git` ou com os arquivos:
    a. qual pasta de topo tem mais linhas (`crates`);
    b. os 10 arquivos mais alterados, sem contar arquivos de trava como `Cargo.lock`;

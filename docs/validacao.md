@@ -1,4 +1,42 @@
-# Validação da v1
+# Validação
+
+## Troca de nome e de direção visual, 23/12/2026
+
+Feita pelo próprio dev, depois da validação da v1. Mac M2 dividido com outros times, com carga entre 14 e 160 em 8 núcleos.
+
+### Suítes
+
+| Comando | Saída | Resultado |
+|---|---|---|
+| `npm run check` (o mesmo do CI) | 0 | unidade: 95 passam, 4 pulados. Navegador: 44 passam, 42 pulados, que pedem o Zed, a GPU ou a gravação |
+| `ESCALA=1 ZED_REPO=ZED npx playwright test` | 0 | 81 passam, 5 pulados (`@gpu` e `@midia`, abaixo) |
+| `GPU=1 ESCALA=1 ZED_REPO=ZED npx playwright test --grep @gpu` | 0 | 2 passam |
+| `GPU=1 MIDIA=1 ZED_REPO=ZED npx playwright test media` | 0 | 2 passam: seis prints e o vídeo |
+| `ESCALA=1 ZED_REPO=ZED npm test` | 1 | 98 passam e 1 falha na melhor rodada: `findDeps` levou 3.065 ms, com limite de 3.000. Com a máquina mais carregada, foi de 3.871 a 8.038 ms, e `activity` também passou do limite de 10 s (10,8 e 11,0 s; em outras duas rodadas, dentro). As falhas são só de tempo, e `src/scan/` é igual ao da validação da v1, em que os 92 testes de unidade passaram. Falta repetir com a máquina livre |
+
+### Página, mapa e design system
+
+A página foi aberta em 375, 768 e 1440 px, clara e escura: sem rolagem lateral e sem erro no console. O mapa foi aberto nas mesmas seis combinações, em quatro estados: abertura, busca, seleção e passeio. Os prints estão em `docs/evidencias/design/`. O design system foi aberto em 375 e 1440 px, e corrigido ali: os títulos da página pública tomavam conta dele, e por isso as medidas da página foram para `:root`.
+
+### Prints e vídeo
+
+Abri os seis prints e 32 quadros do vídeo, do começo ao fim: nenhum mostra o nome antigo, caminho local, autor ou ramo.
+
+| Arquivo | O que aparece |
+|---|---|
+| `1-passeio.png` | Cidade inteira, o caminho de cinco paradas pelas ruas e a faixa com os nomes |
+| `2-bairro.png` | `crates/editor` enquadrado. Os arcos passam por cima de parte da cidade |
+| `3-busca.png` | `editor.rs` digitado e cinco resultados com o número de commits |
+| `4-dependencias.png` | Arcos de `crates/editor` sobre a cidade inteira, "Depende de" (40) e "É usado por" (57) |
+| `5-por-onde-comecar.png` | Janela de 960×600 ampliada: o cabeçalho cabe em uma linha e o índice fica legível |
+| `6-noite.png` | O mesmo passeio no tema escuro |
+| `tour.mp4` | 29,9 s, 1440×900, 9,2 MB: busca, voo até `editor.rs`, `project`, `util.rs`, `docs`, o caminho inteiro, giro e volta à parada 1 |
+
+### Não testado
+
+Firefox, Safari, leitor de tela, toque de verdade, Linux, Windows e o CI e o Pages no GitHub. O endereço `https://github.com/edsuuu/repostroll` depende de o dono renomear e publicar o repositório.
+
+# Histórico: validação da v1
 
 ## Validação final, 23/12/2026, sobre `e58af2e`
 

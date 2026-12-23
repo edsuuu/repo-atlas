@@ -380,7 +380,7 @@ Regra do grupo: para cada alvo fora do nó selecionado, o grupo é o filho do an
 **Passos:**
 
 - [ ] `README.md`: o que é em duas frases, um print, instalar e rodar (clonar, `npm ci`, `npm run build`, `node dist/cli.js <repo>`), opções, como ler o mapa, as seis perguntas, teclas, limites conhecidos (os de `docs/objetivo.md`, mais: arestas de `super::` em módulo embutido são ignoradas; hífen, `[lib] name`, NodeNext e pacote interno só foram provados em exemplos pequenos), privacidade (o arquivo padrão leva caminho local, nomes de autores e ramo; `--share` tira; o comando avisa). Sem prometer `npx`. `README.en.md`: versão curta.
-- [ ] `site/index.html` usa estes nomes de mídia, que a T9 grava: `media/1-visao-geral.png`, `media/2-bairro.png`, `media/3-busca.png`, `media/4-dependencias.png`, `media/5-por-onde-comecar.png`, `media/6-noite.png`, `media/tour.mp4`. Créditos: o Zed pertence aos seus autores; o mapa mostra só caminhos e contagens.
+- [ ] `site/index.html` usa estes nomes de mídia, que a T9 grava: `media/1-passeio.png`, `media/2-bairro.png`, `media/3-busca.png`, `media/4-dependencias.png`, `media/5-por-onde-comecar.png`, `media/6-noite.png`, `media/tour.mp4`. Créditos: o Zed pertence aos seus autores; o mapa mostra só caminhos e contagens.
 - [ ] `ci.yml`: em push e pull request, `actions/checkout@v7`, `actions/setup-node@v7` (Node 24, cache do npm), `npm ci`, `npx playwright install --with-deps chromium`, `npm run check`. `pages.yml`: em push na `main`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5` com `path: site`, `actions/deploy-pages@v5`.
 - [ ] `SECURITY.md` sem e-mail: relato pelo aviso privado de vulnerabilidade do GitHub. Diz o que é prometido sobre repositório hostil, copiando a lista testada da seção de segurança da arquitetura e nada além dela. `CODE_OF_CONDUCT.md`: Contributor Covenant 2.1, contato pelo mesmo canal.
 - [ ] `docs/primeiras-tarefas.md`: 8 tarefas pequenas para a comunidade, cada uma com arquivo de entrada e critério de pronto (por exemplo: extrator de Java, extrator de C#, churn opcional em clone completo, seguir renomeações, exportar PNG, tema de alto contraste, tradução para inglês da tela).
@@ -405,7 +405,7 @@ Esperado: tudo com saída 0.
 
 **Papel:** qa · **Modelo:** opus · **Effort:** medium · **Depende de:** T8
 
-**Arquivos:** criar `e2e/media.spec.ts`, `site/media/1-visao-geral.png`, `2-bairro.png`, `3-busca.png`, `4-dependencias.png`, `5-por-onde-comecar.png`, `6-noite.png`, `site/media/tour.mp4`, `docs/validacao.md`, `docs/decisoes/T9.md`. Não edita `src/`, `test/`, os outros `e2e/` nem `playwright.config.ts`.
+**Arquivos:** criar `e2e/media.spec.ts`, `site/media/1-passeio.png`, `2-bairro.png`, `3-busca.png`, `4-dependencias.png`, `5-por-onde-comecar.png`, `6-noite.png`, `site/media/tour.mp4`, `docs/validacao.md`, `docs/decisoes/T9.md`. Não edita `src/`, `test/`, os outros `e2e/` nem `playwright.config.ts`.
 
 **Resultado:** os 14 critérios conferidos no produto rodando, um por linha em `docs/validacao.md` com comando, resultado e veredito (passou, falhou, não testado). Prints e vídeo gravados do mapa do Zed de verdade. Defeito encontrado vira item numerado em "Defeitos para a T10", com passos para reproduzir e o critério que ele derruba; o QA não corrige. **Escrever "falhou" é o trabalho bem feito:** a prova desta tarefa não exige zero falhas, quem exige é a T10. "Não testado" só vale para o que de fato não deu para rodar, com o motivo.
 

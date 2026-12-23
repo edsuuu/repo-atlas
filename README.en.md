@@ -1,6 +1,6 @@
 # repostroll
 
-One command reads a Git repository and writes a navigable 3D map as a single HTML file. Folders are districts and files are buildings: area is lines of code, height is number of commits, color is last change (or language). The interface and messages are in Brazilian Portuguese. [Leia em português](README.md).
+One command reads a Git repository and writes a navigable 3D map as a single HTML file. Folders are districts and files are buildings: area is lines of code, height is number of commits, color is last change (or language). Every place you visit becomes a numbered stop, linked by a path along the streets. The interface and messages are in Brazilian Portuguese. [Leia em português](README.md).
 
 ## Run
 

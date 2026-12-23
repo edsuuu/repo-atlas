@@ -227,11 +227,12 @@ Código de saída: 0 certo, 2 erro de uso ou de ambiente, 1 erro inesperado. Men
 - **Picking:** raycast do three no `InstancedMesh`, no clique e no movimento do mouse no máximo a cada 50 ms, nunca com a câmera em movimento. `ponytail:` custo linear por raio (medido: 3 ms com 4 mil, 35 ms com 100 mil). Se pesar, consultar o treemap pelo ponto no chão.
 - **Seleção:** contorno de arestas em `--ink` em volta do nó e um alfinete vertical em `--accent` acima dele, mais alto que o prédio mais alto. Cor do prédio não muda: a rampa de recência vai do claro ao escuro e qualquer cor de destaque some em alguma faixa.
 - **Nomes e dica:** `labels.ts` desenha nomes em DOM por cima da cena (regra 4). Passar o mouse mostra caminho, linhas, commits e última alteração.
-- **Arcos:** com um nó selecionado, até 40 arcos para os grupos de dependência com mais arestas: saída em linha cheia `--accent`, entrada em linha tracejada `--dep-in`. Cor nunca é o único sinal.
+- **Arcos:** com um nó selecionado, até 40 arcos para os grupos de dependência com mais arestas: saída em linha cheia `--ink`, entrada em linha tracejada `--dep-in`. Cor nunca é o único sinal.
+- **Passeio:** `state.ts` guarda até 8 paradas. Lugar novo entra depois da parada atual; subir para a pasta de cima ou voltar a uma parada não muda nada. `route.ts` acha o caminho de porta a porta (Dijkstra com custo de virada) usando como ruas os lados das quadras das pastas que separam os dois lugares, sem tocar DOM nem three.js. `trail.ts` desenha o tracejado e põe as placas; `ui/walk.ts` mostra a faixa. `ponytail:` acima de 1.500 quadras o trecho vira linha reta; uma fila de prioridade sobe esse limite.
 - **Painel sem seleção:** "Por onde começar" com três listas de 10 arquivos (mais dependidos, mais alterados, maiores) e duas de pastas (mais linhas, mais vivas).
 - **Painel com seleção:** caminho, linguagem, linhas, commits, última alteração, 3 autores, "depende de" e "é usado por" (clicáveis), e "Abrir no editor". As arestas são apresentadas como aproximação.
 - **Árvore lateral:** `role="tree"` com foco itinerante, filhos criados só ao expandir. É o caminho de teclado e de leitor de tela para tudo que a cena mostra.
-- **Estado na URL:** `#p=<caminho>&c=<recencia|linguagem>`.
+- **Estado na URL:** `#p=<caminho>&c=<recencia|linguagem>`. Um link pode trazer um passeio pronto, com `w=<caminho>` repetido na ordem das paradas; a página só grava a seleção.
 
 ## Segurança e privacidade
 
@@ -270,7 +271,7 @@ Código de saída: 0 certo, 2 erro de uso ou de ambiente, 1 erro inesperado. Men
 
 ## Direção visual
 
-**Ideia:** um atlas impresso, não um painel de ficção científica. Papel, tinta e convenções de cartografia: nomes de bairro em caixa alta espaçada com halo da cor do papel, uma cartela no canto com título, data e legenda, linhas finas. O dado é a única coisa colorida da tela.
+**Ideia:** um passeio pelo código. A pessoa sai de um lugar, anda pelas ruas até outro e o caminho fica no chão, com paradas numeradas. Papel e tinta no fundo, nomes de bairro em caixa alta espaçada com halo da cor do papel, linhas finas. A rampa quente é do dado; o petróleo (`--accent`) é da pessoa: caminho, parada, alfinete, link e foco.
 
 **Evitar:** fundo preto com neon, vidro fosco, gradiente roxo, cantos muito arredondados, animação sem função.
 
@@ -288,7 +289,7 @@ Fonte única em `site/tokens.css`, usada pelo visualizador e pela página. Claro
 | `--ink-2` | `#4A5565` | `#A9B0BC` | texto secundário (6,6 e 6,0; 8,3 e 7,5) |
 | `--line` | `#C9C0AC` | `#2E3744` | divisórias |
 | `--line-strong` | `#8A8068` | `#6B7686` | borda de controle (3,4 e 3,1; 3,9 e 3,6) |
-| `--accent` | `#0B5F5F` | `#4FC4C0` | foco, link, alfinete, dependência de saída (6,6 e 5,9; 8,6 e 7,8) |
+| `--accent` | `#0B5F5F` | `#4FC4C0` | caminho, parada, alfinete, link e foco (6,6 e 5,9; 8,6 e 7,8) |
 | `--dep-in` | `#6D3894` | `#C39BE6` | dependência de entrada (7,0 e 6,3; 7,9 e 7,1) |
 | `--warn` | `#8A4B00` | `#F0B45A` | faixa de aviso (6,0 e 5,4; 9,8 e 8,9) |
 | `--ground-a` | `#E9E4D9` | `#1B222C` | chão, níveis pares |
@@ -308,6 +309,7 @@ Cores de linguagem (base Okabe-Ito, segura para daltonismo), para as 7 linguagen
 | `--radius` | 2 px |
 | `--focus` | contorno de 2 px em `--accent`, afastado 2 px |
 | `--fly` | 600 ms, `cubic-bezier(.2,.7,.2,1)` (voo da câmera) |
+| `--walk` | 1100 ms por trecho, ritmo constante (o caminho até a parada nova) |
 | `--ui` | 160 ms, `ease-out` (painéis) |
 
-Com `prefers-reduced-motion: reduce`, `--fly` e `--ui` valem 0. Fontes do sistema: a página não pode buscar nada na rede.
+Com `prefers-reduced-motion: reduce`, `--fly`, `--walk` e `--ui` valem 0. Fontes do sistema: a página não pode buscar nada na rede.
