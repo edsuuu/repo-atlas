@@ -1,0 +1,36 @@
+import type { ExtractorFactory } from '../deps.ts';
+import { asRecord, byFolder, joinPath, nearest, parseJson } from './source.ts';
+
+const NOISE = /\/\/[^\n]*|#(?!\[)[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|<<<[ \t]*(["']?)(\w+)\1[\s\S]*?(?:\n[ \t]*\2\b|$)|"[^"\\]*(?:\\[\s\S][^"\\]*)*(?:"|\\?$)|'[^'\\]*(?:\\[\s\S][^'\\]*)*(?:'|\\?$)/g;
+
+export const phpExtractor: ExtractorFactory = ({ files, has }) => {
+  const prefixes = byFolder(files, ['composer.json'], readPrefixes);
+
+  return (path, text) => {
+    const known = nearest(prefixes, path) ?? [];
+    return usedNames(text.replace(NOISE, ' ')).flatMap((name) => {
+      const candidates = known
+        .filter(({ prefix }) => name.startsWith(prefix))
+        .map(({ prefix, folder }) => joinPath(folder, `${name.slice(prefix.length).replaceAll('\\', '/')}.php`));
+      return candidates.find(has) ?? [];
+    });
+  };
+};
+
+// O prefixo mais longo vem primeiro, como no Composer.
+function readPrefixes(text: string, folder: string): { prefix: string; folder: string }[] {
+  const composer = parseJson(text);
+  return [composer.autoload, composer['autoload-dev']]
+    .flatMap((autoload) => Object.entries(asRecord(asRecord(autoload)['psr-4'])))
+    .flatMap(([prefix, targets]) => [targets].flat()
+      .filter((target) => typeof target === 'string')
+      .map((target) => ({ prefix, folder: joinPath(folder, target) })))
+    .sort((first, second) => second.prefix.length - first.prefix.length);
+}
+
+function usedNames(code: string): string[] {
+  return [...code.matchAll(/\buse\s+(?:(?:function|const)\s+)?([^\s;(){}][^;(){}]*)(?:\{([^{}]*)\})?/g)].flatMap(([, names, group]) => {
+    const clauses = group === undefined ? names.split(',') : group.split(',').map((name) => names.trim() + name.trim());
+    return clauses.map((name) => name.trim().split(/\s/)[0].replace(/^\\/, ''));
+  });
+}
