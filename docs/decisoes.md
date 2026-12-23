@@ -38,3 +38,7 @@ Cada ponto foi conferido antes de mexer nos documentos. Os comandos rodaram com 
 
 - **Clone sem árvores com o filtro escondido.** Se alguém apaga `partialclonefilter` do `.git/config`, a ferramenta não percebe que faltam árvores e o `git log` termina com `fatal: unable to read tree`, saída 128. Antes isso não tinha comportamento definido. Agora: atividade zero, `partial: true`, aviso, mapa gerado (tabela de falhas e teste na T1). No mesmo ensaio, sem `GIT_NO_LAZY_FETCH=1` o Git executou a URL `ext::` do remoto; com a variável, não.
 - **Controles vazios.** `--no-ext-diff` e `--no-textconv` não fecham nada com `--name-only`: sem elas o Git também não chamou os programas. Ficam como precaução, e o teste de configuração hostil exige controle nos casos em que a proteção faz diferença (`core.fsmonitor` no `ls-files`, assinatura no `log`, remoto `ext::`).
+
+## T6: o painel disputava espaço com o mapa
+
+O plano não previa que a coluna do painel apertasse o mapa a ponto de quebrar o critério 9 (10 nomes de bairro). Mudaram a largura da árvore, o enquadramento inicial e quando a árvore e a legenda começam abertas. Detalhes e arquivos fora da lista do plano em `docs/decisoes/T6.md`.
