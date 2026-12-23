@@ -1,19 +1,26 @@
 import type { Atlas } from '../atlas.ts';
+import { type CameraRig, createCamera } from './camera.ts';
 import { type City, createCity } from './city.ts';
-import { updateLabels } from './labels.ts';
+import { showTip, updateLabels } from './labels.ts';
 import { layoutCity } from './layout.ts';
 import { buildModel, type Model } from './model.ts';
 import { buildingHeights, type ColorMode } from './scales.ts';
+import { createState, readHash, type State, writeHash } from './state.ts';
 import { renderLegend } from './ui/legend.ts';
+import { createTopbar } from './ui/topbar.ts';
+import { createTree } from './ui/tree.ts';
 
 type Theme = 'papel' | 'noite';
 type Stats = { instances: number; frameMs: number[]; heightRange: [min: number, max: number] };
 
 declare global {
   interface Window {
-    repoAtlas: { model: Model; rects: Float32Array; city: City | null; stats: Stats };
+    repoAtlas: { model: Model; rects: Float32Array; city: City | null; state: State; stats: Stats };
   }
 }
+
+const CLICK_SLACK = 5;
+const STILL_AFTER = 100;
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const format = (value: number) => value.toLocaleString('pt-BR');
@@ -26,12 +33,21 @@ const fileHeights = heights.filter((_height, node) => !atlas.nodes[node].dir);
 const legend = find<HTMLDetailsElement>('#legend');
 const legendBody = find('#legend .cartouche-body');
 const themeButton = find('#theme');
+const canvas = find<HTMLCanvasElement>('#city');
+const searchInput = find<HTMLInputElement>('#search');
+const sidebar = find('#sidebar');
+const treeButton = find('#tree-toggle');
+const help = find<HTMLDialogElement>('#help');
+const tip = find('#tip');
+const narrow = matchMedia('(max-width: 899px)');
+const state = createState(model);
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
 
 document.title = `${atlas.repo.name} · repo-atlas`;
 find('#title').textContent = atlas.repo.name;
 find('#summary').textContent = `arquivos: ${format(fileHeights.length)} · linhas: ${format(atlas.nodes[0].lines)} · commits: ${format(atlas.repo.commits)}`;
-legend.open = matchMedia('(min-width: 900px)').matches;
+// Com a árvore ao lado, a cartela aberta só não cobre a cidade a partir desta largura.
+legend.open = matchMedia('(min-width: 1200px)').matches;
 
 const notices: string[] = [];
 if (atlas.repo.partial) {
@@ -39,14 +55,27 @@ if (atlas.repo.partial) {
 }
 
 const heightRange = fileHeights.reduce<[number, number]>(([min, max], height) => [Math.min(min, height), Math.max(max, height)], [Infinity, 0]);
-window.repoAtlas = { model, rects, city: null, stats: { instances: 0, frameMs: [], heightRange } };
+window.repoAtlas = { model, rects, city: null, state, stats: { instances: 0, frameMs: [], heightRange } };
 
 let theme: Theme = 'papel';
+let rig: CameraRig | null = null;
+let shownMode: ColorMode | null = null;
 applyTheme(systemNight.matches ? 'noite' : 'papel');
-applyColorMode('recencia');
+// Os painéis entram antes da cena: o tamanho do canvas já sai certo para o primeiro enquadramento.
+showSidebar(!narrow.matches);
+createTopbar(model, state, go);
+createTree(find('#tree'), model, state, (node) => {
+  go(node);
+  if (narrow.matches && !atlas.nodes[node].dir) {
+    showSidebar(false);
+    canvas.focus();
+  }
+});
 try {
   const labels = find('#labels');
-  const city = createCity(find<HTMLCanvasElement>('#city'), model, rects, heights, (camera) => updateLabels(labels, model, rects, camera, heights));
+  const city = createCity(canvas, model, rects, heights, (camera) => updateLabels(labels, model, rects, camera, heights));
+  rig = createCamera(city, canvas, rects);
+  bindPointer(city);
   window.repoAtlas.city = city;
   window.repoAtlas.stats.instances = city.instances;
   window.repoAtlas.stats.frameMs = city.frameMs;
@@ -57,11 +86,20 @@ try {
   find('#color').hidden = true;
 }
 find('#notice').textContent = notices.join(' · ');
+state.subscribe(() => {
+  history.replaceState(null, '', writeHash(state, model));
+  showState();
+});
+showState();
+restoreHash();
 
 systemNight.addEventListener('change', () => applyTheme(systemNight.matches ? 'noite' : 'papel'));
 legend.addEventListener('toggle', () => window.repoAtlas.city?.requestRender());
 themeButton.addEventListener('click', () => applyTheme(theme === 'papel' ? 'noite' : 'papel'));
-find('#color').addEventListener('change', (event) => applyColorMode((event.target as HTMLInputElement).value as ColorMode));
+addEventListener('hashchange', restoreHash);
+treeButton.addEventListener('click', () => showSidebar(Boolean(sidebar.hidden)));
+find('#help-button').addEventListener('click', () => help.showModal());
+document.addEventListener('keydown', handleKey);
 
 function applyTheme(next: Theme): void {
   theme = next;
@@ -70,7 +108,105 @@ function applyTheme(next: Theme): void {
   window.repoAtlas.city?.repaint();
 }
 
-function applyColorMode(mode: ColorMode): void {
-  renderLegend(legendBody, model, mode);
-  window.repoAtlas.city?.setColorMode(mode);
+function showState(): void {
+  window.repoAtlas.city?.highlight(state.selected === 0 ? -1 : state.selected);
+  if (shownMode !== state.colorMode) {
+    shownMode = state.colorMode;
+    renderLegend(legendBody, model, shownMode);
+    window.repoAtlas.city?.setColorMode(shownMode);
+  }
+}
+
+function restoreHash(): void {
+  const wanted = readHash(location.hash, model);
+  state.setColorMode(wanted.colorMode);
+  state.select(wanted.selected);
+  if (wanted.selected > 0) {
+    rig?.frame(wanted.selected, false);
+  }
+}
+
+// Seleciona e leva a câmera até lá: é o caminho da busca, da árvore e das migalhas.
+function go(node: number): void {
+  state.select(node);
+  rig?.frame(node, true);
+  if (document.activeElement === searchInput && rig !== null) {
+    canvas.focus();
+  }
+}
+
+function showSidebar(isOpen: boolean): void {
+  sidebar.hidden = !isOpen;
+  treeButton.setAttribute('aria-expanded', String(isOpen));
+}
+
+function handleKey(event: KeyboardEvent): void {
+  if (help.open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.target === searchInput) {
+    return;
+  }
+  if (event.key === 'Escape') {
+    state.select(atlas.nodes[state.selected].parent);
+  } else if (event.key === '/') {
+    event.preventDefault();
+    searchInput.focus();
+  } else if (event.key === '?') {
+    help.showModal();
+  } else if (event.key === 'Enter' && (event.target === canvas || event.target === document.body)) {
+    rig?.frame(state.selected, true);
+  }
+}
+
+// Clique seleciona, duplo clique enquadra e o mouse parado mostra a dica. Arrastar é da câmera.
+function bindPointer(city: City): void {
+  let pressed: PointerEvent | null = null;
+  let hovered: PointerEvent | null = null;
+  let movedAt = -Infinity;
+  const hideTip = () => {
+    hovered = null;
+    tip.hidden = true;
+  };
+
+  canvas.addEventListener('pointerdown', (event) => {
+    canvas.focus({ preventScroll: true });
+    pressed = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey ? event : null;
+    hideTip();
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (pressed !== null && Math.hypot(event.clientX - pressed.clientX, event.clientY - pressed.clientY) < CLICK_SLACK) {
+      state.select(city.pick(event.clientX, event.clientY));
+    }
+    pressed = null;
+  });
+  canvas.addEventListener('dblclick', (event) => {
+    if (city.pick(event.clientX, event.clientY) >= 0) {
+      rig?.frame(state.selected, true);
+    }
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.buttons !== 0 || event.pointerType === 'touch') {
+      hideTip();
+      return;
+    }
+    const isScheduled = hovered !== null;
+    hovered = event;
+    if (!isScheduled) {
+      requestAnimationFrame(() => {
+        if (hovered === null) {
+          return;
+        }
+        const node = performance.now() - movedAt < STILL_AFTER ? -1 : city.pick(hovered.clientX, hovered.clientY);
+        if (node > 0) {
+          showTip(tip, model, node, hovered.offsetX, hovered.offsetY);
+        } else {
+          tip.hidden = true;
+        }
+        hovered = null;
+      });
+    }
+  });
+  canvas.addEventListener('pointerleave', hideTip);
+  city.controls.addEventListener('change', () => {
+    movedAt = performance.now();
+    hideTip();
+  });
 }

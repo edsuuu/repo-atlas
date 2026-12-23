@@ -1,58 +1,14 @@
-import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { Atlas } from '../src/atlas.ts';
 import { heatStop, quantileOf } from '../src/viewer/scales.ts';
-import { cloneRepo, type FixtureCommit, makeRepo, tempFolder } from '../test/fixtures.ts';
+import { cloneRepo, type FixtureCommit, makeRepo } from '../test/fixtures.ts';
+import { crossings, makeMap, nextFrames, openMap, runCli, visibleLabels } from './helpers.ts';
 
 const zed = process.env.ZED_REPO;
 const commits: FixtureCommit[] = [
   { author: 'Ana', date: '2024-01-01T10:00:00Z', files: { 'a/x.ts': '1\n2\n3\n', 'a/y.py': '1\n2\n', 'b/c/z.ts': '1\n2\n3\n4\n' } },
   { author: 'Bia', date: '2024-02-01T10:00:00Z', files: { 'a/x.ts': '1\n' } },
 ];
-
-function runCli(args: string[]) {
-  return spawnSync(process.execPath, [join(import.meta.dirname, '../dist/cli.js'), ...args], {
-    encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
-  });
-}
-
-function makeMap(repo: string): string {
-  const out = join(tempFolder(), 'mapa.html');
-  expect(runCli([repo, '--no-open', '-o', out])).toMatchObject({ status: 0 });
-  return pathToFileURL(out).href;
-}
-
-async function openMap(page: Page, url: string): Promise<string[]> {
-  const problems: string[] = [];
-  page.on('pageerror', (error) => problems.push(String(error)));
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      problems.push(message.text());
-    }
-  });
-  await page.goto(url);
-  await nextFrames(page);
-  return problems;
-}
-
-function nextFrames(page: Page): Promise<void> {
-  return page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))));
-}
-
-function visibleLabels(page: Page) {
-  return page.locator('.place:not([hidden])').evaluateAll((elements) => elements.map((element) => {
-    const { left, top, right, bottom } = element.getBoundingClientRect();
-    return { text: element.textContent!, left, top, right, bottom };
-  }));
-}
-
-function crossings(labels: Awaited<ReturnType<typeof visibleLabels>>): string[] {
-  return labels.flatMap((first, index) => labels.slice(index + 1)
-    .filter((second) => first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom)
-    .map((second) => `${first.text} x ${second.text}`));
-}
 
 test('a clone without trees still shows every building at the minimum height', async ({ page }) => {
   const problems = await openMap(page, makeMap(cloneRepo(makeRepo(commits), ['--filter=tree:0'])));
@@ -93,6 +49,9 @@ test('without WebGL the page says why there is no map', async ({ page }) => {
 test('the controls work with the keyboard alone', async ({ page }) => {
   await openMap(page, makeMap(makeRepo(commits)));
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#search')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Recência' })).toBeFocused();
   await expect(page.locator('.switch label').first()).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('ArrowRight');
@@ -100,6 +59,10 @@ test('the controls work with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Tema claro' })).toBeFocused();
+  // Teclas, a migalha da raiz e uma parada só para a árvore inteira.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.locator('#city')).toBeFocused();
   await page.keyboard.press('Tab');

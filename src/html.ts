@@ -17,18 +17,47 @@ export function renderHtml(atlas: Atlas, viewerJs: string, css: string): string 
 </head>
 <body>
 <header>
+<button id="tree-toggle" class="button" type="button" aria-controls="sidebar">Árvore</button>
 <h1 id="title"></h1><p id="summary"></p><p id="notice" class="notice" role="status"></p>
 <noscript><p class="notice">O mapa precisa de JavaScript</p></noscript>
+<div class="finder">
+<input id="search" class="search" type="search" role="combobox" aria-label="Buscar arquivo ou pasta" aria-controls="results" aria-expanded="false" aria-autocomplete="list" placeholder="Buscar arquivo ( / )" autocomplete="off" spellcheck="false">
+<div id="results" class="results" role="listbox" aria-label="Resultados da busca" hidden></div>
+<p id="results-status" class="visually-hidden" role="status"></p>
+</div>
 <fieldset id="color" class="switch"><legend class="visually-hidden">Cor dos prédios</legend>
 <label><input type="radio" name="color" value="recencia" autocomplete="off" checked>Recência</label>
 <label><input type="radio" name="color" value="linguagem" autocomplete="off">Linguagem</label></fieldset>
 <button id="theme" class="button" type="button"></button>
+<button id="help-button" class="button" type="button" aria-haspopup="dialog">Teclas</button>
 </header>
+<div class="trail">
+<nav id="crumbs" class="crumbs" aria-label="Caminho"><ol></ol></nav>
+<p id="facts" aria-live="polite"></p>
+</div>
+<div id="stage">
+<nav id="sidebar" aria-label="Árvore de arquivos"><div id="tree" role="tree" aria-label="Arquivos e pastas"></div></nav>
 <main id="map">
-<canvas id="city" tabindex="0" aria-label="Mapa 3D do repositório"></canvas>
+<canvas id="city" tabindex="0" aria-label="Mapa 3D do repositório. Setas ou W A S D andam, Q e E giram, mais e menos aproximam, Enter enquadra"></canvas>
 <div id="labels" aria-hidden="true"></div>
+<div id="tip" class="tip" hidden></div>
 <details id="legend" class="cartouche"><summary>Legenda</summary><div class="cartouche-body"></div></details>
 </main>
+</div>
+<dialog id="help" class="keys" aria-labelledby="help-title">
+<h2 id="help-title">Teclas</h2>
+<dl>
+<dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas</dt><dd>andar pelo mapa</dd>
+<dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>girar</dd>
+<dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>aproximar e afastar</dd>
+<dt><kbd>Enter</kbd></dt><dd>enquadrar a seleção</dd>
+<dt><kbd>Esc</kbd></dt><dd>subir para a pasta de cima</dd>
+<dt><kbd>/</kbd></dt><dd>buscar</dd>
+<dt><kbd>?</kbd></dt><dd>esta lista</dd>
+</dl>
+<p>Na árvore, as setas andam entre as linhas, abrem e fecham pastas, e <kbd>Enter</kbd> leva ao arquivo.</p>
+<form method="dialog"><button class="button">Fechar</button></form>
+</dialog>
 <script type="application/json" id="atlas">${json}</script>
 <script>${viewerJs}</script>
 </body>

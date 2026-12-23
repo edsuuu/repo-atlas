@@ -86,6 +86,15 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 </section>
 
 <section>
+  <h2>Caminho, resultados e teclas</h2>
+  <p>Três peças da navegação. O caminho é clicável e o último pedaço é o lugar atual. Os resultados usam o item de lista, com a opção ativa marcada. As teclas abrem num <code>dialog</code>, que fecha com Esc.</p>
+  <div class="sheets" data-sample="navigation"></div>
+  <pre>&lt;nav class="crumbs" aria-label="Caminho"&gt;&lt;ol&gt;&lt;li&gt;&lt;button type="button"&gt;zed&lt;/button&gt;&lt;/li&gt;&lt;li&gt;&lt;button type="button" aria-current="location"&gt;crates&lt;/button&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/nav&gt;
+&lt;div class="results" role="listbox"&gt;&lt;div class="list-item" role="option" aria-selected="true"&gt;&lt;span&gt;…&lt;/span&gt;&lt;span&gt;…&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;dialog class="keys"&gt;&lt;dl&gt;&lt;dt&gt;&lt;kbd&gt;Enter&lt;/kbd&gt;&lt;/dt&gt;&lt;dd&gt;enquadrar&lt;/dd&gt;&lt;/dl&gt;&lt;/dialog&gt;</pre>
+</section>
+
+<section>
   <h2>Aviso, dica, nomes e cartela</h2>
   <p>O nome de bairro fica na borda da frente, sobre a rua, para não cobrir os prédios. O halo tem a cor do papel.</p>
   <div class="sheets" data-sample="map"></div>
@@ -166,6 +175,22 @@ transition: background-color var(--ui) var(--ui-ease);</pre>
     <button class="list-item" type="button" data-state="focus"><span>foco</span><span>1.458</span></button>
     <button class="list-item" type="button" aria-current="true"><span>atual</span><span>323</span></button>
   </div>
+</template>
+
+<template id="navigation">
+  <h3>Caminho</h3>
+  <nav class="crumbs" aria-label="Exemplo de caminho"><ol><li><button type="button">zed</button></li><li><button type="button" data-state="hover">crates</button></li><li><button type="button" data-state="focus">editor</button></li><li><button type="button" aria-current="location">src</button></li></ol></nav>
+  <h3>Resultados</h3>
+  <div class="results" role="listbox" aria-label="Exemplo de resultados">
+    <div class="list-item" role="option" aria-selected="true"><span>crates/editor/src/editor.rs</span><span>2.710</span></div>
+    <div class="list-item" role="option" aria-selected="false" data-state="hover"><span>crates/editor/src/editor_tests.rs</span><span>900</span></div>
+  </div>
+  <h3>Sem resultado</h3>
+  <p class="results">Nenhum arquivo ou pasta com esse nome</p>
+  <h3>Teclas</h3>
+  <dialog class="keys" open aria-label="Exemplo de teclas" style="position: static; margin: 0">
+    <dl><dt><kbd>Enter</kbd></dt><dd>enquadrar a seleção</dd><dt><kbd>Esc</kbd></dt><dd>subir para a pasta de cima</dd></dl>
+  </dialog>
 </template>
 
 <template id="map">

@@ -4,7 +4,8 @@
 
 body {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   height: 100dvh;
   margin: 0;
   background: var(--paper);
@@ -36,10 +37,81 @@ h1 {
   font-family: var(--font-mono);
 }
 
+.finder {
+  position: relative;
+  width: 240px;
+}
+
+.finder .results {
+  position: absolute;
+  top: calc(100% + var(--s-1));
+  right: 0;
+  z-index: 3;
+}
+
+.trail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  height: 36px;
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+#crumbs {
+  min-width: 0;
+}
+
+#facts {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font: var(--t-1)/1.4 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+
+#sidebar {
+  flex: none;
+  width: 264px;
+  overflow: auto;
+  padding: var(--s-1) 0;
+  border-right: 1px solid var(--line-strong);
+  background: var(--paper-2);
+}
+
+#sidebar[hidden] {
+  display: none;
+}
+
+#tree {
+  color: var(--ink-2);
+}
+
 #map {
   position: relative;
-  min-height: 0;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+}
+
+#tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#tip[hidden] {
+  display: none;
 }
 
 #city {
@@ -90,5 +162,30 @@ h1 {
   #summary {
     flex-basis: 100%;
     order: 1;
+  }
+
+  .finder {
+    flex: 1 1 200px;
+  }
+
+  .trail {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    height: 68px;
+    padding: 0 var(--s-3);
+  }
+
+  #facts {
+    padding: 0 var(--s-1);
+    white-space: normal;
+  }
+
+  #sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: min(300px, 85vw);
   }
 }

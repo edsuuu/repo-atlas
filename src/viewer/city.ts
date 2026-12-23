@@ -9,6 +9,7 @@ import { type ColorMode, recencyStops, topLangs } from './scales.ts';
 
 export type City = {
   camera: PerspectiveCamera;
+  controls: MapControls;
   instances: number;
   frameMs: number[];
   pinHead: Vector3;
@@ -28,7 +29,8 @@ const HOME_DIRECTION = new Vector3(0, 0.82, 0.57).normalize();
 const HOME_ASPECT = 1.5;
 const HOME_DISTANCE = CITY_SIDE * 1.5;
 const HOME_TARGET = new Vector3(0, 0, 35);
-const LEGEND_SHIFT = 70;
+const LEGEND_SHIFT = 150;
+const LEGEND_ASPECT = 1.3;
 const SUN_DIRECTION = new Vector3(0.5, 1, 0.8).normalize();
 const SUN_LIGHT = 2;
 // Sol e céu somam PI no telhado: a cor de cima do prédio sai igual à do token e à da legenda.
@@ -152,7 +154,7 @@ export function createCity(
   }
 
   controls.addEventListener('change', requestRender);
-  new ResizeObserver(() => {
+  function resize(): void {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) {
       return;
@@ -163,14 +165,17 @@ export function createCity(
     if (!isPlaced) {
       isPlaced = true;
       controls.target.copy(HOME_TARGET);
-      controls.target.x = camera.aspect >= HOME_ASPECT ? -LEGEND_SHIFT : 0;
+      controls.target.x = camera.aspect >= LEGEND_ASPECT ? -LEGEND_SHIFT : 0;
       camera.position.copy(HOME_DIRECTION).multiplyScalar(HOME_DISTANCE * Math.max(1, HOME_ASPECT / camera.aspect)).add(controls.target);
     }
     requestRender();
-  }).observe(canvas);
+  }
+  // A primeira posição sai já aqui, para a seleção da URL poder enquadrar antes de o observador disparar.
+  resize();
+  new ResizeObserver(resize).observe(canvas);
   repaint();
 
-  return { camera, instances: buildings.count, frameMs, pinHead: marker.head, setColorMode, repaint, pick, highlight, requestRender };
+  return { camera, controls, instances: buildings.count, frameMs, pinHead: marker.head, setColorMode, repaint, pick, highlight, requestRender };
 }
 
 function createBoxes(count: number): InstancedMesh<BoxGeometry, MeshLambertMaterial> {

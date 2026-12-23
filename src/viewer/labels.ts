@@ -9,6 +9,7 @@ type Candidate = { node: number; width: number; area: number };
 const MIN_WIDTH = 90;
 const DETAIL_WIDTH = 360;
 const GAP = 4;
+const TIP_GAP = 14;
 
 const labels = new Map<number, Label>();
 const clip = new Vector4();
@@ -42,6 +43,25 @@ export function updateLabels(container: HTMLElement, model: Model, rects: Float3
   for (const [node, { element }] of labels) {
     element.hidden = !visible.has(node);
   }
+}
+
+export function describeNode(model: Model, node: number): string {
+  const { lines, commits, last } = model.atlas.nodes[node];
+  const count = (value: number, one: string, many: string) => `${value.toLocaleString('pt-BR')} ${value === 1 ? one : many}`;
+  const changed = last === 0 ? 'sem data' : `alterado em ${new Date(last * 1000).toLocaleDateString('pt-BR')}`;
+  return `${count(lines, 'linha', 'linhas')} · ${count(commits, 'commit', 'commits')} · ${changed}`;
+}
+
+// A dica fica ao lado do ponteiro e vira para o outro lado quando sairia do mapa.
+export function showTip(tip: HTMLElement, model: Model, node: number, x: number, y: number): void {
+  const details = document.createElement('small');
+  details.textContent = describeNode(model, node);
+  tip.replaceChildren(model.paths[node], details);
+  tip.hidden = false;
+  const { clientWidth, clientHeight } = tip.parentElement!;
+  const left = x + TIP_GAP + tip.offsetWidth > clientWidth ? x - TIP_GAP - tip.offsetWidth : x + TIP_GAP;
+  const top = y + TIP_GAP + tip.offsetHeight > clientHeight ? y - TIP_GAP - tip.offsetHeight : y + TIP_GAP;
+  tip.style.transform = `translate(${Math.max(0, left)}px, ${Math.max(0, top)}px)`;
 }
 
 function coversOf(container: HTMLElement): DOMRect[] {
