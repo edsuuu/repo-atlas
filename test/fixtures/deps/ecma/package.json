@@ -1,0 +1,1 @@
+{ "name": "raiz", "dependencies": { "ui": "*", "@time/cfg": "*", "vazio": "*", "repetido": "*", "react": "19" } }

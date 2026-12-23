@@ -1,0 +1,8 @@
+{
+  // comentário com "aspas" e uma vírgula sobrando depois
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./nao-existe/*", "./src/*"], /* bloco */
+    },
+  },
+}
