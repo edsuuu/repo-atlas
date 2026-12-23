@@ -7,6 +7,7 @@ import { tempFolder } from '../test/fixtures.ts';
 import { nextFrames, openMap, runCli } from './helpers.ts';
 
 const zed = process.env.ZED_REPO;
+const WALK = `#${['crates/editor', 'crates/editor/src/editor.rs', 'crates/util/src/util.rs', 'crates/project', 'docs'].map((path) => `w=${encodeURIComponent(path)}`).join('&')}`;
 const media = join(import.meta.dirname, '../site/media');
 
 // Grava os prints e o vídeo da página com o produto aberto, só com cliques e teclas. Precisa de ffmpeg no PATH.
@@ -25,9 +26,12 @@ test.describe('@midia', () => {
   });
 
   test('six pictures', async ({ page, browser }) => {
-    const problems = await openMap(page, url);
-    await shoot(page, '1-visao-geral');
+    const problems = await openMap(page, url + WALK);
+    await page.waitForTimeout(6000);
+    await shoot(page, '1-passeio');
 
+    await page.goto('about:blank');
+    await page.goto(url);
     await page.keyboard.press('/');
     await page.keyboard.type('editor.rs');
     await expect(page.getByRole('option').first()).toBeVisible();
@@ -56,8 +60,9 @@ test.describe('@midia', () => {
     await shoot(page, '4-dependencias');
 
     await page.goto('about:blank');
-    await page.goto(url);
+    await page.goto(url + WALK);
     await page.getByRole('button', { name: 'Tema escuro' }).click();
+    await page.waitForTimeout(6000);
     await shoot(page, '6-noite');
     expect(problems).toEqual([]);
 
@@ -84,38 +89,39 @@ test.describe('@midia', () => {
     const started = Date.now();
     await page.waitForTimeout(2500);
 
-    await page.mouse.move(760, 520);
-    await page.mouse.down({ button: 'right' });
-    await page.mouse.move(960, 520, { steps: 50 });
-    await page.mouse.up({ button: 'right' });
-    await page.waitForTimeout(1200);
-
+    // Da busca ao arquivo, do arquivo a quem ele usa e daí a uma pasta da árvore: três paradas novas, cada uma com o caminho visto de cima.
     await page.keyboard.press('/');
     await page.keyboard.type('editor.rs', { delay: 130 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1000);
     await page.keyboard.press('Enter');
     await settle(page);
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(1500);
+    await page.locator('[data-list="out"] [data-path]').first().click();
+    await stepBack(page, 7);
+    await page.waitForTimeout(1500);
 
-    await page.locator('#crumbs').getByRole('button', { name: 'editor', exact: true }).click();
-    await settle(page);
-    await page.waitForTimeout(2500);
-    await page.locator('#city').focus();
-    for (let step = 0; step < 5; step += 1) {
-      await page.keyboard.press('-');
-      await page.waitForTimeout(350);
-    }
-    await page.waitForTimeout(2000);
+    await page.keyboard.press('/');
+    await page.keyboard.type('util.rs', { delay: 130 });
+    await page.waitForTimeout(800);
+    await page.keyboard.press('Enter');
+    await stepBack(page, 5);
+    await page.waitForTimeout(1500);
 
-    await page.locator('[data-list="out"] [data-path="crates/project"]').click();
-    await settle(page);
-    await page.waitForTimeout(2500);
+    await page.locator('#tree').getByRole('treeitem', { name: 'docs', exact: true }).click();
+    await stepBack(page, 5);
+    await page.waitForTimeout(1500);
 
     await page.locator('#crumbs button').first().click();
     await settle(page);
     await page.waitForTimeout(1500);
-    await page.getByText('Linguagem', { exact: true }).click();
-    await page.waitForTimeout(3000);
+    await page.mouse.move(760, 520);
+    await page.mouse.down({ button: 'right' });
+    await page.mouse.move(900, 520, { steps: 50 });
+    await page.mouse.up({ button: 'right' });
+    await page.waitForTimeout(1200);
+    await page.locator('#walk').getByRole('button', { name: 'editor.rs' }).click();
+    await settle(page);
+    await page.waitForTimeout(2500);
     const seconds = (Date.now() - started) / 1000;
     await session.send('Page.stopScreencast');
     expect(problems).toEqual([]);
@@ -136,6 +142,16 @@ test.describe('@midia', () => {
     expect(seconds).toBeLessThanOrEqual(40);
   });
 });
+
+// Afasta aos poucos, para o caminho até a parada nova caber no quadro.
+async function stepBack(page: Page, steps: number): Promise<void> {
+  await settle(page);
+  await page.locator('#city').focus();
+  for (let step = 0; step < steps; step += 1) {
+    await page.keyboard.press('-');
+    await page.waitForTimeout(120);
+  }
+}
 
 // Espera o voo e a inércia da câmera acabarem.
 async function settle(page: Page): Promise<void> {
