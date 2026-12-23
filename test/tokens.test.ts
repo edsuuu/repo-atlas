@@ -45,6 +45,11 @@ for (const [theme, tokens] of Object.entries(themes)) {
     atLeast(3, ['--line-strong'], ['--paper', '--paper-2']);
   });
 
+  test(`the roofs of the page meet AA (${theme})`, () => {
+    atLeast(4.5, ['--ink'], ['--heat-1', '--heat-2']);
+    atLeast(4.5, ['--paper'], ['--heat-4', '--heat-5']);
+  });
+
   test(`heat ramp is monotonic and separates from the ground (${theme})`, () => {
     const values = heat.map((name) => luminance(tokens[name]));
     const direction = Math.sign(values[1] - values[0]);

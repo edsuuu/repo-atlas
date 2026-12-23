@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>repostroll: o repositório como um mapa 3D</title>
-<meta name="description" content="Um comando lê um repositório Git e grava um mapa 3D navegável em um único arquivo HTML.">
-<link rel="icon" href="data:,">
+<title>repostroll: um passeio 3D pelo repositório</title>
+<meta name="description" content="Um comando lê um repositório Git e grava um mapa 3D em um único arquivo HTML. Cada lugar que você visita vira uma parada, ligada pelas ruas do código.">
+<link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="page">
-<a class="skip" href="#lugares">Pular o mapa</a>
+<a class="skip" href="#paradas">Pular o mapa</a>
 <header class="wrap masthead">
-  <strong>repostroll</strong>
+  <strong class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-blocks" d="M0 0h10v16H0zM0 24h10v8H0zM18 0h14v8H18zM18 16h14v16H18z"/><path class="mark-path" d="M0 20h14v-8h12"/><circle class="mark-stop" cx="27.5" cy="12" r="3.5"/></svg>repostroll</strong>
   <nav aria-label="Nesta página">
     <ul>
       <li><a href="#perguntas">O que ele responde</a></li>
@@ -25,38 +25,50 @@
 
 <main class="wrap">
   <div class="title">
-    <h1>Cada pasta é um bairro. Cada arquivo, um prédio.</h1>
-    <p>Um comando lê um repositório Git e grava um mapa 3D em um único arquivo HTML. Este é o do editor Zed: <span data-fact="arquivos">4.015</span> arquivos e <span data-fact="linhas">1.981.457</span> linhas.</p>
+    <h1>Dê uma volta pelo repositório</h1>
+    <p>Cada pasta é um bairro e cada arquivo é um prédio. Um comando lê um repositório Git e grava este mapa 3D em um único arquivo HTML. Aqui, o do editor Zed: <span data-fact="arquivos">4.015</span> arquivos e <span data-fact="linhas">1.981.457</span> linhas.</p>
   </div>
 
-  <div class="neatline">
-    <div class="sheet-map">
-      <p>Abrindo o mapa do Zed…</p>
-      <iframe name="mapa" src="demo/zed.html" title="Mapa 3D do repositório do Zed, navegável"></iframe>
-    </div>
+  <div class="view">
+    <p>Abrindo o mapa do Zed…</p>
+    <iframe name="mapa" src="demo/zed.html#w=crates%2Feditor&amp;w=crates%2Feditor%2Fsrc%2Feditor.rs&amp;w=crates%2Futil%2Fsrc%2Futil.rs&amp;w=crates%2Fproject&amp;w=docs" title="Mapa 3D do repositório do Zed, navegável, com um passeio de cinco paradas"></iframe>
   </div>
 
   <label class="touch"><input type="checkbox"> Mexer no mapa (a página para de rolar sobre ele)</label>
 
-  <nav id="lugares" aria-label="Lugares no mapa">
-    <ul class="gazetteer">
-      <li><a class="entry" target="mapa" href="demo/zed.html#p=crates%2Feditor" data-place="crates/editor"><span class="entry-line"><span class="entry-name">crates/editor</span><span class="entry-leader"></span><span class="entry-value">195.015</span></span><small>linhas: o maior bairro de crates</small></a></li>
-      <li><a class="entry" target="mapa" href="demo/zed.html#p=crates%2Feditor%2Fsrc%2Feditor.rs" data-place="crates/editor/src/editor.rs"><span class="entry-line"><span class="entry-name">editor.rs</span><span class="entry-leader"></span><span class="entry-value">2.710</span></span><small>commits: o arquivo mais alterado</small></a></li>
-      <li><a class="entry" target="mapa" href="demo/zed.html#p=crates%2Fproject%2Fsrc%2Fproject.rs" data-place="crates/project/src/project.rs"><span class="entry-line"><span class="entry-name">project.rs</span><span class="entry-leader"></span><span class="entry-value">1.565</span></span><small>commits: o segundo mais alterado</small></a></li>
-      <li><a class="entry" target="mapa" href="demo/zed.html#p=docs&amp;c=linguagem" data-place="docs"><span class="entry-line"><span class="entry-name">docs</span><span class="entry-leader"></span><span class="entry-value">38.742</span></span><small>linhas, pintadas por linguagem</small></a></li>
-    </ul>
+  <nav id="paradas" aria-label="Paradas do passeio no mapa">
+    <ol class="tour">
+      <li><a target="mapa" href="demo/zed.html#p=crates%2Feditor" data-place="crates/editor"><strong>crates/editor</strong> <span><b data-lines>195.015</b> linhas: o maior bairro de crates</span></a></li>
+      <li><a target="mapa" href="demo/zed.html#p=crates%2Feditor%2Fsrc%2Feditor.rs" data-place="crates/editor/src/editor.rs"><strong>editor.rs</strong> <span><b data-commits>2.710</b> commits: o mais alterado, fora o Cargo.lock</span></a></li>
+      <li><a target="mapa" href="demo/zed.html#p=crates%2Futil%2Fsrc%2Futil.rs" data-place="crates/util/src/util.rs"><strong>util.rs</strong> <span><b data-used>505</b> arquivos importam: comece a ler aqui</span></a></li>
+      <li><a target="mapa" href="demo/zed.html#p=crates%2Fproject" data-place="crates/project"><strong>crates/project</strong> <span><b data-users>79</b> pastas dependem dela</span></a></li>
+      <li><a target="mapa" href="demo/zed.html#p=docs&amp;c=linguagem" data-place="docs"><strong>docs</strong> <span><b data-lines>38.742</b> linhas, pintadas por linguagem</span></a></li>
+    </ol>
   </nav>
 
   <section id="perguntas" aria-labelledby="perguntas-titulo">
     <h2 id="perguntas-titulo">Seis perguntas sem abrir um arquivo</h2>
-    <dl class="questions">
-      <div><dt>Onde está o grosso do código?</dt><dd>A área de cada prédio é o número de linhas. O índice abre com as três maiores pastas, e "Maiores" lista os arquivos.</dd></div>
-      <div><dt>O que está vivo e o que está parado?</dt><dd>A cor é a data da última alteração, em cinco faixas, e a legenda diz qual é a mais antiga. No índice, "Mais vivas" ordena as pastas pelos commits dos 30 dias antes do último.</dd></div>
-      <div><dt>Quais arquivos todo mundo mexe?</dt><dd>A altura é o número de commits. No índice, "Mais alterados" lista dez, sem contar arquivos de trava.</dd></div>
-      <div><dt>Do que este módulo depende, e quem depende dele?</dt><dd>Selecione uma pasta ou um arquivo: os arcos aparecem no mapa e o índice lista os dois lados. As dependências são lidas em Rust, TypeScript e JavaScript, Python, Go e PHP, por aproximação.</dd></div>
-      <div><dt>Por onde começar a ler?</dt><dd>"Mais usados", no índice, são os arquivos que mais arquivos importam.</dd></div>
-      <div><dt>Quem mais mexeu nesta pasta?</dt><dd>O índice da pasta mostra três autores. O mapa desta página foi gerado com <code>--share</code>, que tira nomes: gere o do seu repositório para ver os seus.</dd></div>
-    </dl>
+    <ol class="street">
+      <li data-roof="5"><h3>Onde está o grosso do código?</h3><p>A área de cada prédio é o número de linhas. O índice abre com as três maiores pastas, e "Maiores" lista os arquivos.</p></li>
+      <li data-roof="1"><h3>Quais arquivos todo mundo mexe?</h3><p>A altura é o número de commits. No índice, "Mais alterados" lista dez, sem contar arquivos de trava.</p></li>
+      <li data-roof="4"><h3>Do que este módulo depende, e quem depende dele?</h3><p>Selecione uma pasta ou um arquivo: os arcos aparecem no mapa e o índice lista os dois lados. As dependências são lidas em Rust, TypeScript e JavaScript, Python, Go e PHP, por aproximação.</p></li>
+      <li data-roof="2"><h3>O que está vivo e o que está parado?</h3><p>A cor é a data da última alteração, em cinco faixas, e a legenda diz qual é a mais antiga. No índice, "Mais vivas" ordena as pastas pelos commits dos 30 dias antes do último.</p></li>
+      <li data-roof="5"><h3>Quem mais mexeu nesta pasta?</h3><p>O índice da pasta mostra três autores. O mapa desta página foi gerado com <code>--share</code>, que tira nomes: gere o do seu repositório para ver os seus.</p></li>
+      <li data-roof="1"><h3>Por onde começar a ler?</h3><p>"Mais usados", no índice, são os arquivos que mais arquivos importam.</p></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="caminho-titulo">
+    <h2 id="caminho-titulo">O caminho fica no chão</h2>
+    <p class="lead">Cada lugar novo que você seleciona vira uma parada numerada, e o tracejado anda até ela pelas ruas. Para voltar, clique no número. Para limpar, "Recomeçar".</p>
+    <div class="scenes">
+      <figure><video src="media/tour.mp4" controls preload="none" poster="media/1-passeio.png" width="1440" height="900" aria-label="Vídeo sem som de um passeio pelo mapa do Zed"></video><figcaption>Um passeio pelo Zed, sem som</figcaption></figure>
+      <figure><img src="media/2-bairro.png" width="1440" height="900" loading="lazy" alt="Um bairro enquadrado, com os nomes dos arquivos"><figcaption>Um bairro de perto</figcaption></figure>
+      <figure><img src="media/3-busca.png" width="1440" height="900" loading="lazy" alt="Busca por nome com a lista de resultados"><figcaption>Busca por nome</figcaption></figure>
+      <figure><img src="media/4-dependencias.png" width="1440" height="900" loading="lazy" alt="Arcos de dependência de uma seleção e as duas listas do índice"><figcaption>Quem depende de quem</figcaption></figure>
+      <figure><img src="media/5-por-onde-comecar.png" width="1440" height="900" loading="lazy" alt="Índice com a lista de arquivos mais usados"><figcaption>Por onde começar</figcaption></figure>
+      <figure><img src="media/6-noite.png" width="1440" height="900" loading="lazy" alt="O mapa no tema escuro, com um passeio de cinco paradas"><figcaption>À noite</figcaption></figure>
+    </div>
   </section>
 
   <section id="instalar" aria-labelledby="instalar-titulo">
@@ -74,19 +86,6 @@ node dist/cli.js ~/projeto</code></pre>
         <p>O arquivo não precisa de servidor e não faz requisição de rede. Por padrão ele leva o caminho da pasta, os nomes dos autores e o nome do ramo. Para anexar ou publicar, use <code>--share</code>.</p>
         <p><a href="https://github.com/edsuuu/repostroll#readme">Opções e teclas</a> e <a href="https://github.com/edsuuu/repostroll#limites-conhecidos">limites conhecidos</a>.</p>
       </div>
-    </div>
-  </section>
-
-  <section aria-labelledby="pranchas-titulo">
-    <h2 id="pranchas-titulo">Pranchas</h2>
-    <div class="plates">
-      <figure><img src="media/1-visao-geral.png" width="1440" height="900" loading="lazy" alt="Visão geral do mapa do Zed, com os bairros e seus nomes"><figcaption>Visão geral</figcaption></figure>
-      <figure><img src="media/2-bairro.png" width="1440" height="900" loading="lazy" alt="Um bairro enquadrado, com os nomes dos arquivos"><figcaption>Um bairro de perto</figcaption></figure>
-      <figure><img src="media/3-busca.png" width="1440" height="900" loading="lazy" alt="Busca por nome com a lista de resultados"><figcaption>Busca por nome</figcaption></figure>
-      <figure><img src="media/4-dependencias.png" width="1440" height="900" loading="lazy" alt="Arcos de dependência de uma seleção e as duas listas do índice"><figcaption>Quem depende de quem</figcaption></figure>
-      <figure><img src="media/5-por-onde-comecar.png" width="1440" height="900" loading="lazy" alt="Índice com a lista de arquivos mais usados"><figcaption>Por onde começar</figcaption></figure>
-      <figure><img src="media/6-noite.png" width="1440" height="900" loading="lazy" alt="O mapa no tema escuro"><figcaption>À noite</figcaption></figure>
-      <figure><video src="media/tour.mp4" controls preload="none" poster="media/1-visao-geral.png" width="1440" height="900" aria-label="Vídeo sem som de um passeio pelo mapa do Zed"></video><figcaption>Um passeio pelo mapa, sem som</figcaption></figure>
     </div>
   </section>
 </main>

@@ -2,12 +2,19 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import type { RepoMap } from '../src/repo-map.ts';
+import { groupDeps, importers } from '../src/viewer/answers.ts';
+import { buildModel } from '../src/viewer/model.ts';
 import { openMap } from './helpers.ts';
 
 const site = join(import.meta.dirname, '../site');
 const pageUrl = pathToFileURL(join(site, 'index.html')).href;
 const demoUrl = pathToFileURL(join(site, 'demo/zed.html')).href;
-const MEDIA = ['1-visao-geral.png', '2-bairro.png', '3-busca.png', '4-dependencias.png', '5-por-onde-comecar.png', '6-noite.png', 'tour.mp4'];
+const MEDIA = ['1-passeio.png', '2-bairro.png', '3-busca.png', '4-dependencias.png', '5-por-onde-comecar.png', '6-noite.png', 'tour.mp4'];
+
+function demoMap(): RepoMap {
+  return JSON.parse(readFileSync(join(site, 'demo/zed.html'), 'utf8').match(/id="repo-map">(.*?)<\/script>/)![1]);
+}
 
 // Os prints e o vídeo são gravados depois (teste @midia); só o erro de carregar media/ é tolerado aqui.
 function watch(page: Page): string[] {
@@ -31,9 +38,9 @@ test('layout and links', async ({ page }) => {
     expect(height - frame!.y, `mapa na primeira dobra em ${width} px`).toBeGreaterThan(height / 4);
     const clipped = await page.locator('pre').evaluateAll((all) => all.filter((pre) => pre.scrollWidth > pre.clientWidth).length);
     expect(clipped, `comando cortado em ${width} px`).toBe(0);
-    for (const plate of await page.locator('.plates img, .plates video').all()) {
-      const box = (await plate.boundingBox())!;
-      expect(box.width / box.height, `proporção da prancha em ${width} px`).toBeCloseTo(1.6, 1);
+    for (const scene of await page.locator('.scenes img, .scenes video').all()) {
+      const box = (await scene.boundingBox())!;
+      expect(box.width / box.height, `proporção da cena em ${width} px`).toBeCloseTo(1.6, 1);
     }
   }
 
@@ -56,8 +63,8 @@ test('layout and links', async ({ page }) => {
 
 test('the demo opens with one building per file', async ({ page }) => {
   const problems = await openMap(page, demoUrl);
-  const repoMap = JSON.parse(readFileSync(join(site, 'demo/zed.html'), 'utf8').match(/id="repo-map">(.*?)<\/script>/)![1]);
-  const files = repoMap.nodes.filter((node: { dir: unknown }) => !node.dir).length;
+  const repoMap = demoMap();
+  const files = repoMap.nodes.filter((node) => !node.dir).length;
   expect(await page.evaluate(() => window.repostroll.stats.instances)).toBe(files);
   expect(problems).toEqual([]);
 
@@ -68,7 +75,28 @@ test('the demo opens with one building per file', async ({ page }) => {
   await expect(page.locator('[data-fact="linhas"]')).toHaveText(format(repoMap.nodes[0].lines));
 });
 
-test('each place in the index takes the map there', async ({ page }) => {
+test('the stops of the page are the walk on the map, with its numbers', async ({ page }) => {
+  await page.goto(pageUrl);
+  const model = buildModel(demoMap());
+  const used = importers(model);
+  const factOf: Record<string, (node: number) => number> = {
+    lines: (node) => model.repoMap.nodes[node].lines,
+    commits: (node) => model.repoMap.nodes[node].commits,
+    used: (node) => used[node],
+    users: (node) => groupDeps(model, node).in.length,
+  };
+  const places = await page.locator('[data-place]').evaluateAll((all) => all.map((place) => {
+    const fact = place.querySelector('b')!;
+    return { path: (place as HTMLElement).dataset.place!, kind: Object.keys(fact.dataset)[0], shown: fact.textContent! };
+  }));
+  for (const { path, kind, shown } of places) {
+    expect(shown, path).toBe(factOf[kind](model.paths.indexOf(path)).toLocaleString('pt-BR'));
+  }
+  const walk = new URL((await page.locator('iframe').getAttribute('src'))!, pageUrl).hash;
+  expect(new URLSearchParams(walk.slice(1)).getAll('w')).toEqual(places.map(({ path }) => path));
+});
+
+test('each stop of the page takes the map there', async ({ page }) => {
   await page.goto(pageUrl);
   const map = page.frameLocator('iframe');
   const places = page.locator('[data-place]');

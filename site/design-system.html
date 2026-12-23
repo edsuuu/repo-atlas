@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>repostroll · design system</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="site.css">
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: var(--t-3)/1.5 var(--font-ui); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 body > header, body > section { padding: var(--s-5) clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line); }
-h1 { margin: 0 0 var(--s-2); font: 600 var(--t-4)/1.2 var(--font-mono); }
-h2 { margin: 0 0 var(--s-2); font-size: var(--t-4); line-height: 1.2; }
+h1 { margin: 0 0 var(--s-3); font: 700 48px/1.1 var(--font-display); letter-spacing: -.02em; }
+h2 { margin: 0 0 var(--s-2); font: 700 28px/1.2 var(--font-display); }
 h3 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-2); }
 p { max-width: 68ch; margin: 0 0 var(--s-3); }
 code, pre { font-family: var(--font-mono); font-size: var(--t-2); }
@@ -37,6 +38,8 @@ pre { margin: var(--s-3) 0 0; padding: var(--s-3); overflow-x: auto; border-left
 .track i { position: absolute; bottom: 0; left: 0; width: 16px; height: 16px; background: var(--accent); }
 .track[data-go] i { left: calc(100% - 16px); }
 .track[data-token="fly"][data-go] i { transition: left var(--fly) var(--fly-ease); }
+.track[data-token="walk"] i { width: 0; height: 4px; background: repeating-linear-gradient(90deg, var(--accent) 0 12px, transparent 12px 18px); }
+.track[data-token="walk"][data-go] i { left: 0; width: 100%; transition: width var(--walk) linear; }
 .track[data-token="ui"][data-go] i { transition: left var(--ui) var(--ui-ease); }
 table { border-collapse: collapse; }
 td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
@@ -45,10 +48,17 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 <body>
 <header>
   <h1>repostroll</h1>
-  <p>Um atlas impresso: papel, tinta e linhas finas. A cor mais forte da tela é sempre a do dado. Esta página usa os mesmos arquivos do produto, <code>tokens.css</code> e <code>components.css</code>.</p>
+  <p>Um passeio pelo código: a cidade é o dado, e o caminho é a pessoa. Papel e tinta no fundo, a rampa quente só nos prédios, e petróleo só no que marca onde a pessoa está ou pode ir: caminho, parada, alfinete, link e foco. Esta página usa os mesmos arquivos do produto, <code>tokens.css</code> e <code>components.css</code>.</p>
   <button class="button" type="button" id="theme">Trocar o tema da página</button>
   <noscript><p>As amostras são montadas com JavaScript.</p></noscript>
 </header>
+
+<section>
+  <h2>Símbolo</h2>
+  <p>O produto visto de cima: quatro quadras, as ruas entre elas e o caminho até uma parada. As quadras usam <code>--ink</code> e o caminho usa <code>--accent</code>. Tamanho mínimo de 16 px. O nome vai sempre em minúsculas.</p>
+  <div class="sheets" data-sample="brand"></div>
+  <pre>&lt;strong class="brand"&gt;&lt;svg class="mark" viewBox="0 0 32 32" aria-hidden="true"&gt;…&lt;/svg&gt;repostroll&lt;/strong&gt;</pre>
+</section>
 
 <section>
   <h2>Cores</h2>
@@ -108,7 +118,7 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 
 <section>
   <h2>Índice</h2>
-  <p>O painel é o índice remissivo do atlas: cabeça de página com fio duplo, nome, pontilhado e número. O fio cheio e o tracejado são os mesmos dos arcos no mapa: o que a seleção importa e quem a importa.</p>
+  <p>O painel lista lugares: nome, pontilhado e número. Cada linha leva até lá e vira uma parada. O fio cheio e o tracejado são os mesmos dos arcos no mapa: o que a seleção importa e quem a importa.</p>
   <div class="sheets" data-sample="panel"></div>
   <pre>&lt;div class="panel-head"&gt;&lt;p class="kicker"&gt;Pasta&lt;/p&gt;&lt;h2&gt;editor&lt;/h2&gt;&lt;/div&gt;
 &lt;section class="panel-section" data-side="in"&gt;&lt;h3&gt;&lt;span class="wire"&gt;&lt;/span&gt;É usado por&lt;span class="count"&gt;57&lt;/span&gt;&lt;/h3&gt;
@@ -117,29 +127,62 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
 </section>
 
 <section>
+  <h2>Passeio</h2>
+  <p>A mesma placa numerada marca a parada no mapa, na faixa e na página. A faixa aparece na segunda parada. Subir de pasta ou voltar a uma parada não muda o caminho, e um lugar novo continua de onde a pessoa está.</p>
+  <div class="sheets" data-sample="walk"></div>
+  <pre>&lt;nav class="walk" aria-label="Passeio"&gt;&lt;ol&gt;&lt;li&gt;&lt;button type="button"&gt;editor.rs&lt;/button&gt;&lt;/li&gt;&lt;li&gt;&lt;button type="button" aria-current="location"&gt;project/&lt;/button&gt;&lt;/li&gt;&lt;/ol&gt;
+  &lt;button class="button" type="button"&gt;Recomeçar&lt;/button&gt;&lt;/nav&gt;
+&lt;span class="stop is-here"&gt;2&lt;/span&gt;</pre>
+</section>
+
+<section>
   <h2>Página</h2>
-  <p>A página pública usa <code>site.css</code>: título em Besley, a moldura de folha de atlas em volta do mapa e o índice de lugares, que é o mesmo item do painel.</p>
-  <p class="display">Cada pasta é um bairro.</p>
-  <h3>Moldura</h3>
-  <div class="neatline" style="max-width: 420px"><p style="margin: 0; padding: var(--s-4)">O mapa fica aqui dentro.</p></div>
-  <h3>Índice de lugares</h3>
-  <ul class="gazetteer" style="max-width: 640px">
-    <li><a class="entry" href="#replay"><span class="entry-line"><span class="entry-name">normal</span><span class="entry-leader"></span><span class="entry-value">195.015</span></span><small>linhas</small></a></li>
-    <li><a class="entry" href="#replay" data-state="focus"><span class="entry-line"><span class="entry-name">foco</span><span class="entry-leader"></span><span class="entry-value">2.710</span></span><small>commits</small></a></li>
-  </ul>
-  <pre>&lt;div class="neatline"&gt;&lt;div class="sheet-map"&gt;&lt;iframe name="mapa" src="demo/zed.html"&gt;&lt;/iframe&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;ul class="gazetteer"&gt;&lt;li&gt;&lt;a class="entry" target="mapa" href="demo/zed.html#p=docs"&gt;…&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</pre>
+  <p>A página pública usa <code>site.css</code>: título em Besley, o mapa com o passeio pronto na primeira dobra, as paradas em lista na mesma ordem e as perguntas como quadras de uma rua só.</p>
+  <p class="display">Dê uma volta</p>
+  <h3>Paradas</h3>
+  <ol class="tour" style="max-width: 1000px">
+    <li><a href="#replay"><strong>normal</strong> <span><b>195.015</b> linhas</span></a></li>
+    <li><a href="#replay" data-state="hover"><strong>mouse</strong> <span><b>2.710</b> commits</span></a></li>
+    <li><a href="#replay" data-state="focus"><strong>foco</strong> <span><b>505</b> arquivos importam</span></a></li>
+    <li><a href="#replay"><strong>crates/um_crate_com_nome_longo</strong> <span><b>79</b> pastas dependem dela</span></a></li>
+    <li><a href="#replay"><strong>docs</strong> <span><b>38.742</b> linhas</span></a></li>
+  </ol>
+  <pre>&lt;ol class="tour"&gt;&lt;li&gt;&lt;a target="mapa" href="demo/zed.html#p=docs"&gt;&lt;strong&gt;docs&lt;/strong&gt; &lt;span&gt;&lt;b&gt;38.742&lt;/b&gt; linhas&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;</pre>
+  <h3>Rua</h3>
+  <p>São seis quadras, com a ordem nos números. O telhado usa a rampa do dado, menos a faixa 3, em que nenhum texto chega a 4,5 de contraste.</p>
+  <ol class="street">
+    <li data-roof="5"><h3>Faixa 5</h3><p>Texto em <code>--paper</code>.</p></li>
+    <li data-roof="1"><h3>Faixa 1</h3><p>Texto em <code>--ink</code>.</p></li>
+    <li data-roof="4"><h3>Faixa 4</h3><p>Texto em <code>--paper</code>.</p></li>
+    <li data-roof="2"><h3>Faixa 2</h3><p>Texto em <code>--ink</code>.</p></li>
+    <li data-roof="5"><h3>Faixa 5</h3><p>A quadra do fim da rua.</p></li>
+    <li data-roof="1"><h3>Faixa 1</h3><p>O tracejado chega a cada porta com a rolagem.</p></li>
+  </ol>
+  <pre>&lt;ol class="street"&gt;&lt;li data-roof="5"&gt;&lt;h3&gt;…&lt;/h3&gt;&lt;p&gt;…&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;</pre>
 </section>
 
 <section>
   <h2>Movimento</h2>
-  <p>São dois tempos: <code>--fly</code> leva a câmera até um lugar e <code>--ui</code> responde ao toque. Com movimento reduzido no sistema, os dois valem zero.</p>
+  <p>São três tempos: <code>--fly</code> leva a câmera até um lugar, <code>--walk</code> desenha o caminho até a parada nova e <code>--ui</code> responde ao toque. Com movimento reduzido no sistema, os três valem zero e o caminho aparece inteiro.</p>
+  <div class="track" data-token="walk"><i></i></div>
   <div class="track" data-token="fly"><i></i></div>
   <div class="track" data-token="ui"><i></i></div>
   <button class="button" type="button" id="replay">Repetir</button>
   <pre>transition: left var(--fly) var(--fly-ease);
-transition: background-color var(--ui) var(--ui-ease);</pre>
+transition: background-color var(--ui) var(--ui-ease);
+caminho: um trecho novo por --walk, em ritmo constante</pre>
 </section>
+
+<template id="brand">
+  <strong class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-blocks" d="M0 0h10v16H0zM0 24h10v8H0zM18 0h14v8H18zM18 16h14v16H18z"/><path class="mark-path" d="M0 20h14v-8h12"/><circle class="mark-stop" cx="27.5" cy="12" r="3.5"/></svg>repostroll</strong>
+</template>
+
+<template id="walk">
+  <h3>Placa</h3>
+  <div class="row"><div class="state"><span class="stop">1</span><small>parada</small></div><div class="state"><span class="stop is-here">2</span><small>onde a pessoa está</small></div></div>
+  <h3>Faixa</h3>
+  <nav class="walk" aria-label="Exemplo de passeio"><ol><li><button type="button">editor.rs</button></li><li><button type="button" data-state="hover">mouse/</button></li><li><button type="button" data-state="focus">foco.rs</button></li><li><button type="button" aria-current="location">docs/</button></li></ol><button class="button" type="button">Recomeçar</button></nav>
+</template>
 
 <template id="colors">
   <ul class="colors" data-tokens="paper paper-2 ink ink-2 line line-strong accent dep-in warn ground-a ground-b"></ul>
@@ -277,7 +320,7 @@ for (const sample of document.querySelectorAll('[data-sample]')) {
     const sheet = document.createElement('div');
     sheet.className = 'sheet';
     sheet.dataset.theme = theme;
-    if (['data', 'map'].includes(sample.dataset.sample)) {
+    if (['brand', 'data', 'map', 'walk'].includes(sample.dataset.sample)) {
       sheet.dataset.surface = 'paper';
     }
     sheet.append(document.querySelector(`#${sample.dataset.sample}`).content.cloneNode(true));
@@ -323,6 +366,7 @@ document.querySelector('#replay').addEventListener('click', () => {
     track.dataset.go = '';
   }
 });
+document.querySelector('#replay').click();
 </script>
 </body>
 </html>
