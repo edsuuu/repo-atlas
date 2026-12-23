@@ -33,6 +33,10 @@
   overflow-wrap: anywhere;
 }
 
+.page pre {
+  white-space: pre-wrap;
+}
+
 .wrap {
   width: min(1212px, 100% - 2 * clamp(16px, 4vw, 48px));
   margin-inline: auto;
@@ -271,6 +275,7 @@
 .plates video {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border: 1px solid var(--line-strong);

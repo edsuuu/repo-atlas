@@ -29,6 +29,12 @@ test('layout and links', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
     const frame = await page.locator('iframe').boundingBox();
     expect(height - frame!.y, `mapa na primeira dobra em ${width} px`).toBeGreaterThan(height / 4);
+    const clipped = await page.locator('pre').evaluateAll((all) => all.filter((pre) => pre.scrollWidth > pre.clientWidth).length);
+    expect(clipped, `comando cortado em ${width} px`).toBe(0);
+    for (const plate of await page.locator('.plates img, .plates video').all()) {
+      const box = (await plate.boundingBox())!;
+      expect(box.width / box.height, `proporção da prancha em ${width} px`).toBeCloseTo(1.6, 1);
+    }
   }
 
   const references = await page.evaluate(() => [...document.querySelectorAll('[href], [src], [poster]')]
