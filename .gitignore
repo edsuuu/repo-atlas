@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.pw-browsers/
+test-results/
+playwright-report/
