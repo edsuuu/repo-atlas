@@ -1,5 +1,67 @@
 # Validação da v1
 
+## Validação final, 23/12/2026
+
+QA sobre o commit `1b73914`, num clone novo, pelo README. Mac M2 dividido com outros times (carga entre 12 e 42), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. `CLI` é `node dist/cli.js`. O QA não corrigiu nada.
+
+**Resultado: os 14 critérios passaram, com dois defeitos fora deles, abaixo.** O que não foi testado está no fim desta seção.
+
+### README do zero
+
+`git clone` da pasta local, porque `https://github.com/edsuuu/repo-atlas` ainda responde "Repository not found". `npm ci` com cache vazio, baixando do registro do npm: 2,5 s. `npm run build` e `CLI ZED` funcionaram sem nenhum passo fora do README.
+
+### Suítes
+
+| Comando | Saída | Resultado |
+|---|---|---|
+| `ESCALA=1 ZED_REPO=ZED npm run check`, 1ª vez | 1 | unidade: 90 passam e 1 falha. `findDeps levou 3293 ms`, para um limite de 3.000 ms, com carga perto de 20 e outra conferência minha ao mesmo tempo. O navegador não chegou a rodar |
+| o mesmo, 2ª vez | 0 | unidade: 91 passam, 0 pulados. Navegador: 74 passam, 5 pulados (`@gpu` e `@midia`, que rodam abaixo). Nenhum limite mudou |
+| `GPU=1 ESCALA=1 MIDIA=1 ZED_REPO=ZED npx playwright test --grep "@gpu\|@midia"` | 0 | 5 passam |
+
+### Critérios
+
+"À mão" é um roteiro próprio do QA, separado da suíte: `git` e `cargo metadata` contra o `--json`, e o Chrome com GPU no mapa gerado.
+
+| Nº | Critério | Evidência | Resultado |
+|---|---|---|---|
+| 1 | Um comando | `CLI ZED` com um `open` de mentira no PATH: saída 0, um HTML, `open` chamado uma vez com o caminho dele. `--no-open -o`: saída 0, um arquivo de 1,5 MB, `open` não chamado | passou |
+| 2 | Rápido e sem rede | 9,6 s e 6,2 s (limite 15). `packs: 258` antes e depois | passou |
+| 3 | Arquivos completos | 4.015 caminhos iguais aos de `git ls-files --deduplicate`; 1.981.457 linhas na soma e na raiz | passou |
+| 4 | Atividade correta | Commits (2.710, 1.458, 1.565, 82 e 323) e datas iguais aos do `git` nos 5 arquivos | passou |
+| 5 | Dependências | 5a: `test/deps.test.ts`. À mão, 247 pacotes: 2.263 dos 2.277 pares entre pacotes diferentes (99,4%; ou 99,2% dos 2.282, que contam 5 pares de um pacote com ele mesmo), nenhum fora do gabarito, nenhuma aresta para o `gpui` de teste. `agent_ui/src/system_notifications.rs` não tem aresta | passou |
+| 6 | Completo e fluido | 4.015 prédios; mediana de 16,6 ms à mão e 16,7 ms na suíte (limite 33) | passou |
+| 7 | Navegável | À mão: arrastar, rolar, botão direito, letras e setas, `+`, `-`, clique, duplo clique, `Esc`, migalhas e recarregar. `editor.rs` em 784 ms (limite 2 s). Marcador (7g): suíte e print | passou |
+| 8 | Útil | À mão: `crates` com 93%; os dez mais alterados iguais aos do `git log`; `crates/editor` com 40 e 57; autores 638, 594 e 520 iguais aos do `git shortlog`; link `vscode://file/…/editor.rs`. 8d: suíte. 8g: tabela abaixo | passou |
+| 9 | Legível | De 11 nomes (1280×600) a 37 (1920×1080) em seis tamanhos, nenhum encostado. A dica mostra caminho, linhas, commits e data. Nomes de arquivos e legenda: suíte | passou |
+| 10 | Acessível | À mão: sem WebGL há aviso, e árvore, busca e índice funcionam; com movimento reduzido a câmera não voa. Teclado, foco e contraste: suíte | passou |
+| 11 | Privado e seguro | À mão: nenhuma requisição além do próprio arquivo; o nome com `onerror` aparece como texto, sem alerta; `fsmonitor`, `gpg.program` e `ext::` não executaram com o produto e executaram no controle com o `git` comum. `--share` sem caminho, autor nem ramo; sem ele, aviso no terminal | passou |
+| 12 | Erros claros | Pasta sem Git, repositório vazio e `git` ausente: uma frase e saída 2. `--depth 1`, `tree:0` e `--since`: mapa, aviso e faixa "histórico parcial". `blob:none`: sem faixa | passou |
+| 13 | 100 mil arquivos | `e2e/scale.spec.ts`: HTML em 14,8 s (limite 60), 16,0 MB, página pronta em 0,9 s, mediana de 16,7 ms | passou |
+| 14 | Entregue | READMEs, licença, comunidade e CI presentes. Página servida em `127.0.0.1` a 375, 768 e 1440 px, clara e escura: mapa rodando, 6 prints e vídeo tocando, sem erro e sem rolagem horizontal. O CI chama `npm run check`; no GitHub ele nunca rodou | passou |
+
+### Mapa contra terminal, de novo
+
+Os comandos da tabela da T9 rodaram outra vez e deram as mesmas respostas. Tempos: pergunta 1, 0,7 s; 2, 0,2 s; 3, 2,3 s; 4 (`grep`), 0,1 s; 5, 0,5 s; 6, 1,0 s. A conclusão não muda. O mapa ganha nas perguntas 1, 3, 4 e 5. Na 2 ele mostra o que parou, e "Mais vivas" dá a ordem do que está vivo. Na 6 o terminal ganha, e isso está nos limites do README.
+
+### Prints e vídeo
+
+Os 6 prints e o `tour.mp4` (27,6 s, 1440×900) já estavam em `site/media/` e aparecem na página. Regravei tudo no clone, a partir do produto: 5 prints saíram idênticos e o de dependências, 99,98% igual. Por isso os arquivos do repositório ficaram como estavam. Vi 9 quadros do vídeo: nenhum caminho local, autor ou ramo.
+
+### Defeitos para o dev
+
+1. **O Pages publica num job só.** Passos: abrir `.github/workflows/pages.yml`. Esperado, pela regra do programa: `upload-pages-artifact` e `deploy-pages` em jobs separados, com `needs`. Obtido: os dois no job `deploy`. No mesmo formato, a publicação de outro projeto falhou duas vezes em sete.
+2. **O botão "Teclas" cai sozinho para uma segunda linha na página.** Passos: abrir `site/index.html` a 1440 px. Esperado: a barra do mapa em uma linha. Obtido: "Teclas" fica sozinho embaixo, na primeira dobra, e o mapa perde essa altura. A 375 px acontece o mesmo, e a caixa "Legenda" cobre um canto da cidade. Não derruba critério.
+
+Observação: o limite de 3 s do `findDeps` cai quando a máquina está carregada. Só roda com `ZED_REPO` definido, então não afeta o CI.
+
+### Não testado
+
+Firefox, Safari, leitor de tela, toque, Linux, Windows, CI e Pages no GitHub, clone pelo endereço público, o clique em "Abrir no editor" e a abertura no navegador de verdade (o teste usou um `open` de mentira para não abrir janela na tela do dono).
+
+---
+
+# Histórico: T9 e T10
+
 QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido com outros times (carga entre 15 e 25), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. O QA não corrigiu nada.
 
 **Resultado da T9: 13 critérios passaram e 1 falhou (o 9).** Há 6 itens em "Defeitos para a T10".
