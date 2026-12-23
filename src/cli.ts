@@ -168,6 +168,13 @@ function warn(message: string): void {
   process.stderr.write(`aviso: ${message}\n`);
 }
 
+// Quem lê pode fechar antes do fim (--json | head): não é erro.
+process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code !== 'EPIPE') {
+    throw error;
+  }
+});
+
 try {
   await main(process.argv.slice(2));
 } catch (error) {
