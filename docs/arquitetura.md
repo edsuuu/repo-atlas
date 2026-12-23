@@ -57,7 +57,8 @@ export type Atlas = {
     head: string;          // hash curto do HEAD
     branch: string;        // '' com --share (nome de ramo pode levar nome de gente)
     scannedAt: number;     // epoch em segundos
-    commits: number;       // commits lidos (sem merges)
+    commits: number;       // commits lidos (sem merges); a tela mostra nodes[0].commits, sem os vazios
+    recentSince: number;   // 30 dias antes da data do HEAD, em segundos
     since: string | null;
     partial: boolean;      // histórico incompleto: clone raso, clone sem árvores, --since ou log interrompido. Clone sem blobs (blob:none) NÃO é parcial
     root: string | null;   // caminho absoluto; null com --share
@@ -77,6 +78,7 @@ export type AtlasNode = {
   lines: number;           // pasta = soma dos filhos
   bytes: number;           // pasta = soma dos filhos
   commits: number;         // pasta = commits distintos que tocaram algo dentro
+  recent: number;          // os mesmos, com data a partir de recentSince
   last: number;            // maior data de autoria entre os commits; 0 sem histórico
   authors: [author: number, commits: number][]; // até 3, do maior para o menor
 };
@@ -226,7 +228,7 @@ Código de saída: 0 certo, 2 erro de uso ou de ambiente, 1 erro inesperado. Men
 - **Seleção:** contorno de arestas em `--ink` em volta do nó e um alfinete vertical em `--accent` acima dele, mais alto que o prédio mais alto. Cor do prédio não muda: a rampa de recência vai do claro ao escuro e qualquer cor de destaque some em alguma faixa.
 - **Nomes e dica:** `labels.ts` desenha nomes em DOM por cima da cena (regra 4). Passar o mouse mostra caminho, linhas, commits e última alteração.
 - **Arcos:** com um nó selecionado, até 40 arcos para os grupos de dependência com mais arestas: saída em linha cheia `--accent`, entrada em linha tracejada `--dep-in`. Cor nunca é o único sinal.
-- **Painel sem seleção:** "Por onde começar" com três listas de 10: mais dependidos, mais alterados, maiores.
+- **Painel sem seleção:** "Por onde começar" com três listas de 10 arquivos (mais dependidos, mais alterados, maiores) e duas de pastas (mais linhas, mais vivas).
 - **Painel com seleção:** caminho, linguagem, linhas, commits, última alteração, 3 autores, "depende de" e "é usado por" (clicáveis), e "Abrir no editor". As arestas são apresentadas como aproximação.
 - **Árvore lateral:** `role="tree"` com foco itinerante, filhos criados só ao expandir. É o caminho de teclado e de leitor de tela para tudo que a cena mostra.
 - **Estado na URL:** `#p=<caminho>&c=<recencia|linguagem>`.
@@ -251,6 +253,7 @@ Código de saída: 0 certo, 2 erro de uso ou de ambiente, 1 erro inesperado. Men
 | Situação | Comportamento |
 |---|---|
 | Caminho não existe ou não é repositório Git | Mensagem com o caminho e a dica (`git init` ou apontar para a raiz), saída 2 |
+| `--since` com data que não existe, palavra que o Git não conhece ou data futura | Mensagem com dois exemplos, saída 2. O Git sozinho aceitaria e usaria a data de hoje |
 | `git` não encontrado | Mensagem pedindo para instalar o Git, saída 2 |
 | Repositório sem commits ou sem arquivos | Mensagem, saída 2 |
 | Clone raso (`rev-parse --is-shallow-repository`) ou `--since` | Mapa gerado, `partial: true`, aviso no terminal e faixa "histórico parcial" |

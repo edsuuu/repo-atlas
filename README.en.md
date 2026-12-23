@@ -22,7 +22,7 @@ By default the file contains the absolute folder path, author names (no e-mail a
 
 ## Known limits
 
-Dependencies are read for Rust, TypeScript/JavaScript, Python, Go and PHP only, as an approximation. Renames are not followed. Tested on macOS (Apple Silicon) with Chrome; Firefox, Safari, screen readers, touch, Linux and Windows are untested. Full list in [README.md](README.md#limites-conhecidos).
+Dependencies are read for Rust, TypeScript/JavaScript, Python, Go and PHP only, as an approximation. Renames are not followed. The index shows only the top three authors of a folder; for the full list use `git shortlog`. Tested on macOS (Apple Silicon) with Chrome; Firefox, Safari, screen readers, touch, Linux and Windows are untested. Full list in [README.md](README.md#limites-conhecidos).
 
 ## License
 

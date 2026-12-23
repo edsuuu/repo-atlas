@@ -27,7 +27,7 @@ O navegador abre sozinho e o caminho do arquivo gravado sai no terminal. O repos
 | `[caminho]` | repositório ou subpasta (padrão: a pasta atual) |
 | `-o, --out <arquivo.html>` | onde gravar (padrão: uma pasta temporária nova) |
 | `--no-open` | não abre o navegador |
-| `--since <data>` | limita o histórico, no formato do Git (`2024-01-31`, `"6 months ago"`) |
+| `--since <data>` | limita o histórico, no formato do Git e em inglês (`2024-01-31`, `"6 months ago"`); data não entendida é erro |
 | `--share` | tira o caminho local, os nomes de autores e o nome do ramo |
 | `--editor <vscode\|zed\|cursor>` | editor do link "Abrir no editor" (padrão: `vscode`) |
 | `--json` | imprime os dados no `stdout` e não gera HTML |
@@ -45,8 +45,8 @@ O navegador abre sozinho e o caminho do arquivo gravado sai no terminal. O repos
 
 | Pergunta | Onde olhar |
 |---|---|
-| Onde está o grosso do código? | área dos bairros e "Pastas com mais linhas" no índice |
-| O que está vivo e o que está parado? | cor por recência e a legenda |
+| Onde está o grosso do código? | área dos bairros e "Pastas" no índice |
+| O que está vivo e o que está parado? | parado: cor por recência e a legenda; vivo: "Mais vivas", em "Pastas" |
 | Quais arquivos todo mundo mexe? | altura e a lista "Mais alterados" |
 | Do que este módulo depende, e quem depende dele? | selecione: "Depende de" e "É usado por" |
 | Por onde começar a ler? | lista "Mais usados" |
@@ -80,6 +80,9 @@ O mapa e as dependências:
 - Dependências só de Rust, TypeScript e JavaScript, Python, Go e PHP, só entre arquivos do próprio repositório. Vêm de expressões regulares e manifestos: macros, importação dinâmica, reexportações e compilação condicional não são vistas.
 - Em Rust, `super::` dentro de um módulo embutido (`mod tests { … }`) é ignorado.
 - Nome de crate com hífen, `[lib] name`, importação no estilo NodeNext e pacote interno só foram provados em exemplos pequenos.
+- "Mais vivas" conta commits dos 30 dias antes do último commit e só lista pastas que ainda existem. A cor sozinha não ordena o que está vivo.
+- O índice mostra só os três autores com mais commits. Para a lista inteira o terminal é melhor: `git shortlog -sn --no-merges --full-history HEAD -- <pasta>`.
+- O total de commits conta os que mexeram em algum arquivo: commits vazios e merges ficam fora.
 - Clone raso ou sem árvores (`--filter=tree:0`) e `--since` dão histórico parcial, avisado no terminal e na página.
 
 Onde foi testado:

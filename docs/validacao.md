@@ -2,7 +2,9 @@
 
 QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido com outros times (carga entre 15 e 25), Node 24.15, Git 2.54, Chrome instalado. `ZED` é o clone do Zed no HEAD `3c13985`. O QA não corrigiu nada.
 
-**Resultado: 13 critérios passaram e 1 falhou (o 9).** Há 6 itens em "Defeitos para a T10".
+**Resultado da T9: 13 critérios passaram e 1 falhou (o 9).** Há 6 itens em "Defeitos para a T10".
+
+**Depois da T10: os 14 passaram.** Os 6 itens foram fechados: 5 corrigidos e 1 escrito como limite no README (a pergunta 6). A coluna "Depois da T10" e a seção "Correções da T10" têm o que foi repetido, em 23/12/2026, na mesma máquina, com carga entre 12 e 80.
 
 ## Suítes
 
@@ -10,6 +12,8 @@ QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido
 |---|---|---|
 | `ESCALA=1 ZED_REPO=ZED npm run check` | 0 | unidade: 87 passam, 0 pulados. Navegador: 63 passam, 3 pulados (2 `@gpu` e 1 `@midia`, que rodam no comando abaixo) |
 | `GPU=1 ESCALA=1 MIDIA=1 ZED_REPO=ZED npx playwright test --grep "@gpu\|@midia"` | 0 | 5 passam |
+| T10: o primeiro comando de novo | 0 | unidade: 90 passam, 0 pulados. Navegador: 74 passam, 5 pulados (os `@gpu` e `@midia`, que rodam no segundo comando). Uma rodada anterior falhou só em dois limites de tempo, com a carga da máquina acima de 40; nenhum limite mudou |
+| T10: o segundo comando de novo | 0 | 5 passam |
 
 ## Critérios
 
@@ -17,20 +21,20 @@ QA da T9 em 23/12/2026, sobre o commit `775a2cc`. Mac M2 com 8 núcleos dividido
 
 | Nº | Critério | Comando ou teste | Resultado | T9 | Depois da T10 |
 |---|---|---|---|---|---|
-| 1 | Um comando | `CLI ZED` com um `open` de mentira no PATH; `CLI ZED --no-open -o $T/zed.html` | Saída 0 nos dois. O `open` recebeu o caminho do HTML; com `--no-open` só gravou (1,5 MB). A abertura no navegador de verdade não foi testada, para não abrir janela na tela do dono | passou | pendente |
-| 2 | Rápido e sem rede | `time CLI ZED --no-open -o …`; `git -C ZED count-objects -v` antes e depois | 9,3 s (limite 15). `packs: 184` nas duas leituras | passou | pendente |
-| 3 | Arquivos completos | `CLI ZED --json` contra `git ls-files --deduplicate -z` | 4.015 caminhos idênticos; soma dos arquivos e total da raiz: 1.981.457 linhas | passou | pendente |
-| 4 | Atividade correta | `git rev-list --count …` e `git log --format=%at …` nos 5 arquivos | Commits e datas iguais: 2.710, 1.458, 1.565, 82 e 323 commits | passou | pendente |
-| 5 | Dependências | `test/deps.test.ts`; à parte, `--json` contra `cargo metadata` | Gabarito de 247 pacotes e 2.282 pares: 2.263 achados (99,2%), nenhum fora dele, nenhuma aresta de fora para o `gpui` de teste. À mão: `terminal_view` 20 de 20, `git_ui` 41 de 43 (`component` e `remote_connection` não aparecem por nome no `src`), `collab` 47 de 48 (o que falta é ele mesmo). `agent_ui/src/system_notifications.rs`, com `use super::*` só em `mod tests`, não tem aresta | passou | pendente |
-| 6 | Completo e fluido | `e2e/city.spec.ts` com `GPU=1` | 4.015 prédios; mediana de 16,7 ms em 120 quadros (limite 33) | passou | pendente |
-| 7 | Navegável | `e2e/navigation.spec.ts`, 7a a 7g | Todos passam; busca até `editor.rs` em 637 ms (limite 2 s) | passou | pendente |
-| 8 | Útil | `e2e/panel.spec.ts`, 8a a 8f; tabela abaixo (8g) | Todos passam com até 3 interações, conferidos com `git`. O clique em "Abrir no editor" não foi testado, só o endereço | passou | pendente |
-| 9 | Legível | `e2e/city.spec.ts` e `navigation.spec.ts` em 1440×900; visão geral aberta em mais 9 tamanhos | Em 1440×900 passa com 10 nomes, o mínimo exato. **Em 1280×720 e 1366×768 aparecem 9.** Nomes de arquivo, dica e legenda estão certos, sem nomes encostados. Ver defeitos 1 e 2 | falhou | pendente |
-| 10 | Acessível | `e2e/a11y.spec.ts`, `test/tokens.test.ts`, testes de `reducedMotion` e sem WebGL | Todos passam. Leitor de tela não testado | passou | pendente |
-| 11 | Privado e seguro | `e2e/offline.spec.ts`, `test/git.test.ts`, `test/cli.test.ts`; à mão, repositório de `hostileConfig` com commit assinado | Nada executou pelo produto; o controle (`git log` comum) executou. Com `--share` o HTML não tem caminho, autor nem ramo; sem ele, tem os três e avisa | passou | pendente |
-| 12 | Erros claros | `CLI` em pasta sem Git, repositório vazio, sem `git` no PATH, `--depth 1` e `--since` | Uma frase e saída 2 nos três erros; mapa e aviso de histórico parcial nos outros. Clone sem árvores e sem blobs: `test/cli.test.ts`. Ver defeito 4 | passou | pendente |
-| 13 | 100 mil arquivos | `e2e/scale.spec.ts` com `ESCALA=1` e `GPU=1` | HTML em 21,4 s (limite 60), 14,9 MB, página pronta em 1,0 s, mediana de 16,7 ms por quadro | passou | pendente |
-| 14 | Entregue | README num clone limpo; `site/index.html` no Chrome; leitura de `.github/` | README funciona. Página com a demo, 6 prints de 1440×900 e vídeo tocando, sem erro. Licença e arquivos de comunidade presentes. O CI chama `npm run check`, o mesmo daqui; **no GitHub ele nunca rodou**, depende da publicação | passou | pendente |
+| 1 | Um comando | `CLI ZED` com um `open` de mentira no PATH; `CLI ZED --no-open -o $T/zed.html` | Saída 0 nos dois. O `open` recebeu o caminho do HTML; com `--no-open` só gravou (1,5 MB). A abertura no navegador de verdade não foi testada, para não abrir janela na tela do dono | passou | Repetido, igual. **passou** |
+| 2 | Rápido e sem rede | `time CLI ZED --no-open -o …`; `git -C ZED count-objects -v` antes e depois | 9,3 s (limite 15). `packs: 184` nas duas leituras | passou | 9,7 s; `packs: 258` nas duas leituras (o número subiu entre a T9 e a T10, ver "Correções da T10"). **passou** |
+| 3 | Arquivos completos | `CLI ZED --json` contra `git ls-files --deduplicate -z` | 4.015 caminhos idênticos; soma dos arquivos e total da raiz: 1.981.457 linhas | passou | 4.015 caminhos idênticos; 1.981.457 linhas. **passou** |
+| 4 | Atividade correta | `git rev-list --count …` e `git log --format=%at …` nos 5 arquivos | Commits e datas iguais: 2.710, 1.458, 1.565, 82 e 323 commits | passou | Iguais nos 5 arquivos. **passou** |
+| 5 | Dependências | `test/deps.test.ts`; à parte, `--json` contra `cargo metadata` | Gabarito de 247 pacotes e 2.282 pares: 2.263 achados (99,2%), nenhum fora dele, nenhuma aresta de fora para o `gpui` de teste. À mão: `terminal_view` 20 de 20, `git_ui` 41 de 43 (`component` e `remote_connection` não aparecem por nome no `src`), `collab` 47 de 48 (o que falta é ele mesmo). `agent_ui/src/system_notifications.rs`, com `use super::*` só em `mod tests`, não tem aresta | passou | `test/deps.test.ts` passa; o código de dependências não mudou. **passou** |
+| 6 | Completo e fluido | `e2e/city.spec.ts` com `GPU=1` | 4.015 prédios; mediana de 16,7 ms em 120 quadros (limite 33) | passou | Mediana de 16,7 ms em 120 quadros. **passou** |
+| 7 | Navegável | `e2e/navigation.spec.ts`, 7a a 7g | Todos passam; busca até `editor.rs` em 637 ms (limite 2 s) | passou | 7a a 7g passam. **passou** |
+| 8 | Útil | `e2e/panel.spec.ts`, 8a a 8f; tabela abaixo (8g) | Todos passam com até 3 interações, conferidos com `git`. O clique em "Abrir no editor" não foi testado, só o endereço | passou | 8a a 8f passam. A pergunta 2 ganhou a lista "Mais vivas", conferida contra o `git log`; a 6 está nos limites do README. **passou** |
+| 9 | Legível | `e2e/city.spec.ts` e `navigation.spec.ts` em 1440×900; visão geral aberta em mais 9 tamanhos | Em 1440×900 passa com 10 nomes, o mínimo exato. **Em 1280×720 e 1366×768 aparecem 9.** Nomes de arquivo, dica e legenda estão certos, sem nomes encostados. Ver defeitos 1 e 2 | falhou | Teste novo em 8 tamanhos, de 1024×768 a 2560×1300: 10 nomes ou mais, nenhum encostado, nenhum arquivo cortado nem atrás da legenda. À mão em 18 tamanhos: de 11 nomes (1280×600) a 67; 19 em 1280×720, 22 em 1366×768, 25 em 1440×900. **passou** |
+| 10 | Acessível | `e2e/a11y.spec.ts`, `test/tokens.test.ts`, testes de `reducedMotion` e sem WebGL | Todos passam. Leitor de tela não testado | passou | Os testes de acessibilidade passam. **passou** |
+| 11 | Privado e seguro | `e2e/offline.spec.ts`, `test/git.test.ts`, `test/cli.test.ts`; à mão, repositório de `hostileConfig` com commit assinado | Nada executou pelo produto; o controle (`git log` comum) executou. Com `--share` o HTML não tem caminho, autor nem ramo; sem ele, tem os três e avisa | passou | Os testes passam; `--share` sem caminho, autor nem ramo no HTML novo e na demo. **passou** |
+| 12 | Erros claros | `CLI` em pasta sem Git, repositório vazio, sem `git` no PATH, `--depth 1` e `--since` | Uma frase e saída 2 nos três erros; mapa e aviso de histórico parcial nos outros. Clone sem árvores e sem blobs: `test/cli.test.ts`. Ver defeito 4 | passou | Os três erros e o clone raso iguais. `--since` com `bobagem`, `2024-13-45` e `6 meses atrás`: uma frase e saída 2. **passou** |
+| 13 | 100 mil arquivos | `e2e/scale.spec.ts` com `ESCALA=1` e `GPU=1` | HTML em 21,4 s (limite 60), 14,9 MB, página pronta em 1,0 s, mediana de 16,7 ms por quadro | passou | HTML em 20,9 s, 16,0 MB, página pronta em 0,9 s, mediana de 16,7 ms. **passou** |
+| 14 | Entregue | README num clone limpo; `site/index.html` no Chrome; leitura de `.github/` | README funciona. Página com a demo, 6 prints de 1440×900 e vídeo tocando, sem erro. Licença e arquivos de comunidade presentes. O CI chama `npm run check`, o mesmo daqui; **no GitHub ele nunca rodou**, depende da publicação | passou | Demo, 6 prints e vídeo gravados de novo; README com os limites novos. O README num clone limpo não foi refeito, porque os passos não mudaram. O CI continua sem rodar no GitHub. **passou** |
 
 ### README do zero
 
@@ -86,3 +90,20 @@ Conferência parcial no WebKit do macOS (`WKWebView` fora da tela): a página ab
 4. **`--since` com data inválida é aceito (não derruba critério).** Passos: `node dist/cli.js REPO --no-open --since bobagem`. Esperado: erro dizendo que a data não foi entendida, saída 2. Obtido: saída 0, "commits lidos: 0" e um mapa sem histórico. Um erro de digitação vira mapa errado.
 5. **Pergunta 2, o terminal ganha no "vivo" (critério 8g).** Melhorar, por exemplo com uma ordem de pastas por atividade recente, ou escrever em "Limites conhecidos" do README.
 6. **Pergunta 6, o terminal ganha (critério 8g).** O índice mostra só três autores. Melhorar ou escrever em "Limites conhecidos" do README.
+
+## Correções da T10
+
+| Item | Situação | Como foi conferido |
+|---|---|---|
+| 1. Faltam nomes | corrigido | `e2e/city.spec.ts`, "the overview names ten places…". Com o código da T9, 6 dos 7 tamanhos testados falhavam |
+| 2. Cidade cortada em 1920×1080 | corrigido | o mesmo teste: os quatro cantos de cada arquivo dentro do quadro e fora da legenda. Antes, 118 arquivos tinham o centro fora |
+| 3. Dois totais de commits | corrigido | a tela mostra 38.094 nas duas linhas. Causa: 22 dos 38.116 commits não alteram arquivo. Teste em `e2e/panel.spec.ts` |
+| 4. `--since` inválido | corrigido | `test/cli.test.ts`: 10 datas recusadas e 10 aceitas |
+| 5. Pergunta 2, o que está vivo | melhorado | "Mais vivas", 1 clique: `crates/editor` 49, `crates/agent_ui` 47, `crates/project` 40. O terminal leva 0,1 s, conta arquivos em vez de commits e põe no topo `crates/gpui`, que já não existe. Para esta pergunta o mapa agora dá a ordem; quem quer outro período ainda precisa do terminal |
+| 6. Pergunta 6, quem mais mexeu | limite no README | o terminal continua ganhando. O README traz o comando |
+
+Os prints e o vídeo (28 s) foram gravados de novo. Abri os seis prints e 9 quadros do vídeo: nenhum mostra caminho local, autor ou ramo.
+
+**O clone do Zed mudou durante a T10.** Um `git log` de investigação, rodado à mão sem as proteções do produto, buscou objetos pela rede e o `.git` foi de 184 para 258 packs. Nada foi apagado. Detalhes em `docs/decisoes/T10.md`.
+
+Continuam sem teste: Firefox, WebKit, leitor de tela, toque, CI no GitHub, `npm ci` baixando do registro, o clique em "Abrir no editor" e a abertura no navegador de verdade.
