@@ -2,31 +2,75 @@ import type { Model } from './model.ts';
 
 export const CITY_SIDE = 1000;
 export const RECT_SIZE = 5;
+export const GROUND_STEP = 1;
+
+const TOP_STREET = 18;
+const MIN_STREET = 1;
+const MAX_INSET = 0.08;
+const PASSES = 3;
 
 type Box = { x: number; z: number; width: number; depth: number };
 
+// A rua come área da pasta. Cada passada devolve essa área no peso, para a área do prédio continuar valendo linhas.
 export function layoutCity(model: Model): Float32Array {
   const { nodes } = model.atlas;
-  const rects = new Float32Array(nodes.length * RECT_SIZE);
+  const streetCost = new Float64Array(nodes.length).fill(1);
+  let rects = new Float32Array();
+  for (let pass = 0; pass < PASSES; pass += 1) {
+    rects = placeNodes(model, weigh(model, streetCost), streetCost);
+  }
+  return rects;
+}
+
+// Pasta que é a única filha da pasta de cima ocupa o mesmo bairro. A raiz não conta: ela é a cidade.
+export function isMerged(model: Model, node: number): boolean {
+  const { dir, parent } = model.atlas.nodes[node];
+  return dir && parent > 0 && model.children[parent].length === 1;
+}
+
+function weigh(model: Model, streetCost: Float64Array): Float64Array {
+  const { nodes } = model.atlas;
   const weights = new Float64Array(nodes.length);
   for (let node = nodes.length - 1; node >= 0; node -= 1) {
-    if (!nodes[node].dir) {
-      weights[node] = Math.max(1, nodes[node].lines);
-    }
+    weights[node] = nodes[node].dir ? weights[node] * streetCost[node] : Math.max(1, nodes[node].lines);
     if (node > 0) {
       weights[nodes[node].parent] += weights[node];
     }
   }
+  return weights;
+}
 
+function placeNodes(model: Model, weights: Float64Array, streetCost: Float64Array): Float32Array {
+  const { nodes } = model.atlas;
+  const rects = new Float32Array(nodes.length * RECT_SIZE);
+  const levels = new Uint16Array(nodes.length);
   const boxes: Box[] = new Array(nodes.length);
   boxes[0] = { x: -CITY_SIDE / 2, z: -CITY_SIDE / 2, width: CITY_SIDE, depth: CITY_SIDE };
+
   for (let node = 0; node < nodes.length; node += 1) {
+    const { dir, parent } = nodes[node];
+    if (node > 0) {
+      levels[node] = levels[parent];
+    }
+    if (dir && node > 0 && !isMerged(model, node)) {
+      levels[node] += 1;
+      const cell = boxes[node];
+      const plate = insetBox(cell, levels[node]);
+      streetCost[node] = (cell.width * cell.depth) / (plate.width * plate.depth);
+      boxes[node] = plate;
+    }
     const { x, z, width, depth } = boxes[node];
-    rects.set([x, z, width, depth, 0], node * RECT_SIZE);
+    rects.set([x, z, width, depth, levels[node] * GROUND_STEP], node * RECT_SIZE);
     const ordered = model.children[node].toSorted((first, second) => weights[second] - weights[first]);
     splitBox(ordered, weights, boxes[node], boxes);
   }
   return rects;
+}
+
+function insetBox(cell: Box, level: number): Box {
+  const street = Math.max(MIN_STREET, TOP_STREET / 2 ** (level - 1));
+  const inset = Math.min(street / 2, Math.min(cell.width, cell.depth) * MAX_INSET);
+  return { x: cell.x + inset, z: cell.z + inset, width: cell.width - inset * 2, depth: cell.depth - inset * 2 };
 }
 
 function splitBox(ordered: number[], weights: Float64Array, box: Box, boxes: Box[]): void {

@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildAtlas } from '../src/atlas.ts';
 import { layoutCity } from '../src/viewer/layout.ts';
-import { buildModel } from '../src/viewer/model.ts';
+import type { Model } from '../src/viewer/model.ts';
+import { modelOf } from './models.ts';
 
-function modelOf(files: Record<string, number>) {
-  return buildModel(buildAtlas({
-    name: 'repo', head: '', branch: '', root: null, editor: 'vscode', since: null, share: false, deps: [],
-    files: Object.entries(files).map(([path, lines]) => ({ path, lines, bytes: 0, lang: 'outros', text: null })),
-    activity: { commits: 0, partial: false, error: null, authors: [], byPath: new Map() },
-  }));
+function rectOf(model: Model, rects: Float32Array, path: string): number[] {
+  const node = model.paths.indexOf(path);
+  assert.notEqual(node, -1, path);
+  return [...rects.subarray(node * 5, node * 5 + 5)];
 }
 
 const model = modelOf({ 'a/x.ts': 300, 'a/y.ts': 120, 'a/b/z.ts': 40, 'a/b/w.ts': 10, 'c/k.ts': 500, 'c/l.ts': 77, 'm.ts': 9, 'vazio.ts': 0 });
@@ -39,7 +37,7 @@ test('layoutCity gives area proportional to lines', () => {
   nodes.forEach((node, index) => {
     assert.ok(box(index).area > 0, model.paths[index]);
     if (!node.dir && node.lines > 0) {
-      assert.ok(Math.abs(box(index).area / node.lines / perLine - 1) < 0.01, model.paths[index]);
+      assert.ok(Math.abs(box(index).area / node.lines / perLine - 1) < 0.03, model.paths[index]);
     }
   });
 
@@ -58,6 +56,44 @@ test('layoutCity gives area proportional to lines', () => {
   });
 });
 
-test('single empty file still fills the city', () => {
-  assert.deepEqual([...layoutCity(modelOf({ 'vazio.ts': 0 })).subarray(5, 9)], [-500, -500, 1000, 1000]);
+test('single-file repo fills the city', () => {
+  const single = modelOf({ 'vazio.ts': 0 });
+  assert.deepEqual(rectOf(single, layoutCity(single), 'vazio.ts'), [-500, -500, 1000, 1000, 0]);
+});
+
+test('zero-line file still has area', () => {
+  const [, , width, depth] = rectOf(model, layoutCity(model), 'vazio.ts');
+  assert.ok(width > 0 && depth > 0);
+});
+
+test('single-child folder chains share one rect', () => {
+  const chain = modelOf({ 'a/b/c/f.ts': 10, 'a/b/c/g.ts': 10, 'z/h.ts': 10 });
+  const rects = layoutCity(chain);
+  assert.deepEqual(rectOf(chain, rects, 'a/b'), rectOf(chain, rects, 'a'));
+  assert.deepEqual(rectOf(chain, rects, 'a/b/c'), rectOf(chain, rects, 'a'));
+  assert.notDeepEqual(rectOf(chain, rects, 'a/b/c/f.ts'), rectOf(chain, rects, 'a'));
+});
+
+test('top-level streets are wider than inner streets', () => {
+  const twins = modelOf({ 'a/x/1.ts': 100, 'a/y/1.ts': 100, 'b/x/1.ts': 100, 'b/y/1.ts': 100 });
+  const rects = layoutCity(twins);
+  const street = (first: string, second: string) => {
+    const [x, z, width, depth] = rectOf(twins, rects, first);
+    const [otherX, otherZ, otherWidth, otherDepth] = rectOf(twins, rects, second);
+    return Math.max(otherX - x - width, x - otherX - otherWidth, otherZ - z - depth, z - otherZ - otherDepth);
+  };
+  assert.ok(street('a/x', 'a/y') > 0);
+  assert.ok(street('a', 'b') > street('a/x', 'a/y') * 1.5);
+});
+
+test('100k nodes lay out under 200 ms', () => {
+  const files: Record<string, number> = {};
+  for (let index = 0; index < 100_000; index += 1) {
+    files[`d${index % 40}/s${index % 1000}/f${index}.ts`] = (index * 7919) % 900;
+  }
+  const big = modelOf(files);
+  layoutCity(big);
+  const start = performance.now();
+  layoutCity(big);
+  assert.ok(performance.now() - start < 200, `${performance.now() - start} ms`);
 });
