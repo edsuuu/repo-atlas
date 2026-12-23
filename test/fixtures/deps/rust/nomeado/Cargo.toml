@@ -1,0 +1,5 @@
+[package]
+name = "nomeado"
+
+[lib]
+name = "outro_nome"

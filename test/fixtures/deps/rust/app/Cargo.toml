@@ -1,0 +1,16 @@
+[package]
+name = "app"
+version = "0.1.0"
+
+[dependencies]
+core.workspace = true
+util = { path = "../util" } # antes era path = "../core"
+my-core = { path = "../my-core/" }
+apelido = { package = "renomeado", path = "../renomeado" }
+nomeado = { path = "../nomeado", features = [
+    "extra",
+] }
+serde = "1"
+
+[target.'cfg(any(unix, target_os = "macos"))'.dev-dependencies.so-unix]
+path = "../so-unix"

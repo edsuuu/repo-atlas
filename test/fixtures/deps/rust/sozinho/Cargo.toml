@@ -1,0 +1,5 @@
+[package]
+name = "sozinho"
+
+[dependencies]
+util = { path = "../util" }

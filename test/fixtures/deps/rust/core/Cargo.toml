@@ -1,0 +1,5 @@
+[package]
+name = "core"
+
+[lib]
+path = "src/core.rs"

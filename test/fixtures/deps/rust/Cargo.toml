@@ -1,0 +1,5 @@
+[workspace]
+members = ["app", "core", "util", "my-core", "renomeado", "nomeado", "so-unix", "sozinho", "fixtures/serde"]
+
+[workspace.dependencies]
+core = { path = "core" }
