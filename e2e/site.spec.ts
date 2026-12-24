@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { RepoMap } from '../src/repo-map.ts';
 import { groupDeps, importers } from '../src/viewer/answers.ts';
 import { buildModel } from '../src/viewer/model.ts';
-import { openMap } from './helpers.ts';
+import { openMap, unexpected } from './helpers.ts';
 
 const site = join(import.meta.dirname, '../site');
 const pageUrl = pathToFileURL(join(site, 'index.html')).href;
@@ -57,7 +57,7 @@ test('layout and links', async ({ page }) => {
     }
   }
   expect(await page.evaluate(() => document.fonts.load('700 40px Besley').then((fonts) => fonts.length))).toBe(1);
-  expect(problems).toEqual([]);
+  expect(await unexpected(page, problems)).toEqual([]);
 });
 
 test('the demo opens with one building per file', async ({ page }) => {

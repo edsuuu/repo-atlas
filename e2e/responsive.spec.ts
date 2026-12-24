@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import { cloneRepo, type FixtureCommit, makeRepo } from '../test/fixtures.ts';
 import { audit } from './audit.ts';
-import { makeMap, nextFrames } from './helpers.ts';
+import { makeMap, nextFrames, unexpected } from './helpers.ts';
 
 const SITE = 'http://repostroll.test/';
 const SIZES = [[320, 640], [375, 812], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
@@ -41,12 +41,6 @@ function watch(page: Page): string[] {
     }
   });
   return problems;
-}
-
-// Em motor sem WebGL 2 o mapa avisa e não desenha: só esse erro é esperado, e a tela em volta é cobrada igual.
-async function unexpected(page: Page, problems: string[]): Promise<string[]> {
-  const isFlat = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') === null);
-  return isFlat ? problems.filter((problem) => !/WebGL/.test(problem)) : problems;
 }
 
 async function expectInside(page: Page, selector: string): Promise<void> {
@@ -95,10 +89,13 @@ for (const { width, height, colorScheme, reducedMotion } of COMBINATIONS) {
       await page.goto(map);
       await check('abertura');
 
-      await page.locator('#legend summary').click();
-      await check('legenda trocada');
-      await page.locator('#color').getByText('Linguagem').click();
-      await check('cor por linguagem');
+      // Sem WebGL 2 a legenda e a troca de cor somem junto com o mapa.
+      if (await page.locator('#legend').isVisible()) {
+        await page.locator('#legend summary').click();
+        await check('legenda trocada');
+        await page.locator('#color').getByText('Linguagem').click();
+        await check('cor por linguagem');
+      }
 
       await search.fill('peca');
       await expectInside(page, '#results');

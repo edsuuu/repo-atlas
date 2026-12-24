@@ -32,6 +32,12 @@ export async function skipWithoutWebgl(page: Page): Promise<void> {
   test.skip(isFlat, 'este motor está sem WebGL 2 nesta máquina');
 }
 
+// Em motor sem WebGL 2 o mapa avisa e não desenha: só esse erro é esperado, e a tela em volta é cobrada igual. O Firefox mostra só "Error".
+export async function unexpected(page: Page, problems: string[]): Promise<string[]> {
+  const isFlat = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') === null);
+  return isFlat ? problems.filter((problem) => !/WebGL|^Error$/.test(problem)) : problems;
+}
+
 export async function openMap(page: Page, url: string): Promise<string[]> {
   await skipWithoutWebgl(page);
   const problems: string[] = [];
