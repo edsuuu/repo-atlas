@@ -67,3 +67,15 @@ O projeto passou a se chamar repostroll, sempre em minúsculas, por decisão do 
 - **Abaixo de 1100 px os totais saem do cabeçalho.** Eles quebravam a barra e cortavam o texto da busca, e já aparecem na linha de baixo e no índice.
 - **O passeio não vai para o endereço ao navegar.** O endereço continua curto, só com a seleção. Se alguém pedir para compartilhar o próprio passeio, `writeHash` ganha os `w=` que `readHash` já lê.
 - **Com oito paradas, a lista anda uma posição e só o trecho novo é desenhado.** A revisão achou o passeio inteiro recomeçando do zero a cada lugar novo, por 7,7 s. `e2e/walk.spec.ts` visita nove lugares e cobra a placa 8 em até 2,5 s.
+
+## Teste de tela nos três motores, 24/12/2026
+
+- **Conferência própria em `e2e/audit.ts`, sem o axe.** O axe mede contraste, mas não vê texto cortado nem sobreposto, que é o que o pedido cobra. Fica uma dependência a menos e um lugar só para as regras. Limite: número desenhado por `::before` (as placas da página) não é conferido; foi olhado nos prints.
+- **A conferência é testada também.** Oito estragos de CSS e uma imagem que não carrega, cada um numa cópia da página em memória, têm que reprovar com o defeito certo.
+- **O site é servido por `page.route`,** num endereço que não existe. Sem servidor, sem porta, e mais perto do Pages que `file://`.
+- **O que não reprova, com motivo:** link no meio de frase segue a altura da linha (exceção da WCAG 2.5.8); nome e placa sobre o desenho 3D não têm fundo para medir, e o halo já é cobrado em `test/tokens.test.ts`; texto com reticências ou dentro de área que rola não conta como cortado; busca, árvore e diálogo podem cobrir o que está atrás.
+- **Firefox e WebKit sem WebGL 2 pulam os testes do mapa 3D,** e só eles: `responsive.spec.ts` roda igual. No Chromium nenhum teste pula por falta de WebGL.
+- **No macOS o teclado do WebKit usa Option+Tab,** porque o Safari só passa por botões e links assim, a não ser que a pessoa mude os Ajustes do Sistema.
+- **O Firefox do Playwright usa `.firefox/` como casa no macOS** (`CFFIXED_USER_HOME`). Sem poder criar pasta em `~/Library`, ele fecha com "Could not find profile folder".
+- **CI em dois jobs:** `check` faz tipos e unidade uma vez; `browsers` roda um motor por máquina.
+- **A mídia publicada não foi regravada.** Medido na demo, com e sem o CSS novo: a 960 px o cabeçalho não muda, e a 1440 px só a caixa dos totais ganha 16 px vazios à direita. As outras mudanças do mapa valem abaixo de 900 px ou só no design system.

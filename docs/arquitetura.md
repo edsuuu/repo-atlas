@@ -43,7 +43,7 @@ Versões conferidas no registro do npm em 22/12/2026 e instaladas juntas numa pa
 - TypeScript 7.1.2 só para checar tipos (`tsc --noEmit`, com `erasableSyntaxOnly`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `module: nodenext`).
 - esbuild 0.28.2 empacota o visualizador (um `.js`) e a linha de comando (um `.js`).
 - three 0.188.0, empacotado dentro do visualizador. Licença MIT, citada em `NOTICE`.
-- Testes de unidade com `node --test`. Testes de navegador com `@playwright/test` 1.66.1; o navegador é escolhido pela variável `PW_BROWSER` (decisão 14).
+- Testes de unidade com `node --test`. Testes de navegador com `@playwright/test` 1.66.1; rodam no Chromium, no Firefox e no WebKit (decisão 14).
 - Dependências de desenvolvimento, travadas no `package-lock.json`: `three`, `@types/three`, `@types/node`, `esbuild`, `typescript`, `@playwright/test`. Em tempo de execução: nenhuma.
 - GitHub Actions: `actions/checkout@v7`, `actions/setup-node@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5` (últimas versões em 22/12/2026).
 
@@ -195,7 +195,7 @@ Não testado: Firefox, Safari, WebGL por software, workspace Rust com hífen no 
 | 11 | `node --test` com TypeScript direto | Vitest ou Jest | Já vem no Node; nenhuma dependência nem configuração |
 | 12 | Somente repositório Git | Varrer qualquer pasta | Sem Git não há atividade nem lista confiável de arquivos (`.gitignore`). Fica fora da v1 |
 | 13 | Política de conteúdo com o `sha256` do único script | `script-src 'unsafe-inline'` | Nome de arquivo é dado hostil. Com o hash, um `onerror` injetado não roda nem se alguém esquecer um `textContent`. Custa três linhas com `node:crypto` |
-| 14 | Testes locais no Chrome já instalado, sempre headless. `PW_BROWSER` escolhe: `chrome` (padrão fora do CI, único com `channel: 'chrome'`), `chromium` (padrão no CI), `firefox`, `webkit` | Baixar sempre os navegadores do Playwright; `channel` fixo | Nada instalado fora da pasta do projeto e nenhuma janela na tela do dono; GPU de verdade confirmada. Com `channel` fixo a T9 não conseguia rodar Firefox e WebKit sem editar a configuração. O nome não é `BROWSER` porque essa variável já existe em outras ferramentas |
+| 14 | Testes sempre sem janela, no Chromium, no Firefox e no WebKit do Playwright, um `project` por motor. Com `GPU=1` roda só o Chrome instalado, para medir fluidez e gravar a mídia | Variável `PW_BROWSER` com um motor por vez (era assim até 24/12/2026) | `--project` já escolhe o motor, e o padrão passa a cobrar os três |
 | 15 | Arquivo de trava fora dos rankings e da escala de altura | Tratar igual aos outros | No Zed o `Cargo.lock` lidera "mais alterados" com folga e não ensina nada sobre o código |
 | 16 | Saída padrão em pasta nova (`mkdtemp` em `os.tmpdir()`) | Caminho fixo `<tmp>/repostroll/` | Caminho previsível em pasta compartilhada pode ser link plantado por outro usuário |
 | 17 | Gabarito das dependências do Zed é o `cargo metadata --no-deps --offline`, rodado fora da pasta do Zed | Conferir com o próprio leitor de `Cargo.toml` | Com o mesmo leitor dos dois lados, uma tabela não entendida some dos dois e a taxa fica perto de 100% sem provar nada. `--no-deps` só lê manifestos: 0,3 s, não compila, não cria `target/` e não tocou o `Cargo.lock` (data conferida antes e depois). Cobre os 247 pacotes do workspace; os 6 de `tooling/lints` ficam com o critério 5d |
