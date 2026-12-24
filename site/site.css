@@ -328,6 +328,7 @@
 
 .street li::before {
   border: 3px solid var(--paper);
+  background-clip: padding-box;
 }
 
 .street li::after {
