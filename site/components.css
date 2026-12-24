@@ -338,6 +338,7 @@ kbd {
   border: 2px solid var(--paper);
   border-radius: 50%;
   background: var(--accent);
+  background-clip: padding-box;
   color: var(--paper);
   font: 700 var(--t-1)/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
