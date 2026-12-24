@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { RepoMap } from '../src/repo-map.ts';
 import { heatStop, quantileOf } from '../src/viewer/scales.ts';
 import { cloneRepo, type FixtureCommit, makeRepo } from '../test/fixtures.ts';
-import { crossings, makeMap, nextFrames, openMap, runCli, visibleLabels } from './helpers.ts';
+import { crossings, makeMap, nextFrames, openMap, pressTab, runCli, visibleLabels } from './helpers.ts';
 
 const zed = process.env.ZED_REPO;
 const commits: FixtureCommit[] = [
@@ -48,24 +48,24 @@ test('without WebGL the page says why there is no map', async ({ page }) => {
 
 test('the controls work with the keyboard alone', async ({ page }) => {
   await openMap(page, makeMap(makeRepo(commits)));
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  await pressTab(page);
+  await pressTab(page);
   await expect(page.locator('#search')).toBeFocused();
-  await page.keyboard.press('Tab');
+  await pressTab(page);
   await expect(page.getByRole('radio', { name: 'Recência' })).toBeFocused();
   await expect(page.locator('.switch label').first()).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#legend')).toContainText('TypeScript');
-  await page.keyboard.press('Tab');
+  await pressTab(page);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Tema claro' })).toBeFocused();
   // Teclas, a migalha da raiz e uma parada só para a árvore inteira.
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  await pressTab(page);
+  await pressTab(page);
+  await pressTab(page);
+  await pressTab(page);
   await expect(page.locator('#city')).toBeFocused();
-  await page.keyboard.press('Tab');
+  await pressTab(page);
   await page.keyboard.press('Enter');
   await expect(page.locator('#legend')).toHaveAttribute('open');
 });

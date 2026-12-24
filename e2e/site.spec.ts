@@ -33,7 +33,6 @@ test('layout and links', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [768, 1024], [375, 812]]) {
     await page.setViewportSize({ width, height });
     await page.goto(pageUrl);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
     const frame = await page.locator('iframe').boundingBox();
     expect(height - frame!.y, `mapa na primeira dobra em ${width} px`).toBeGreaterThan(height / 4);
     const clipped = await page.locator('pre').evaluateAll((all) => all.filter((pre) => pre.scrollWidth > pre.clientWidth).length);

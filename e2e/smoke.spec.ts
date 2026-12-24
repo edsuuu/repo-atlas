@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { RepoMap } from '../src/repo-map.ts';
 import { type FixtureCommit, makeRepo, tempFolder } from '../test/fixtures.ts';
+import { skipWithoutWebgl } from './helpers.ts';
 
 const commits: FixtureCommit[] = [
   { author: 'Ana', date: '2024-01-01T10:00:00Z', files: { 'a/x.ts': '1\n2\n3\n', 'a/y.ts': '1\n', '<img src=x onerror=alert(1)>.js': '1\n', 'vazio.txt': '' } },
@@ -16,6 +17,7 @@ function runCli(args: string[], cwd?: string) {
 }
 
 test('the map opens with one building per file and no network', async ({ page }) => {
+  await skipWithoutWebgl(page);
   const out = join(tempFolder(), 'mapa.html');
   expect(runCli([makeRepo(commits), '--no-open', '-o', out])).toMatchObject({ status: 0, stdout: `${out}\n` });
 
