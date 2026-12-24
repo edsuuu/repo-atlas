@@ -50,6 +50,8 @@ h1 {
   top: calc(100% + var(--s-1));
   right: 0;
   z-index: 3;
+  /* Sem placa de vídeo, o Chromium apaga o mapa que sobra embaixo de uma camada toda opaca. */
+  opacity: .999;
 }
 
 .trail {
@@ -275,7 +277,7 @@ header .notice:empty {
   }
 
   #facts {
-    padding: 0 var(--s-1);
+    padding: 0 var(--s-2);
     white-space: normal;
   }
 

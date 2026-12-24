@@ -74,6 +74,27 @@ test('the demo opens with one building per file', async ({ page }) => {
   await expect(page.locator('[data-fact="linhas"]')).toHaveText(format(repoMap.nodes[0].lines));
 });
 
+// Sem placa de vídeo, o Chromium apagava o mapa embaixo da lista quando ela era toda opaca. Só o print da janela inteira mostra isso.
+test('the open search hides only what is under it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openMap(page, demoUrl);
+  await page.locator('#search').fill('editor');
+  const { x, y, width, height } = (await page.locator('#results').boundingBox())!;
+  const mapBelow = async () => page.evaluate(async ({ png, left, top, wide }) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${png}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [wide, 200];
+    canvas.getContext('2d')!.drawImage(image, -left, -top);
+    return canvas.toDataURL();
+  }, { png: (await page.screenshot()).toString('base64'), left: Math.ceil(x), top: Math.ceil(y + height) + 1, wide: Math.floor(width) });
+  const opened = await mapBelow();
+  await page.locator('#search').fill('');
+  await expect(page.locator('#results')).toBeHidden();
+  expect(opened === await mapBelow()).toBe(true);
+});
+
 test('the stops of the page are the walk on the map, with its numbers', async ({ page }) => {
   await page.goto(pageUrl);
   const model = buildModel(demoMap());
