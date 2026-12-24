@@ -27,7 +27,7 @@ Os 83 casos: página, design system e mapa em 320, 375, 768, 1024, 1440 e 1920 p
 | Trilha e totais desalinhados em 4 px abaixo de 900 px; última palavra sozinha na linha nos parágrafos da página | `viewer.css` e `text-wrap: pretty` |
 | O teste não via menu escondido pelo CSS nem media o rótulo de Recência e Linguagem | conferência ampliada em `e2e/audit.ts` |
 
-Os prints da página, do design system e do mapa (abertura, busca, pasta selecionada, árvore e teclas) foram olhados em 320, 375, 768 e 1440 px, no Chromium: a página e o mapa nos dois temas; o design system, que já mostra os dois lado a lado, claro a 320 e 768, escuro a 375 e os dois a 1440. No Firefox e no WebKit olhei parte deles, a 375 e 1440 px. Depois das correções foram refeitos e olhados os que mudaram. Em `docs/evidencias/design/` estão refeitos os da página e os do mapa a 375 e 768 px; os do mapa a 1440 px não mudaram.
+Os prints da página, do design system e do mapa (abertura, busca, pasta selecionada, árvore e teclas) foram olhados em 320, 375, 768 e 1440 px, no Chromium: a página e o mapa nos dois temas, menos busca, árvore e teclas a 1440 px, vistas em um tema só; o design system, que já mostra os dois lado a lado, claro a 320 e 768, escuro a 375 e os dois a 1440. No Firefox e no WebKit olhei parte deles, a 375 e 1440 px. Depois das correções olhei de novo uma amostra: a página a 375 e 768 px (claro) e 1440 px (escuro), as paradas também a 320 px, e o mapa em sete prints a 375 e 768 px. Em `docs/evidencias/design/` estão refeitos os da página e os do mapa a 375 e 768 px; os do mapa a 1440 px não mudaram.
 
 Os prints e o vídeo publicados não foram regravados: cinco cenas como as deles, antes e depois das últimas correções, deram zero pixel de diferença no WebKit.
 
