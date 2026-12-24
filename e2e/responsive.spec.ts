@@ -170,6 +170,7 @@ const BREAKS: [name: string, css: string, problem: RegExp][] = [
   ['cut at the bottom', '.lead { height: 30px; overflow: hidden }', /^texto cortado: p\.lead .*na altura/],
   ['out of its box', '.tour strong { width: 40px; overflow-wrap: normal }', /^texto fora da caixa: strong/],
   ['small target', '.masthead a { display: block; height: 16px }', /^alvo menor que 24 px: a/],
+  ['a menu that is gone', '.masthead nav { display: none }', /^menu inalcançável: a/],
   ['weak contrast', '.colophon { color: var(--line) }', /^contraste: p/],
 ];
 

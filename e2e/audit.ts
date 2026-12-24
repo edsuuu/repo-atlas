@@ -183,7 +183,15 @@ function auditFrame(frame: Frame): Promise<string[]> {
     };
 
     const checkTarget = (element: Element) => {
+      // O botão de opção é transparente: quem se vê e se toca é o rótulo.
       const target = element.matches('.switch input, .touch input') ? element.closest('label')! : element;
+      if (!isShown(target)) {
+        // O produto esconde com o atributo hidden. Controle do menu que some só pelo CSS é menu que a pessoa perdeu.
+        if (element.closest('[hidden]') === null && element.matches('nav a, nav button, header a, header button, header input')) {
+          report('menu inalcançável', element);
+        }
+        return;
+      }
       // Exceção da WCAG 2.5.8: link no meio de uma frase segue a altura da linha.
       const isInSentence = element.matches('a') && getComputedStyle(element).display === 'inline' && element.closest('p') !== null;
       const { width, height } = target.getBoundingClientRect();
@@ -204,11 +212,11 @@ function auditFrame(frame: Frame): Promise<string[]> {
     // Com um diálogo aberto o resto da página está inerte: só o que está nele conta.
     const scope = document.querySelector('dialog:modal') ?? document.body;
     for (const element of [scope, ...scope.querySelectorAll('*')]) {
-      if (!isShown(element) || isForScreenReader(element) || element.closest(`${ON_MAP}, noscript, script, style, template, svg`) !== null) {
-        continue;
-      }
       if (element.matches('a[href], button, input, select, summary, [role="option"], [role="treeitem"]') && !element.matches(':disabled')) {
         checkTarget(element);
+      }
+      if (!isShown(element) || isForScreenReader(element) || element.closest(`${ON_MAP}, noscript, script, style, template, svg`) !== null) {
+        continue;
       }
       if (ownTextRects(element).length > 0) {
         reveal(element);
