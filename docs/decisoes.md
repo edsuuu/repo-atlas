@@ -70,12 +70,15 @@ O projeto passou a se chamar repostroll, sempre em minúsculas, por decisão do 
 
 ## Teste de tela nos três motores, 24/12/2026
 
-- **Conferência própria em `e2e/audit.ts`, sem o axe.** O axe mede contraste, mas não vê texto cortado nem sobreposto, que é o que o pedido cobra. Fica uma dependência a menos e um lugar só para as regras. Limite: número desenhado por `::before` (as placas da página) não é conferido; foi olhado nos prints.
-- **A conferência é testada também.** Oito estragos de CSS e uma imagem que não carrega, cada um numa cópia da página em memória, têm que reprovar com o defeito certo.
+- **Conferência própria em `e2e/audit.ts`, sem o axe.** O axe mede contraste, mas não vê texto cortado nem sobreposto, que é o que o pedido cobra. Fica uma dependência a menos e um lugar só para as regras. Limite: número desenhado por `::before` (as placas da página) não é conferido; foi olhado nos prints. Foi por aí que passou o tracejado por cima de um número. Agora cada parada desenha o trecho a partir da borda da própria placa, e a sobreposição não tem como acontecer.
+- **A conferência é testada também.** Nove estragos de CSS e uma imagem que não carrega, cada um numa cópia da página em memória, têm que reprovar com o defeito certo.
 - **O site é servido por `page.route`,** num endereço que não existe. Sem servidor, sem porta, e mais perto do Pages que `file://`.
+- **Menu que some só pelo CSS reprova.** O produto esconde controle com o atributo `hidden`; link ou botão de cabeçalho e de navegação sem ele e invisível é defeito.
+- **Nome comprido quebra depois de `/`, `_` ou `-`** (`breakable` em `src/viewer/labels.ts`), e não no meio da palavra.
+- **A lista da busca tem `opacity: .999`.** Sem placa de vídeo, o Chromium apaga o mapa que sobra embaixo de uma camada toda opaca. O teste está em `e2e/site.spec.ts`. Se um Chromium novo corrigir isso, a linha pode sair.
 - **O que não reprova, com motivo:** link no meio de frase segue a altura da linha (exceção da WCAG 2.5.8); nome e placa sobre o desenho 3D não têm fundo para medir, e o halo já é cobrado em `test/tokens.test.ts`; texto com reticências ou dentro de área que rola não conta como cortado; busca, árvore e diálogo podem cobrir o que está atrás.
 - **Firefox e WebKit sem WebGL 2 pulam os testes do mapa 3D,** e só eles: `responsive.spec.ts` roda igual. No Chromium nenhum teste pula por falta de WebGL.
 - **No macOS o teclado do WebKit usa Option+Tab,** porque o Safari só passa por botões e links assim, a não ser que a pessoa mude os Ajustes do Sistema.
 - **O Firefox do Playwright usa `.firefox/` como casa no macOS** (`CFFIXED_USER_HOME`). Sem poder criar pasta em `~/Library`, ele fecha com "Could not find profile folder".
 - **CI em dois jobs:** `check` faz tipos e unidade uma vez; `browsers` roda um motor por máquina.
-- **A mídia publicada não foi regravada.** Medido na demo, com e sem o CSS novo: a 960 px o cabeçalho não muda, e a 1440 px só a caixa dos totais ganha 16 px vazios à direita. As outras mudanças do mapa valem abaixo de 900 px ou só no design system.
+- **A mídia publicada não foi regravada.** Medido na demo, com e sem o CSS novo: a 960 px o cabeçalho não muda, e a 1440 px só a caixa dos totais ganha 16 px vazios à direita. As outras mudanças do mapa valem abaixo de 900 px ou só no design system. As mudanças seguintes (quebra de nome, alinhamento, lista da busca) foram comparadas pixel a pixel no WebKit, antes e depois, em cinco cenas como as dos prints: nenhuma diferença.
