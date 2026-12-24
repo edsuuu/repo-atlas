@@ -38,6 +38,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Fora do bloco de comandos, uma opção como --share não quebra no hífen. */
+.page :not(pre) > code {
+  white-space: nowrap;
+}
+
 .page pre {
   white-space: pre-wrap;
 }
@@ -100,10 +105,15 @@
 .masthead ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-4);
+  gap: 0 var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.masthead a {
+  display: block;
+  padding-block: var(--s-1);
 }
 
 .title {
@@ -230,7 +240,8 @@
 .tour a {
   display: block;
   min-height: 44px;
-  padding-right: var(--s-4);
+  margin-right: var(--s-2);
+  padding-right: var(--s-2);
   color: var(--ink);
   text-decoration: none;
 }
@@ -521,10 +532,6 @@
 }
 
 @media (max-width: 800px) {
-  .masthead ul {
-    gap: var(--s-2) var(--s-4);
-  }
-
   .title p {
     font-size: var(--t-2);
   }
@@ -540,6 +547,7 @@
   }
 
   .tour a {
+    margin: 0;
     padding: 0 0 0 52px;
   }
 

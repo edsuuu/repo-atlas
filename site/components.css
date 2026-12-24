@@ -376,6 +376,14 @@ kbd {
   scrollbar-width: none;
 }
 
+/* No estreito nem todas as paradas cabem: a que passa da borda some aos poucos, sinal de que a faixa rola. */
+@media (max-width: 899px) {
+  .walk ol {
+    padding-right: var(--s-5);
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--s-5)), transparent);
+  }
+}
+
 .walk li {
   display: flex;
   flex: none;
@@ -423,6 +431,7 @@ kbd {
 
 .legend {
   width: 264px;
+  max-width: 100%;
   border: 1px solid var(--ink);
   border-radius: var(--radius);
   background: var(--paper);
