@@ -90,3 +90,4 @@ O projeto passou a se chamar repostroll, sempre em minúsculas, por decisão do 
 - **Só o foco do teclado rola.** Com o mouse, a parada sairia de baixo do ponteiro entre apertar e soltar, e o clique se perderia. O teste do clique em `e2e/walk.spec.ts` falha no Chromium e no Firefox sem essa condição.
 - **Parada nunca maior que a faixa.** A 320 px, um nome de 22 letras não cabia; agora ele encurta com reticências.
 - **A demo foi regravada com os mesmos dados,** trocando só o CSS e o JavaScript. Os prints e o vídeo publicados não foram regravados: neles a faixa não aparece ou cabe inteira.
+- **A dica da busca é "Buscar ( / )".** O campo encolhe até 150 px, e aí sobram 124 px para o texto; "Buscar arquivo ( / )" pede 157 px e só cabia quando o resto do cabeçalho deixava. No Linux ela saiu cortada. O nome completo continua no `aria-label`. Os prints publicados ainda mostram a dica antiga.
