@@ -1,5 +1,21 @@
 # Validação
 
+## Faixa do passeio e casa do Firefox, 25/12/2026
+
+Feita pelo próprio dev, no macOS, num clone dos dois commits de correção, um motor por vez, com um processo.
+
+| Comando | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| `npx playwright test --project=MOTOR --workers=1` | 133 passam, 42 pulados | 131 passam, 44 pulados | 131 passam, 44 pulados |
+
+Nenhuma falha. `npm test`: 95 passam, 4 pulados. Os quatro testes a mais estão em `e2e/walk.spec.ts`: cada parada inteira e fora do esmaecimento, com foco e como atual, a 320, 375 e 768 px, e o clique numa parada cortada pela borda. Os três primeiros falhavam no Chromium com o código anterior.
+
+A demo do Zed foi percorrida com Tab a 375, 768 e 1440 px, nos dois temas: as cinco paradas ficam inteiras, sem rolagem lateral e sem erro no console. Olhei a faixa e o mapa em três desses prints, e a página em outros três.
+
+Depois da suíte nos três motores, o clone saiu com `rm -rf`, sem sobra.
+
+Não testado: CI no Linux, aplicativo Safari, leitor de tela, toque de verdade, e as suítes `@zed`, `@gpu`, `@escala` e `@midia`.
+
 ## Tela em três motores, 24/12/2026
 
 Feita pelo próprio dev, no macOS, com Playwright 1.66.1 e os navegadores dele, sem janela. A rodada abaixo é do commit `893f8a2`, um motor por vez, com um processo.

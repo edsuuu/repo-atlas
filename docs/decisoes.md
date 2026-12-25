@@ -79,6 +79,14 @@ O projeto passou a se chamar repostroll, sempre em minúsculas, por decisão do 
 - **O que não reprova, com motivo:** link no meio de frase segue a altura da linha (exceção da WCAG 2.5.8); nome e placa sobre o desenho 3D não têm fundo para medir, e o halo já é cobrado em `test/tokens.test.ts`; texto com reticências ou dentro de área que rola não conta como cortado; busca, árvore e diálogo podem cobrir o que está atrás.
 - **Firefox e WebKit sem WebGL 2 pulam os testes do mapa 3D,** e só eles: `responsive.spec.ts` roda igual. No Chromium nenhum teste pula por falta de WebGL.
 - **No macOS o teclado do WebKit usa Option+Tab,** porque o Safari só passa por botões e links assim, a não ser que a pessoa mude os Ajustes do Sistema.
-- **O Firefox do Playwright usa `.firefox/` como casa no macOS** (`CFFIXED_USER_HOME`). Sem poder criar pasta em `~/Library`, ele fecha com "Could not find profile folder".
+- **O Firefox do Playwright usa `repostroll-firefox/`, na pasta temporária do sistema, como casa no macOS** (`CFFIXED_USER_HOME`). Sem poder criar pasta em `~/Library`, ele fecha com "Could not find profile folder". Antes a casa era `.firefox/`, dentro do projeto, e o macOS cria ali pastas que recusam ser apagadas: o clone não saía com `rm -rf`. A linha `.firefox/` fica no `.gitignore` por causa de quem já tem a pasta; para apagá-la, `chmod -R -N .firefox && rm -rf .firefox`.
 - **CI em dois jobs:** `check` faz tipos e unidade uma vez; `browsers` roda um motor por máquina.
 - **A mídia publicada não foi regravada.** Medido na demo, com e sem o CSS novo: a 960 px o cabeçalho não muda, e a 1440 px só a caixa dos totais ganha 16 px vazios à direita. As outras mudanças do mapa valem abaixo de 900 px ou só no design system. As mudanças seguintes (quebra de nome, alinhamento, lista da busca) foram comparadas pixel a pixel no WebKit, antes e depois, em cinco cenas como as dos prints: nenhuma diferença.
+
+## Parada com foco debaixo do esmaecimento, 25/12/2026
+
+- **A parada com foco e a parada atual usam a mesma conta** (`reveal`, em `src/viewer/ui/walk.ts`): ficam no centro do trecho que o esmaecimento não cobre. A atual tinha o mesmo defeito, porque era o começo dela que ia para o centro, e um nome comprido passava da borda.
+- **Conta no lugar de `scrollIntoView` com `scroll-padding`,** que era a sugestão da revisão. `scrollIntoView` rola também o que está em volta, e na página o mapa abre dentro de um `iframe`.
+- **Só o foco do teclado rola.** Com o mouse, a parada sairia de baixo do ponteiro entre apertar e soltar, e o clique se perderia. O teste do clique em `e2e/walk.spec.ts` falha no Chromium e no Firefox sem essa condição.
+- **Parada nunca maior que a faixa.** A 320 px, um nome de 22 letras não cabia; agora ele encurta com reticências.
+- **A demo foi regravada com os mesmos dados,** trocando só o CSS e o JavaScript. Os prints e o vídeo publicados não foram regravados: neles a faixa não aparece ou cabe inteira.
