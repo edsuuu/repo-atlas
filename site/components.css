@@ -389,6 +389,7 @@ kbd {
   display: flex;
   flex: none;
   align-items: center;
+  max-width: 100%;
   counter-increment: stop;
 }
 
