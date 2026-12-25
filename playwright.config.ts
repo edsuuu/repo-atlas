@@ -1,9 +1,11 @@
 import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test';
 
-// No macOS o Firefox fecha com "Could not find profile folder" quando não pode criar pasta em ~/Library: ganha uma casa no projeto.
-const firefoxHome = join(import.meta.dirname, '.firefox');
+// No macOS o Firefox fecha com "Could not find profile folder" quando não pode criar pasta em ~/Library: ganha uma casa na pasta temporária.
+// Fora do projeto porque o macOS cria ali pastas que não se deixam apagar, e o clone não sairia com rm -rf.
+const firefoxHome = join(tmpdir(), 'repostroll-firefox');
 mkdirSync(firefoxHome, { recursive: true });
 const firefoxEnv = { ...process.env, CFFIXED_USER_HOME: firefoxHome } as Record<string, string>;
 
