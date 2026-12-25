@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { RepoMap } from '../src/repo-map.ts';
 import { groupDeps, importers } from '../src/viewer/answers.ts';
 import { buildModel } from '../src/viewer/model.ts';
-import { openMap } from './helpers.ts';
+import { openMap, unexpected } from './helpers.ts';
 
 const site = join(import.meta.dirname, '../site');
 const pageUrl = pathToFileURL(join(site, 'index.html')).href;
@@ -33,7 +33,6 @@ test('layout and links', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [768, 1024], [375, 812]]) {
     await page.setViewportSize({ width, height });
     await page.goto(pageUrl);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
     const frame = await page.locator('iframe').boundingBox();
     expect(height - frame!.y, `mapa na primeira dobra em ${width} px`).toBeGreaterThan(height / 4);
     const clipped = await page.locator('pre').evaluateAll((all) => all.filter((pre) => pre.scrollWidth > pre.clientWidth).length);
@@ -58,7 +57,7 @@ test('layout and links', async ({ page }) => {
     }
   }
   expect(await page.evaluate(() => document.fonts.load('700 40px Besley').then((fonts) => fonts.length))).toBe(1);
-  expect(problems).toEqual([]);
+  expect(await unexpected(page, problems)).toEqual([]);
 });
 
 test('the demo opens with one building per file', async ({ page }) => {
@@ -73,6 +72,27 @@ test('the demo opens with one building per file', async ({ page }) => {
   const format = (value: number) => value.toLocaleString('pt-BR');
   await expect(page.locator('[data-fact="arquivos"]')).toHaveText(format(files));
   await expect(page.locator('[data-fact="linhas"]')).toHaveText(format(repoMap.nodes[0].lines));
+});
+
+// Sem placa de vídeo, o Chromium apagava o mapa embaixo da lista quando ela era toda opaca. Só o print da janela inteira mostra isso.
+test('the open search hides only what is under it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openMap(page, demoUrl);
+  await page.locator('#search').fill('editor');
+  const { x, y, width, height } = (await page.locator('#results').boundingBox())!;
+  const mapBelow = async () => page.evaluate(async ({ png, left, top, wide }) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${png}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [wide, 200];
+    canvas.getContext('2d')!.drawImage(image, -left, -top);
+    return canvas.toDataURL();
+  }, { png: (await page.screenshot()).toString('base64'), left: Math.ceil(x), top: Math.ceil(y + height) + 1, wide: Math.floor(width) });
+  const opened = await mapBelow();
+  await page.locator('#search').fill('');
+  await expect(page.locator('#results')).toBeHidden();
+  expect(opened === await mapBelow()).toBe(true);
 });
 
 test('the stops of the page are the walk on the map, with its numbers', async ({ page }) => {

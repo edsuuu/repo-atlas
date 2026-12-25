@@ -3,3 +3,4 @@ dist/
 .pw-browsers/
 test-results/
 playwright-report/
+.firefox/

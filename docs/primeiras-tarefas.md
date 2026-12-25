@@ -11,4 +11,3 @@ Oito tarefas pequenas, cada uma com o arquivo por onde começar e o critério de
 | 5 | Exportar a vista atual como PNG | `src/viewer/city.ts` e `src/html.ts` | um botão baixa a imagem, funciona pelo teclado, sem rede, com teste em `e2e/` |
 | 6 | Tema de alto contraste | `site/tokens.css` e `test/tokens.test.ts` | segue `prefers-contrast: more`, com texto a 7 para 1 cobrado no teste |
 | 7 | Tela em inglês | `src/html.ts` e `src/viewer/ui/` | os textos saem de um só lugar, `--lang en` troca a tela e o português continua o padrão |
-| 8 | Conferir em Firefox e WebKit | `playwright.config.ts` | `PW_BROWSER=firefox` e `PW_BROWSER=webkit` passam, ou cada falha vira um limite descrito no README |

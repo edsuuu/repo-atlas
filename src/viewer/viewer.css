@@ -50,6 +50,8 @@ h1 {
   top: calc(100% + var(--s-1));
   right: 0;
   z-index: 3;
+  /* Sem placa de vídeo, o Chromium apaga o mapa que sobra embaixo de uma camada toda opaca. */
+  opacity: .999;
 }
 
 .trail {
@@ -126,6 +128,11 @@ h1 {
 header .notice:not(:empty) {
   flex-basis: 100%;
   order: 2;
+}
+
+/* Vazio, o aviso não pode ocupar um lugar na linha dos botões e empurrar "Teclas" da borda. */
+header .notice:empty {
+  position: absolute;
 }
 
 #tip {
@@ -270,7 +277,7 @@ header .notice:not(:empty) {
   }
 
   #facts {
-    padding: 0 var(--s-1);
+    padding: 0 var(--s-2);
     white-space: normal;
   }
 

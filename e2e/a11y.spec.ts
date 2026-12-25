@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { cloneRepo, type FixtureCommit, makeRepo } from '../test/fixtures.ts';
-import { makeMap, openMap } from './helpers.ts';
+import { makeMap, openMap, pressTab } from './helpers.ts';
 
 const commits: FixtureCommit[] = [
   { author: 'Ana', date: '2024-01-01T10:00:00Z', files: { 'a/x.ts': "import '../b/hub';\n2\n", 'b/hub.ts': '1\n', 'LEIA.md': '1\n' } },
@@ -28,7 +28,7 @@ function focused(page: Page): Promise<Stop> {
 async function tabThrough(page: Page): Promise<Stop[]> {
   const stops: Stop[] = [];
   for (let step = 0; step < 80; step += 1) {
-    await page.keyboard.press('Tab');
+    await pressTab(page);
     const stop = await focused(page);
     if (stop.name === 'body' || (stops.length > 0 && stop.name === stops[0].name)) {
       return stops;

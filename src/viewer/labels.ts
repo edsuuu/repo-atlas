@@ -54,11 +54,16 @@ export function describeNode(model: Model, node: number): string {
   return `${count(lines, 'linha', 'linhas')} · ${count(commits, 'commit', 'commits')} · ${changed}`;
 }
 
+// Nome comprido quebra depois de barra, sublinhado ou hífen, e não no meio da palavra.
+export function breakable(name: string): Node[] {
+  return name.split(/(?<=[/_-])/).flatMap((part) => [document.createTextNode(part), document.createElement('wbr')]);
+}
+
 // A dica fica ao lado do ponteiro e vira para o outro lado quando sairia do mapa.
 export function showTip(tip: HTMLElement, model: Model, node: number, x: number, y: number): void {
   const details = document.createElement('small');
   details.textContent = describeNode(model, node);
-  tip.replaceChildren(model.paths[node], details);
+  tip.replaceChildren(...breakable(model.paths[node]), details);
   tip.hidden = false;
   const { clientWidth, clientHeight } = tip.parentElement!;
   const left = x + TIP_GAP + tip.offsetWidth > clientWidth ? x - TIP_GAP - tip.offsetWidth : x + TIP_GAP;

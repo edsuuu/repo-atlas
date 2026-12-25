@@ -23,6 +23,11 @@
   box-sizing: border-box;
 }
 
+.page p,
+.tour a > span {
+  text-wrap: pretty;
+}
+
 .page a {
   color: var(--accent);
   text-underline-offset: 3px;
@@ -36,6 +41,11 @@
 
 .page code {
   overflow-wrap: anywhere;
+}
+
+/* Fora do bloco de comandos, uma opção como --share não quebra no hífen. */
+.page :not(pre) > code {
+  white-space: nowrap;
 }
 
 .page pre {
@@ -100,10 +110,15 @@
 .masthead ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-4);
+  gap: 0 var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.masthead a {
+  display: block;
+  padding-block: var(--s-1);
 }
 
 .title {
@@ -217,12 +232,13 @@
   position: relative;
 }
 
-.tour li + li::before {
+/* Cada parada desenha o trecho até a seguinte, da borda da própria placa: assim nenhum risco passa por cima de um número. */
+.tour li:not(:last-child)::before {
   content: "";
   position: absolute;
   top: 15px;
-  right: calc(100% + 6px);
-  width: calc(100% - 44px);
+  right: 6px;
+  left: 38px;
   height: 4px;
   background: var(--footpath);
 }
@@ -230,7 +246,8 @@
 .tour a {
   display: block;
   min-height: 44px;
-  padding-right: var(--s-4);
+  margin-right: var(--s-2);
+  padding-right: var(--s-2);
   color: var(--ink);
   text-decoration: none;
 }
@@ -317,6 +334,7 @@
 
 .street li::before {
   border: 3px solid var(--paper);
+  background-clip: padding-box;
 }
 
 .street li::after {
@@ -521,10 +539,6 @@
 }
 
 @media (max-width: 800px) {
-  .masthead ul {
-    gap: var(--s-2) var(--s-4);
-  }
-
   .title p {
     font-size: var(--t-2);
   }
@@ -540,6 +554,7 @@
   }
 
   .tour a {
+    margin: 0;
     padding: 0 0 0 52px;
   }
 
@@ -549,13 +564,13 @@
     left: 0;
   }
 
-  .tour li + li::before {
-    top: auto;
+  .tour li:not(:last-child)::before {
+    top: 38px;
     right: auto;
-    bottom: calc(100% + 4px);
+    bottom: calc(4px - var(--s-4));
     left: 15px;
     width: 4px;
-    height: calc(100% - 26px);
+    height: auto;
     background: var(--footpath-down);
   }
 

@@ -89,8 +89,8 @@ O mapa e as dependências:
 
 Onde foi testado:
 
-- macOS em Apple Silicon, no Chrome. Linux e Windows não foram testados em máquina própria.
-- Firefox, Safari (WebKit), leitor de tela e toque não foram testados.
+- macOS em Apple Silicon, no Chrome e nos motores Chromium, Firefox e WebKit do Playwright, de 320 a 1920 px. O aplicativo Safari, leitor de tela e toque em aparelho de verdade não foram testados.
+- Linux e Windows não foram testados em máquina própria.
 - Sem WebGL 2 não há mapa; árvore, busca e índice continuam.
 - A fluidez foi medida com GPU. Em WebGL por software o mapa abre, mas pode ficar lento.
 

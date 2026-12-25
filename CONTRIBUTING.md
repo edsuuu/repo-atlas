@@ -4,14 +4,15 @@ Obrigado por querer ajudar. Para começar, escolha uma das [primeiras tarefas](d
 
 ## Preparar
 
-Precisa de Git 2.45 ou mais novo, Node 22.18 ou mais novo e do Google Chrome (ou `PW_BROWSER=chromium`, depois de `npx playwright install chromium`).
+Precisa de Git 2.45 ou mais novo e Node 22.18 ou mais novo.
 
 ```
 npm ci
+npx playwright install chromium firefox webkit
 npm run check
 ```
 
-`npm run check` compila, confere os tipos, roda os testes de unidade e os de navegador. É o mesmo que o CI roda. Testes marcados com `@zed`, `@gpu`, `@escala` e `@midia` pulam sem as variáveis `ZED_REPO`, `GPU=1`, `ESCALA=1` e `MIDIA=1`.
+`npm run check` compila, confere os tipos, roda os testes de unidade e os de navegador nos três motores. É o mesmo que o CI roda, um motor por job. Para um motor só: `npm run e2e -- --project=firefox`. Com `GPU=1` roda só o Google Chrome instalado. Testes marcados com `@zed`, `@gpu`, `@escala` e `@midia` pulam sem as variáveis `ZED_REPO`, `GPU=1`, `ESCALA=1` e `MIDIA=1`.
 
 ## Regras do código
 
@@ -27,6 +28,6 @@ A estrutura está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Pull request
 
-Um assunto por pull request, com o que mudou e como você conferiu. Se mexeu na tela, junte uma imagem. As contribuições entram sob a licença Apache-2.0.
+Um assunto por pull request, com o que mudou e como você conferiu. Se mexeu na tela, rode `npm run e2e -- responsive`, que confere seis larguras nos dois temas, e junte uma imagem. As contribuições entram sob a licença Apache-2.0.
 
 Falha de segurança não vai em issue: veja [SECURITY.md](SECURITY.md). Ao participar, vale o [código de conduta](CODE_OF_CONDUCT.md).

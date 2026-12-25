@@ -21,7 +21,7 @@ export function renderHtml(repoMap: RepoMap, viewerJs: string, css: string, icon
 <h1 id="title"></h1><p id="summary"></p><p id="notice" class="notice" role="status"></p>
 <noscript><p class="notice">O mapa precisa de JavaScript</p></noscript>
 <div class="finder">
-<input id="search" class="search" type="search" role="combobox" aria-label="Buscar arquivo ou pasta" aria-controls="results" aria-expanded="false" aria-autocomplete="list" placeholder="Buscar arquivo ( / )" autocomplete="off" spellcheck="false">
+<input id="search" class="search" type="search" role="combobox" aria-label="Buscar arquivo ou pasta" aria-controls="results" aria-expanded="false" aria-autocomplete="list" placeholder="Buscar ( / )" autocomplete="off" spellcheck="false">
 <div id="results" class="results" role="listbox" aria-label="Resultados da busca" hidden></div>
 <p id="results-status" class="visually-hidden" role="status"></p>
 </div>

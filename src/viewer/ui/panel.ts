@@ -1,5 +1,6 @@
 import { editorUrl, type Grouped, importers, liveFolders, rankings, topFolders } from '../answers.ts';
 import { MAX_ARCS } from '../arcs.ts';
+import { breakable } from '../labels.ts';
 import type { Model } from '../model.ts';
 
 export type Panel = { show(node: number, groups: { out: Grouped; in: Grouped }): void };
@@ -220,7 +221,7 @@ export function createPanel(container: HTMLElement, model: Model, go: (node: num
     button.type = 'button';
     button.dataset.path = model.paths[node];
     if (detail !== '') {
-      button.append(element('small', '', detail));
+      button.append(element('small', '', ...breakable(detail)));
     }
     button.addEventListener('click', () => go(node));
     return button;
@@ -243,11 +244,11 @@ function switchOf<Key extends string>(title: string, options: [Key, label: strin
 }
 
 function head(kicker: string, title: string, path = ''): HTMLElement {
-  const heading = element('h2', '', title);
+  const heading = element('h2', '', ...breakable(title));
   heading.tabIndex = -1;
   const block = element('div', 'panel-head', element('p', 'kicker', kicker), heading);
   if (path !== '' && path !== title) {
-    block.append(element('p', 'panel-path', path));
+    block.append(element('p', 'panel-path', ...breakable(path)));
   }
   return block;
 }
@@ -255,7 +256,7 @@ function head(kicker: string, title: string, path = ''): HTMLElement {
 function entryLine(name: string, value: string): HTMLElement[] {
   const leader = element('span', 'entry-leader');
   leader.setAttribute('aria-hidden', 'true');
-  return [element('span', 'entry-line', element('span', 'entry-name', name), leader, element('span', 'entry-value', value))];
+  return [element('span', 'entry-line', element('span', 'entry-name', ...breakable(name)), leader, element('span', 'entry-value', value))];
 }
 
 function item(content: HTMLElement): HTMLElement {

@@ -1,4 +1,4 @@
-import { describeNode } from '../labels.ts';
+import { breakable, describeNode } from '../labels.ts';
 import { type Model, search } from '../model.ts';
 import type { ColorMode } from '../scales.ts';
 import type { State } from '../state.ts';
@@ -94,7 +94,7 @@ function option(model: Model, node: number, choose: (node: number) => void): HTM
   item.className = 'list-item';
   item.setAttribute('role', 'option');
   const path = document.createElement('span');
-  path.textContent = model.repoMap.nodes[node].dir ? `${model.paths[node]}/` : model.paths[node];
+  path.append(...breakable(model.repoMap.nodes[node].dir ? `${model.paths[node]}/` : model.paths[node]));
   const commits = document.createElement('span');
   commits.textContent = model.repoMap.nodes[node].commits.toLocaleString('pt-BR');
   item.append(path, commits);

@@ -1,5 +1,56 @@
 # Validação
 
+## Faixa do passeio e casa do Firefox, 25/12/2026
+
+Feita pelo próprio dev, no macOS, num clone dos dois commits de correção, um motor por vez, com um processo.
+
+| Comando | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| `npx playwright test --project=MOTOR --workers=1` | 133 passam, 42 pulados | 131 passam, 44 pulados | 131 passam, 44 pulados |
+
+Nenhuma falha. `npm test`: 95 passam, 4 pulados. Os quatro testes a mais estão em `e2e/walk.spec.ts`: cada parada inteira e fora do esmaecimento, com foco e como atual, a 320, 375 e 768 px, e o clique numa parada cortada pela borda. Os três primeiros falhavam no Chromium com o código anterior.
+
+A demo do Zed foi percorrida com Tab a 375, 768 e 1440 px, nos dois temas: as cinco paradas ficam inteiras, sem rolagem lateral e sem erro no console. Olhei a faixa e o mapa em três desses prints, e a página em outros três.
+
+Depois da suíte nos três motores, o clone saiu com `rm -rf`, sem sobra.
+
+Não testado: CI no Linux, aplicativo Safari, leitor de tela, toque de verdade, e as suítes `@zed`, `@gpu`, `@escala` e `@midia`.
+
+## Tela em três motores, 24/12/2026
+
+Feita pelo próprio dev, no macOS, com Playwright 1.66.1 e os navegadores dele, sem janela. A rodada abaixo é do commit `893f8a2`, um motor por vez, com um processo.
+
+| Comando | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| `npx playwright test --project=MOTOR --workers=1` | 129 passam, 42 pulados | 127 passam, 44 pulados | 127 passam, 44 pulados |
+| Destes, em `e2e/responsive.spec.ts` | 83 | 83 | 83 |
+
+Nenhuma falha. `npm test`: 95 passam, 4 pulados. Os 42 pulados pedem o Zed, a GPU, a escala ou a gravação (`@zed`, `@gpu`, `@escala`, `@midia`). Os outros dois desligam o WebGL por uma opção que só o Chromium tem; a tela sem WebGL é conferida nos três em `responsive.spec.ts`.
+
+Os 83 casos: página, design system e mapa em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem `prefers-reduced-motion` (72); a página em tela de toque simulada (1); e a prova da conferência, que estraga uma cópia da página de dez jeitos e exige a reprovação (10). O mapa é conferido em 11 estados: abertura, legenda, cor por linguagem, busca cheia, busca vazia, arquivo de nome comprido, passeio e índice cheios, árvore, diálogo das teclas, histórico parcial e sem WebGL.
+
+| Defeito achado | Correção |
+|---|---|
+| Links do menu da página com 18 px de altura | área de toque maior em `site.css` |
+| Legenda maior que a folha do design system a 320 px | `max-width` em `components.css` |
+| Endereço do clone e `--share` quebrados no meio | ponto de quebra no endereço, e código curto não quebra |
+| Faixa do passeio cortada de repente no celular | some aos poucos na borda |
+| "Teclas" fora do alinhamento à direita | aviso vazio não ocupa lugar |
+| Arco fino em volta das placas no WebKit, visto no print | `background-clip` nas placas |
+| Tracejado por cima do número da parada (3 no design system, 1 na página a 375 px), visto no print | cada parada desenha o trecho a partir da borda da própria placa |
+| Nome de arquivo partido no meio da palavra na busca do celular | quebra depois de `/`, `_` ou `-` |
+| Sem placa de vídeo, o Chromium apagava o mapa embaixo da lista da busca | lista não totalmente opaca; teste em `site.spec.ts`, que falha sem a correção |
+| Trilha e totais desalinhados em 4 px abaixo de 900 px; última palavra sozinha na linha nos parágrafos da página | `viewer.css` e `text-wrap: pretty` |
+| O teste não via menu escondido pelo CSS nem media o rótulo de Recência e Linguagem | conferência ampliada em `e2e/audit.ts` |
+
+Os prints da página, do design system e do mapa (abertura, busca, pasta selecionada, árvore e teclas) foram olhados em 320, 375, 768 e 1440 px, no Chromium: a página e o mapa nos dois temas, menos busca, árvore e teclas a 1440 px, vistas em um tema só; o design system, que já mostra os dois lado a lado, claro a 320 e 768, escuro a 375 e os dois a 1440. No Firefox e no WebKit olhei parte deles, a 375 e 1440 px. Depois das correções olhei de novo uma amostra: a página a 375 e 768 px (claro) e 1440 px (escuro), as paradas também a 320 px, e o mapa em sete prints a 375 e 768 px. Em `docs/evidencias/design/` estão refeitos os da página e os do mapa a 375 e 768 px; os do mapa a 1440 px não mudaram.
+
+Os prints e o vídeo publicados não foram regravados: cinco cenas como as deles, antes e depois das últimas correções, deram zero pixel de diferença no WebKit.
+
+Numa rodada anterior, com o WebGL desligado à força no Firefox para imitar máquina sem placa de vídeo: 87 passam, 81 pulam e 1 falhava em `site.spec.ts`; corrigido, esse arquivo passa.
+
+Não testado: o CI novo no Linux, porque nada foi enviado; o aplicativo Safari; toque em aparelho de verdade; leitor de tela; Windows. As suítes `@zed`, `@gpu`, `@escala` e `@midia` não foram repetidas.
+
 ## Troca de nome e de direção visual, 23/12/2026
 
 Feita pelo próprio dev, depois da validação da v1. Mac M2 dividido com outros times, com carga entre 3 e 160 em 8 núcleos.

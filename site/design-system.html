@@ -14,7 +14,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: var(--t-3)/
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 body > header, body > section { padding: var(--s-5) clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line); }
 h1 { margin: 0 0 var(--s-3); font: 700 48px/1.1 var(--font-display); letter-spacing: -.02em; }
-h2 { margin: 0 0 var(--s-2); font: 700 28px/1.2 var(--font-display); }
+h2 { margin: 0 0 var(--s-2); font: 700 28px/1.2 var(--font-display); text-wrap: balance; }
 h3 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-2); }
 p { max-width: 68ch; margin: 0 0 var(--s-3); }
 code, pre { font-family: var(--font-mono); font-size: var(--t-2); }
@@ -144,7 +144,7 @@ td, th { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid v
     <li><a href="#replay"><strong>normal</strong> <span><b>195.015</b> linhas</span></a></li>
     <li><a href="#replay" data-state="hover"><strong>mouse</strong> <span><b>2.710</b> commits</span></a></li>
     <li><a href="#replay" data-state="focus"><strong>foco</strong> <span><b>505</b> arquivos importam</span></a></li>
-    <li><a href="#replay"><strong>crates/um_crate_com_nome_longo</strong> <span><b>79</b> pastas dependem dela</span></a></li>
+    <li><a href="#replay"><strong>crates/<wbr>um_<wbr>crate_<wbr>com_<wbr>nome_<wbr>longo</strong> <span><b>79</b> pastas dependem dela</span></a></li>
     <li><a href="#replay"><strong>docs</strong> <span><b>38.742</b> linhas</span></a></li>
   </ol>
   <pre>&lt;ol class="tour"&gt;&lt;li&gt;&lt;a target="mapa" href="demo/zed.html#p=docs"&gt;&lt;strong&gt;docs&lt;/strong&gt; &lt;span&gt;&lt;b&gt;38.742&lt;/b&gt; linhas&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;</pre>
@@ -240,7 +240,7 @@ caminho: um trecho novo por --walk, em ritmo constante</pre>
   </div>
   <h3>Item de lista</h3>
   <div class="stack">
-    <button class="list-item" type="button"><span>crates/editor/src/editor.rs</span><span>2.710</span></button>
+    <button class="list-item" type="button"><span>crates/<wbr>editor/<wbr>src/<wbr>editor.rs</span><span>2.710</span></button>
     <button class="list-item" type="button" data-state="hover"><span>mouse</span><span>1.565</span></button>
     <button class="list-item" type="button" data-state="focus"><span>foco</span><span>1.458</span></button>
     <button class="list-item" type="button" aria-current="true"><span>atual</span><span>323</span></button>
@@ -252,8 +252,8 @@ caminho: um trecho novo por --walk, em ritmo constante</pre>
   <nav class="crumbs" aria-label="Exemplo de caminho"><ol><li><button type="button">zed</button></li><li><button type="button" data-state="hover">crates</button></li><li><button type="button" data-state="focus">editor</button></li><li><button type="button" aria-current="location">src</button></li></ol></nav>
   <h3>Resultados</h3>
   <div class="results" role="listbox" aria-label="Exemplo de resultados">
-    <div class="list-item" role="option" aria-selected="true"><span>crates/editor/src/editor.rs</span><span>2.710</span></div>
-    <div class="list-item" role="option" aria-selected="false" data-state="hover"><span>crates/editor/src/editor_tests.rs</span><span>900</span></div>
+    <div class="list-item" role="option" aria-selected="true"><span>crates/<wbr>editor/<wbr>src/<wbr>editor.rs</span><span>2.710</span></div>
+    <div class="list-item" role="option" aria-selected="false" data-state="hover"><span>crates/<wbr>editor/<wbr>src/<wbr>editor_<wbr>tests.rs</span><span>900</span></div>
   </div>
   <h3>Sem resultado</h3>
   <p class="results">Nenhum arquivo ou pasta com esse nome</p>
@@ -272,7 +272,7 @@ caminho: um trecho novo por --walk, em ritmo constante</pre>
       <li><button class="entry" type="button"><span class="entry-line"><span class="entry-name">normal</span><span class="entry-leader"></span><span class="entry-value">84</span></span></button></li>
       <li><button class="entry" type="button" data-state="hover"><span class="entry-line"><span class="entry-name">mouse</span><span class="entry-leader"></span><span class="entry-value">71</span></span></button></li>
       <li><button class="entry" type="button" data-state="focus"><span class="entry-line"><span class="entry-name">foco</span><span class="entry-leader"></span><span class="entry-value">53</span></span></button></li>
-      <li><button class="entry" type="button"><span class="entry-line"><span class="entry-name">um_nome_de_arquivo_bem_comprido_que_quebra_de_linha.rs</span><span class="entry-leader"></span><span class="entry-value">1</span></span><small>crates/um_crate_com_nome_longo/src</small></button></li>
+      <li><button class="entry" type="button"><span class="entry-line"><span class="entry-name">um_<wbr>nome_<wbr>de_<wbr>arquivo_<wbr>bem_<wbr>comprido_<wbr>que_<wbr>quebra_<wbr>de_<wbr>linha.rs</span><span class="entry-leader"></span><span class="entry-value">1</span></span><small>crates/um_crate_com_nome_longo/src</small></button></li>
     </ul>
     <button class="button" type="button">Mostrar todos (40)</button>
   </section>

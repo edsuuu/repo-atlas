@@ -1,3 +1,4 @@
+import { breakable } from '../labels.ts';
 import type { Model } from '../model.ts';
 import type { State } from '../state.ts';
 
@@ -28,7 +29,7 @@ export function createTree(container: HTMLElement, model: Model, state: State, g
       row.dataset.node = String(node);
       row.tabIndex = -1;
       const name = document.createElement('span');
-      name.textContent = nodes[node].name;
+      name.append(...breakable(nodes[node].name));
       row.append(name);
       rows.set(node, row);
       return row;
